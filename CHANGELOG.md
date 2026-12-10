@@ -41,6 +41,13 @@ All notable changes to this project will be documented in this file.
   `@babel/core` 8, `grunt-eslint` 27 (ESLint 10) and `grunt-nyc-mocha` 2
 - Added `@eslint/js` and `globals` as devDependencies (required by the ESLint
   configuration since ESLint 10)
+- The CI and release workflows run on Node.js 24 with current actions and
+  `npx grunt`, as in grunt-nyc-mocha. The release workflow checks that the
+  version matches the release tag and is not yet on npm, packs `build/` with
+  `grunt dist` and publishes that `.tgz`; it no longer runs the default task
+  with `deploy`
+- Moved the GitLab CI configuration from `.gitlab-ci.yml` to
+  `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
 - Removed two initial `undefined` assignments that the ESLint 10 rule
   `no-useless-assignment` reports
 

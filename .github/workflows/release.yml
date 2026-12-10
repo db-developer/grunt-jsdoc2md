@@ -1,37 +1,64 @@
-name: Release → npm
+# Release workflow (npm library, built with Grunt).
+# Runs when a GitHub release is published. It fails when the version in
+# package.json does not match the release tag, or when this version is
+# already on npm. It then runs the tests (including check_outdated,
+# ESLint and the coverage thresholds of 100 %), the API
+# documentation and the build, packs build/ into dist/ and publishes
+# exactly this package to npm with the NPM_TOKEN secret.
 
-# Trigger workflow on a new release or manual dispatch
+name: Release
+
 on:
   release:
     types: [published]
-  workflow_dispatch:
 
 jobs:
   publish:
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout the repository
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      # 2️⃣ Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24.x
           registry-url: https://registry.npmjs.org/
 
-      # 3️⃣ Install dependencies
       - name: Install dependencies
-        run: npm install
+        run: npm install # package-lock.json is not committed
 
-      # 4️⃣ Run tests using Grunt
-      - name: Run grunt
-        run: grunt
+      - name: Check version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if [ "$version" != "${TAG#v}" ]; then
+            echo "package.json version $version does not match release tag $TAG"; exit 1
+          fi
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already published on npm"; exit 1
+          fi
 
-      # 5️⃣ Publish package to npm from build directory (e.g., 'dist')
+      - name: Run tests (check_outdated, ESLint, mocha)
+        run: npx grunt test
+
+      - name: Generate API documentation
+        run: npx grunt docs
+
+      - name: Build
+        run: npx grunt build
+
+      - name: Pack build/ into dist/
+        run: npx grunt dist
+
       - name: Publish to npm
-        run: npm publish ./build
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          # "./" keeps npm from reading "dist/<file>" as a GitHub repository
+          npm publish "./dist/$name-$version.tgz"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
