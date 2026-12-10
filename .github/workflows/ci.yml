@@ -1,3 +1,9 @@
+# CI workflow.
+# Runs on every push and pull request to main/master, and by hand
+# (workflow_dispatch). It installs the dependencies and runs ESLint, the
+# tests with coverage (100 % thresholds, grunt test) and the build, and uploads the
+# coverage report to Codecov. It never publishes anything.
+
 name: CI
 
 on:
@@ -5,34 +11,35 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20.x]
+        node-version: [24.x]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
-        run: npm install
+        run: npm install # package-lock.json is not committed
 
-      - name: Run tests including coverage
-        run: grunt test
+      - name: Run tests including coverage (check_outdated, ESLint, mocha)
+        run: npx grunt test
 
       - name: Build
-        run: grunt build
+        run: npx grunt build
 
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./dist/coverage/lcov.info

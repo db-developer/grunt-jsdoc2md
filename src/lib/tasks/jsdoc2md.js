@@ -773,7 +773,7 @@ module.exports.tree = function tree( sources ) {
 module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
   if (!dsttree) { return dsttree }
 
-  let keys = undefined
+  let keys
   if ( dsttree[ SYMBOL_FILES ]) { return dsttree; }
   else keys = Object.keys( dsttree );
 
@@ -1148,39 +1148,55 @@ module.exports.runTask = async function runTask( grunt, task ) {
 }
 
 /**
+ *  Error message used when the Grunt instance is missing.
+ *  @ignore
+ */
+const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
+
+/**
+ *  Creates the function Grunt calls when the 'jsdoc2md' task runs.
+ *
+ *  Grunt ignores a Promise returned by a task function. The created
+ *  function therefore marks itself as asynchronous with `this.async()`
+ *  and finishes the task only after `run` has settled: with `done()` if
+ *  it resolves, with `done( false )` after logging the error if it rejects.
+ *
+ *  @param {grunt} grunt
+ *    The Grunt instance passed to `run`.
+ *
+ *  @param {Function} [run]
+ *    Runs the task and returns a Promise; defaults to `runTask`.
+ *
+ *  @returns {Function}
+ *    The task function; Grunt calls it with the task as `this`.
+ *
+ *  @throws {TypeError}
+ *    If `grunt` is missing.
+ */
+module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
+  if ( ! grunt ) { throw new TypeError( MSG_GRUNT_EXPECTED ); }
+  return function taskFunction() {
+    const task   = this;
+    const done   = task.async();
+    const runner = run ?? module.exports.runTask;
+    runner( grunt, task ).then((       ) => { done(); },
+                               ( error ) => { grunt.log.error( error ); done( false ); });
+  };
+}
+
+/**
  *  Registers the 'jsdoc2md' Grunt multitask.
  *
  *  This function sets up a multitask under the configured task name and description.
- *  The registered task delegates execution to `runTask`, handling all file
- *  targets configured in the Grunt task.
- *
- *  ------------------------------------------------------------------------
- *  Error Handling
- *  ------------------------------------------------------------------------
- *  - Any rejection from `runTask` is caught.
- *  - Errors are logged via `grunt.log.error`.
- *  - `grunt.fail.fatal` is invoked to mark the task as failed.
- *  - This ensures proper termination of the Grunt process on fatal errors.
- *
- *  ------------------------------------------------------------------------
- *  Design Notes
- *  ------------------------------------------------------------------------
- *  - The async function is the last step in the promise chain to guarantee
- *    that errors are properly propagated and logged.
- *  - Maintains a strict separation between task registration and execution.
+ *  The task function comes from `createTaskFunction`: it delegates to
+ *  `runTask`, which handles all file targets configured in the Grunt task,
+ *  and lets Grunt wait until the run has finished. A failed run is logged
+ *  and fails the task.
  *
  *  @param {grunt} grunt
  *    The Grunt instance used to register the multitask.
  */
 module.exports.registerMultiTask = function registerMultiTask( grunt ) {
   grunt.registerMultiTask( constants.TASKNAME, constants.TASKDESCRIPTION,
-    /* istanbul ignore next */ async function () {
-      const task = this;
-      try {
-        await module.exports.runTask( grunt, task );
-      } catch ( error ) {
-        grunt.log.error( error );
-        grunt.fail.fatal( error );
-      }
-    });
+                           module.exports.createTaskFunction( grunt ));
 }
