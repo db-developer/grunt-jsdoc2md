@@ -53,7 +53,7 @@ Die Wahl der Assertion Library ist **bewusst kontextabhängig**, nicht zufällig
 ### 3.1 Verzeichnisstruktur
 
 - Alle Tests liegen unter  
-  `src/test/any/`
+  `src/test/lib/`
 - Die Struktur ist **linear nummeriert**, nicht hierarchisch verschachtelt.
 
 ### 3.2 Dateinamen
@@ -209,7 +209,7 @@ Fehler sind **Teil der Spezifikation**:
 Die Tests folgen klaren Abgrenzungen, verzichten jedoch **nicht grundsätzlich** auf bestimmte Techniken, sondern setzen sie **gezielt und kontrolliert** ein.
 
 - **Mocking von Grunt ist möglich und vorgesehen**  
-  Unter `src/test/any/__mocks__` existiert ein Mock für `grunt`, der es erlaubt, Grunt-abhängige Funktionen isoliert zu testen, ohne eine echte Grunt-Laufzeitumgebung zu initialisieren.
+  Unter `src/test/lib/__mocks__` existiert ein Mock für `grunt`, der es erlaubt, Grunt-abhängige Funktionen isoliert zu testen, ohne eine echte Grunt-Laufzeitumgebung zu initialisieren.
 
 - **Stubbing von Grunt wird bewusst eingesetzt**  
   Tests können fallabhängig entscheiden, ob:
