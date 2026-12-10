@@ -773,7 +773,7 @@ module.exports.tree = function tree( sources ) {
 module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
   if (!dsttree) { return dsttree }
 
-  let keys = undefined
+  let keys
   if ( dsttree[ SYMBOL_FILES ]) { return dsttree; }
   else keys = Object.keys( dsttree );
 

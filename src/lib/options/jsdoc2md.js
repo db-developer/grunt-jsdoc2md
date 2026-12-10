@@ -70,7 +70,7 @@ const _PLUGINS = [ "dmd-readable", "dmd-grunt-jsdoc2md" ];
  *    the effective index options with defaults merged and task-level overrides applied.
  */
 module.exports.getIndexOptions = function getIndexOptions( options ) {
-  let retval = undefined;
+  let retval;
   if ( options === false ) { return false; }
   else retval = JSON.parse( JSON.stringify( _INDEXOPTIONS ));
 
