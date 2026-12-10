@@ -1,0 +1,15 @@
+{
+  "userIgnoreFilters": [
+    "node_modules/",
+    "src/",
+    "build/",
+    "dist/",
+    "/\\.(ts|js|ps1)$/",
+    "/[aA][tT][tT][aA][cC][hH][mM][eE][nN][tT][sS]/",
+    "/[bB][uU][iI][lL][dD]/",
+    "/[dD][iI][sS][tT]/",
+    "/[dD][eE][vV]/",
+    "/[nN][oO][dD][eE]_[mM][oO][dD][uU][lL][eE][sS]/",
+    "/[sS][rR][cC]/"
+  ]
+}
