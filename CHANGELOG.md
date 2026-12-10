@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#100---2021-07-28) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#100---2021-07-28) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 All notable changes to this project will be documented in this file.
 
@@ -12,7 +12,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- No changes yet
+- Sorted the main navigation lines in `README.md`, `CHANGELOG.md` and
+  `AI.md` alphabetically, `[API]` included (#11)
 
 ### Fixed
 
@@ -101,6 +102,6 @@ Switched to a stable major release number. No breaking changes.
 
 - updated various developer dependencies
 
-[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
