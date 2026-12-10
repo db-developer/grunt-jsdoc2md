@@ -65,7 +65,12 @@ module.exports = function ( grunt, options ) {
         { src: 'src/test/templates/**/*.js',  dest: 'src/test/tmp/api/tofile/10/' }
       ]
     },
-    target4: { // test settings without options
+    target4: { // test default settings (only the index dest is set, see #19)
+      options: {
+        index:  {
+          dest:     "src/test/tmp/target4/api.md"
+        }
+      },
       files: [
         // single source file to single markdown file
         { src: 'src/lib/tasks/jsdoc2md.js',   dest: 'src/test/tmp/api/tofile/11/jsdoc2md.md'       },
