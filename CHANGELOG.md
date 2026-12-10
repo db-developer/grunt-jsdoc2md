@@ -20,6 +20,9 @@ All notable changes to this project will be documented in this file.
   `ignores` is a global ignore now. Fixed the findings: an octal literal in
   `.config/grunt/mkdir.js`, unused bindings in the tests and the grunt mock
   (#2)
+- Moved the tests from `src/test/any/` to `src/test/lib/`, as in
+  `grunt-nyc-mocha` (#5)
+- Adapted `AGENTS.md` to this plugin and added it to the repository (#5)
 
 ### Fixed
 
