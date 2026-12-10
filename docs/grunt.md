@@ -1,4 +1,4 @@
-## make targets of gruntfile.js and package.json ##
+## make targets of Gruntfile.js and package.json ##
 
 This guide assumes, that you are familiar with the use of [git](https://git-scm.com/ "Homepage of GIT"), [npm](https://npmjs.com "Homepage of npm") and [grunt](https://gruntjs.com "Homepage of grunt").  
 
@@ -15,7 +15,7 @@ Open a shell to run the tests, make sure the environment is set, cd into the for
 
 ### code coverage ###
 
-With testing (see above) code coverage is available and can be configured by gruntfile.js.  
+With testing (see above) code coverage is available and can be configured by Gruntfile.js.  
 Open a shell to run code coverage, make sure the environment is set, cd into the forked grunt-jsdoc2md directory and run: <code>grunt coverage</code>.  
 The results of a code coverage run are located in the directory <code>dist/coverage</code>.
 

@@ -26,7 +26,7 @@ generation.
     -   [API index generation](#api-index-generation)
     -   [Deterministic rendering
         semantics](#deterministic-rendering-semantics)
-    -   Maybe look at the [projects config](.conf/grunt/jsdoc2md.js)?
+    -   Maybe look at the [projects config](.config/grunt/jsdoc2md.js)?
 -   Developers
     -   [Testing grunt-jsdoc2md](docs/grunt.md#testing)
     -   [Code coverage of tests for
