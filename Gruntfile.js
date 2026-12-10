@@ -41,9 +41,9 @@ module.exports = function( grunt ) {
 
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP  ]);
 
-  // run coverage (required by travis)
-  // grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-  //                                        strings.NYCMOCHA ]);
+  // run coverage: like test, without check_outdated
+  grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
+                                          strings.NYCMOCHA ]);
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
