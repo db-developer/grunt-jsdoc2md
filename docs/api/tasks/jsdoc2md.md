@@ -17,6 +17,7 @@
     * [.filesToFile(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.get(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
+    * [.createTaskFunction(grunt, [run])](#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
 
 
@@ -194,10 +195,27 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}}; const r
 | task | <code>grunt.task</code> | The currently executing Grunt multitask context. |
 
 
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
+> Creates the function Grunt calls when the 'jsdoc2md' task runs.> >  Grunt ignores a Promise returned by a task function. The created>  function therefore marks itself as asynchronous with `this.async()`>  and finishes the task only after `run` has settled: with `done()` if>  it resolves, with `done( false )` after logging the error if it rejects.
+
+**Returns**: <code>function</code> - The task function; Grunt calls it with the task as `this`.  
+**Throws**:
+
+- <code>TypeError</code> If `grunt` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | The Grunt instance passed to `run`. |
+| [run] | <code>function</code> | Runs the task and returns a Promise; defaults to `runTask`. |
+
+
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask(grunt)
-> Registers the 'jsdoc2md' Grunt multitask.> >  This function sets up a multitask under the configured task name and description.>  The registered task delegates execution to `runTask`, handling all file>  targets configured in the Grunt task.> >  ------------------------------------------------------------------------>  Error Handling>  ------------------------------------------------------------------------>  - Any rejection from `runTask` is caught.>  - Errors are logged via `grunt.log.error`.>  - `grunt.fail.fatal` is invoked to mark the task as failed.>  - This ensures proper termination of the Grunt process on fatal errors.> >  ------------------------------------------------------------------------>  Design Notes>  ------------------------------------------------------------------------>  - The async function is the last step in the promise chain to guarantee>    that errors are properly propagated and logged.>  - Maintains a strict separation between task registration and execution.
+> Registers the 'jsdoc2md' Grunt multitask.> >  This function sets up a multitask under the configured task name and description.>  The task function comes from `createTaskFunction`: it delegates to>  `runTask`, which handles all file targets configured in the Grunt task,>  and lets Grunt wait until the run has finished. A failed run is logged>  and fails the task.
 
 
 | Param | Type | Description |
