@@ -70,8 +70,6 @@ function patch(obj, key, value) {
  * Create a mock task context (`this` inside a Grunt multi task)
  */
 function createTaskContext(taskConfig = {}) {
-  let asyncCalled = false;
-
   return {
     options(defaults = {}) {
       return { ...defaults, ...(taskConfig.options || {}) };
@@ -80,7 +78,6 @@ function createTaskContext(taskConfig = {}) {
     files: taskConfig.files || [],
 
     async() {
-      asyncCalled = true;
       state.asyncCalls.push(true);
 
       return function done(err) {

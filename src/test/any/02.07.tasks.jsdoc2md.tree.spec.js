@@ -19,7 +19,6 @@
 const assert = require("node:assert");
 const expect = require("expect.js");
 
-const path = require("node:path");
 const proxyquire = require("proxyquire");
 
 ( async function() {

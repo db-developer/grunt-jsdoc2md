@@ -10,19 +10,6 @@ const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 
   describe( "02.12.tasks.jsdoc2md.runTask", function () {
 
-    function createGruntMock(overrides = {}) {
-      return Object.assign({
-        file: {
-          exists: () => true,
-          read: () => "content",
-          isDir: () => false
-        },
-        log: {
-          warn: () => {}
-        }
-      }, overrides );
-    }
-
     it( "should throw if grunt is undefined", async function () {
         let error;
 

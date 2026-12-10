@@ -17,27 +17,27 @@ const assert = require( "assert" );
     describe( "Testing for prerequisites.", () => {
       it( "Check for availability of assertion library 'expect.js'", () => {
           assert.doesNotThrow(() => {
-             const test = require( "expect.js" );
+             require( "expect.js" );
           }, undefined, "Missing assertion framework 'expect.js'" );
       });
       it( "Check for availability of jsdoc to markdown library 'jsdoc-to-markdown'", () => {
           assert.doesNotThrow(() => {
-             const test = require( "jsdoc-to-markdown" );
+             require( "jsdoc-to-markdown" );
           }, undefined, "Missing jsdoc to markdown framework 'jsdoc-to-markdown'" );
       });
       it( "Check for availability of library 'dmd-grunt-jsdoc2md'", () => {
           assert.doesNotThrow(() => {
-             const test = require( "dmd-grunt-jsdoc2md" );
+             require( "dmd-grunt-jsdoc2md" );
           }, undefined, "Missing library 'dmd-grunt-jsdoc2md'" );
       });
       it( "Check for availability of library 'dmd-readable'", () => {
           assert.doesNotThrow(() => {
-             const test = require( "dmd-readable" );
+             require( "dmd-readable" );
           }, undefined, "Missing library 'dmd-readable'" );
       });
       it( "Check for availability of library 'handlebars'", () => {
           assert.doesNotThrow(() => {
-             const test = require( "handlebars" );
+             require( "handlebars" );
           }, undefined, "Missing library 'handlebars'" );
       });
     });
