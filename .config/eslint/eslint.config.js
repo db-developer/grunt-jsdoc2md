@@ -5,14 +5,12 @@ module.exports = [
   js.configs.recommended,
   {
     languageOptions: {
+      ecmaVersion:  2023,
+      sourceType:   "commonjs",
       globals: {
         ...globals.node,
         ...globals.browser
-      },
-      parserOptions: {
-        ecmaVersion:  2023,
-        sourceType:   "module"
-      },
+      }
     },
     plugins: { },
     rules: { },

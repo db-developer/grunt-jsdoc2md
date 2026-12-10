@@ -17,7 +17,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-- No fixes yet
+- ESLint parses the CommonJS sources as `commonjs` instead of `module`:
+  `ecmaVersion` and `sourceType` moved from `parserOptions` to
+  `languageOptions`, where ESLint's flat config reads them (#3)
 
 ## [2.0.0] - 2026-12-10
 
