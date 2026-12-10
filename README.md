@@ -61,7 +61,7 @@ The plugin adds structural capabilities on top of `jsdoc-to-markdown`:
 
 ## Requirements
 
-- Node.js \>= 20
+- Node.js \>= 24
 - Grunt \>= 1.x
 
 ------------------------------------------------------------------------
