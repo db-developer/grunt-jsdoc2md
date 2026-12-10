@@ -20,6 +20,8 @@ All notable changes to this project will be documented in this file.
 - ESLint parses the CommonJS sources as `commonjs` instead of `module`:
   `ecmaVersion` and `sourceType` moved from `parserOptions` to
   `languageOptions`, where ESLint's flat config reads them (#3)
+- `grunt coverage` is registered again, so `npm run coverage` no longer fails
+  with `Task "coverage" not found` (#14)
 
 ## [2.0.0] - 2026-12-10
 
