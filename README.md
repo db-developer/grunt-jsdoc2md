@@ -12,7 +12,7 @@ generation.
 ![Build & Test](https://github.com/db-developer/grunt-jsdoc2md/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-jsdoc2md/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-jsdoc2md)
 
-[\[BOTTOM\]](#notes) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#notes) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 ------------------------------------------------------------------------
 
@@ -242,4 +242,4 @@ No partial recovery is attempted.
 Handlebars may cache compiled templates during development. If template
 changes are not reflected, clear your system temp directory.
 
-[\[TOP\]](#grunt-jsdoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#grunt-jsdoc2md) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
