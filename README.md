@@ -25,6 +25,7 @@ generation.
   - [API index generation](#api-index-generation)
   - [Deterministic rendering
     semantics](#deterministic-rendering-semantics)
+  - [Versioning](#versioning)
   - Maybe look at the [projects config](.config/grunt/jsdoc2md.js)?
 - Developers
   - [Testing grunt-jsdoc2md](docs/grunt.md#testing)
@@ -234,6 +235,51 @@ This ensures reproducible documentation output across environments.
 - Index generation failure → task failure
 
 No partial recovery is attempted.
+
+------------------------------------------------------------------------
+
+## Versioning
+
+`grunt-jsdoc2md` follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the task name `jsdoc2md` and its registration with
+  `grunt.loadNpmTasks("grunt-jsdoc2md")`
+- the task options: `index` (with `index.dest` and `index.template`),
+  `plugin` and the options passed on to `jsdoc-to-markdown`, together
+  with their documented defaults
+- the file configuration of a target (`src`, `dest`, `files`)
+- the rendering modes and how `dest` selects them, the structure and
+  the file names of the generated output and the API index
+- the documented error handling (warning or task failure)
+- the supported Node.js version (`engines` in `package.json`) and Grunt
+  version
+
+Not part of the public interface:
+
+- the modules in `src/lib/` and the API documentation generated from
+  them
+- the exact Markdown text rendered by `jsdoc-to-markdown`, `dmd`,
+  `dmd-readable` and `dmd-grunt-jsdoc2md`
+
+Changes are classified as follows:
+
+- **Major:** removing or renaming the task or an option; changing a
+  documented default (for example the index `dest` `api.md`, or that an
+  index is generated unless `index` is `false`); changing how `dest`
+  selects the rendering mode, or the structure or file names of the
+  output; turning a warning into a task failure or the other way round;
+  removing `dmd-readable` or `dmd-grunt-jsdoc2md` from the plugins the
+  task always adds; raising the minimum Node.js or Grunt version.
+- **Minor:** new options, additional accepted values for an option,
+  new opt-in behavior; marking an option as deprecated without removing
+  it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes in `src/lib/` and changes to build and tests that
+  leave the public interface unchanged; updates of `devDependencies`;
+  updates of runtime dependencies within the ranges in `package.json`.
+- In doubt, a change is major.
 
 ------------------------------------------------------------------------
 

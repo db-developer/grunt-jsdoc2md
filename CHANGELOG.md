@@ -8,7 +8,9 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- No additions yet
+- `README.md` documents the versioning policy in a section "Versioning":
+  the public interface of the plugin and which changes are major, minor
+  or patch (#21)
 
 ### Changed
 
