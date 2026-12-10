@@ -55,6 +55,10 @@ All notable changes to this project will be documented in this file.
 
 - The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
   Gruntfile is linted on case-sensitive file systems (#1)
+- The `jsdoc2md` task waits until all files are written before it finishes:
+  the task function calls `this.async()` instead of returning a Promise,
+  which Grunt ignores; a failed run fails the task with `done( false )`. The
+  task function is created by `createTaskFunction` and covered by tests (#6)
 
 ## [1.3.0] - 2026-03-03
 
