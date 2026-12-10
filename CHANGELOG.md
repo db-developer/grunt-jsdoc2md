@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
   `target4` writes its index to `src/test/tmp/target4/api.md`, and a test
   checks that the project root stays clean. Removed `/api.md` and the
   obsolete entries `/error.md` and `/test2.md` from `.gitignore` (#19)
+- `README.md` states the required Node.js version from `engines.node`
+  (`>= 24`) instead of `>= 20` (#23)
 
 ## [2.0.0] - 2026-12-10
 
