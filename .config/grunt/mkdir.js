@@ -7,7 +7,7 @@ module.exports = function ( grunt, options ) {
   return {
     all: {
       options: {
-        mode:   0777,
+        mode:   0o777,
         create: [
           options.BUILDDIR,
           options.DISTDIR,
