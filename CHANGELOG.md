@@ -31,6 +31,10 @@ All notable changes to this project will be documented in this file.
   `languageOptions`, where ESLint's flat config reads them (#3)
 - `grunt coverage` is registered again, so `npm run coverage` no longer fails
   with `Task "coverage" not found` (#14)
+- The test run no longer writes `api.md` into the project root: test target
+  `target4` writes its index to `src/test/tmp/target4/api.md`, and a test
+  checks that the project root stays clean. Removed `/api.md` and the
+  obsolete entries `/error.md` and `/test2.md` from `.gitignore` (#19)
 
 ## [2.0.0] - 2026-12-10
 
