@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The package contains `AGENTS.md`, `AI.md` and `CHANGELOG.md` (#37)
+- Text files are checked out with LF on every platform (#38)
 
 ## [2.1.0] - 2026-12-11
 
