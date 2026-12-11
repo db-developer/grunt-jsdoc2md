@@ -18,3 +18,5 @@
 | grunt | <code>grunt</code> | Grunt module |
 | task | <code>grunt.task</code> | The task which currently is run |
 
+
+<!-- markdownlint-disable-file -->

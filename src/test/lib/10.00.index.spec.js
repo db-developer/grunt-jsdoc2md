@@ -31,6 +31,18 @@ const expect    = require( "expect.js" );
           expect( fs.existsSync( "api.md" )).to.be( false );
           expect( fs.existsSync( "src/test/tmp/target4/api.md" )).to.be( true );
       });
+      it( "should end every written file with the markdownlint directive by default (#26).", () => {
+          const directive = "\n\n<!-- markdownlint-disable-file -->\n";
+          expect( fs.readFileSync( "src/test/tmp/target4/api.md",                  "utf-8" ).endsWith( directive )).to.be( true );
+          expect( fs.readFileSync( "src/test/tmp/api/tofile/11/jsdoc2md.md",       "utf-8" ).endsWith( directive )).to.be( true );
+          expect( fs.readFileSync( "src/test/tmp/api/tofile/13/aggregated.api.md", "utf-8" ).endsWith( directive )).to.be( true );
+      });
+      it( "should not write the markdownlint directive with option 'markdownlint' false (#26).", () => {
+          const content = fs.readFileSync( "src/test/tmp/api/tofile/6/jsdoc2md.md", "utf-8" );
+          expect( content.length ).to.be.greaterThan( 0 );
+          // the API docs quote the directive (JSDoc of appendMarkdownlintDirective), so check the end only
+          expect( content.trimEnd().endsWith( "<!-- markdownlint-disable-file -->" )).to.be( false );
+      });
     });
   });
 })();

@@ -50,7 +50,8 @@ module.exports = function ( grunt, options ) {
     },
     target3: {
       options: {
-        index:  false // test if setting index to false works
+        index:        false, // test if setting index to false works
+        markdownlint: false  // test if the markdownlint directive can be disabled (#26)
       },
       files: [
         // single source file to single markdown file

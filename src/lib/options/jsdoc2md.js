@@ -108,6 +108,25 @@ module.exports.getPlugins = function getPlugins( options ) {
 }
 
 /**
+ *  Determine whether the markdownlint directive is appended to the written files.
+ *
+ *  Every Markdown file the task writes (API pages and API index) ends with
+ *  the directive `<!-- markdownlint-disable-file -->` unless the task option
+ *  `markdownlint` is `false`. The generated Markdown comes from third-party
+ *  templates (dmd, dmd-readable) and is not markdownlint-clean; the
+ *  directive marks it as generated (#26).
+ *
+ *  @param {*} value
+ *    The task option `markdownlint`.
+ *
+ *  @returns {boolean}
+ *    `false` if `value` is `false`, otherwise `true` (default).
+ */
+module.exports.getMarkdownlint = function getMarkdownlint( value ) {
+  return ( value !== false );
+}
+
+/**
  *  Compute the effective options for the currently executing Grunt task/target.
  *
  *  This function merges the task-level options provided via Grunt with
@@ -131,10 +150,11 @@ module.exports.getPlugins = function getPlugins( options ) {
  *      - Derived properties necessary for rendering and index generation
  */
 module.exports.getOptions = function getOptions( grunt, task ) {
-  let    options        = task.options() || /* istanbul ignore next */ { };
-         options        = structuredClone( options );
-         options.index  = module.exports.getIndexOptions( options.index );
-         options.plugin = module.exports.getPlugins( options );
+  let    options              = task.options() || /* istanbul ignore next */ { };
+         options              = structuredClone( options );
+         options.index        = module.exports.getIndexOptions( options.index );
+         options.plugin       = module.exports.getPlugins( options );
+         options.markdownlint = module.exports.getMarkdownlint( options.markdownlint );
 
   return options;
 }

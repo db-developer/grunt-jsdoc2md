@@ -70,6 +70,27 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
         if (fs.existsSync(fileset.file)) fs.rmSync(fileset.file, { force: true });
     });
 
+    it( "02.02.tasks.jsdoc2md.render.appendsMarkdownlintDirective (#26)", async function () {
+        const fileset = { file: "src/test/tmp/02.02.directive.md", dest: "02.02.directive.md", path: "rel/path" };
+        const options = { files: ["src/file.js"], markdownlint: true };
+
+        fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
+        await jsdoc2mdTask.render( grunt, {}, options, fileset );
+
+        expect( fs.readFileSync( fileset.file, "utf-8" ))
+          .to.be( "rendered content\n\n<!-- markdownlint-disable-file -->\n" );
+    });
+
+    it( "02.02.tasks.jsdoc2md.render.withoutMarkdownlintDirective (#26)", async function () {
+        const fileset = { file: "src/test/tmp/02.02.nodirective.md", dest: "02.02.nodirective.md", path: "rel/path" };
+        const options = { files: ["src/file.js"], markdownlint: false };
+
+        fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
+        await jsdoc2mdTask.render( grunt, {}, options, fileset );
+
+        expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "rendered content" );
+    });
+
     it( "02.02.tasks.jsdoc2md.render.invalidFileset", async function () {
         const fakeTask = {};
         const badValues = [undefined, null, "Bullshit"];

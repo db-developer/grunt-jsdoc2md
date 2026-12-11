@@ -23,3 +23,5 @@
 > The description used for the 'jsdoc2md' multitask.
 
 **Default**: <code>&quot;Create markdown from jsdoc&quot;</code>  
+
+<!-- markdownlint-disable-file -->

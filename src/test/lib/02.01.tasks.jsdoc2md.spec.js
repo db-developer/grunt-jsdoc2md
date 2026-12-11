@@ -11,6 +11,11 @@ const expect    = require( "expect.js" );
     const jsdoc2md = require( "../../lib/tasks/jsdoc2md" );
 
     describe( "Testing exports of module 'tasks/jsdoc2md'", () => {
+      it( "Function 'appendMarkdownlintDirective' should exist", () => {
+          expect( jsdoc2md.appendMarkdownlintDirective ).not.to.be( undefined  );
+          expect( jsdoc2md.appendMarkdownlintDirective ).not.to.be( null       );
+          expect( jsdoc2md.appendMarkdownlintDirective ).to.be.a(   "function" );
+      });
       it( "Function 'filesToDirectory' should exist", () => {
           expect( jsdoc2md.filesToDirectory  ).not.to.be( undefined  );
           expect( jsdoc2md.filesToDirectory  ).not.to.be( null       );

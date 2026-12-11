@@ -43,6 +43,48 @@ const FILEENCODING = { encoding: "utf-8" };
 const SYMBOL_FILES = Symbol.for( "files" );
 
 /**
+ *  markdownlint directive appended to every written Markdown file (#26).
+ *  @ignore
+ */
+const MARKDOWNLINT_DIRECTIVE = "<!-- markdownlint-disable-file -->";
+
+/**
+ *  Append the markdownlint directive to rendered Markdown.
+ *
+ *  The Markdown rendered by jsdoc-to-markdown and its templates (dmd,
+ *  dmd-readable, dmd-grunt-jsdoc2md) is not markdownlint-clean, and
+ *  `grunt jsdoc2md` overwrites every manual fix. The directive
+ *  `<!-- markdownlint-disable-file -->` at the end of the file marks it as
+ *  generated, so markdownlint skips it (#26).
+ *
+ *  - The directive is appended unless `options.markdownlint` is `false`;
+ *    missing options mean the default (append).
+ *  - It is separated from the output by exactly one blank line and ends
+ *    with a line break. An empty output becomes the directive only.
+ *
+ *  @param {Object} options
+ *    The effective task options (see `options.getOptions`).
+ *  @param {string} output
+ *    The rendered Markdown.
+ *
+ *  @returns {string}
+ *    The Markdown with the directive, or `output` unchanged.
+ *
+ *  @throws {TypeError}
+ *    If `output` is not a string.
+ */
+module.exports.appendMarkdownlintDirective = function appendMarkdownlintDirective( options, output ) {
+  if ( typeof output !== "string" ) {
+       throw new TypeError( `Invalid output: expected a string, got ${ output }` );
+  }
+  if (( options ) && ( options.markdownlint === false )) { return output; }
+  if ( output.length === 0 ) { return `${ MARKDOWNLINT_DIRECTIVE }\n`; }
+
+  const linebreak = output.endsWith( "\n" ) ? "" : "\n";
+  return `${ output }${ linebreak }\n${ MARKDOWNLINT_DIRECTIVE }\n`;
+}
+
+/**
  *  Render one fileset to a Markdown file using jsdoc-to-markdown.
  *
  *  ------------------------------------------------------------------------
@@ -159,7 +201,9 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
   const output = await jsdoc2md.render( options );
   log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
 
-  return fsmodule.promises.writeFile( fileset.file, output, FILEENCODING );
+  return fsmodule.promises.writeFile( fileset.file,
+                                      module.exports.appendMarkdownlintDirective( options, output ),
+                                      FILEENCODING );
 }
 
 /**
@@ -604,7 +648,9 @@ module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file
   const output = await jsdoc2md.render( indexOptions );
   log( grunt, "ok", "renderApiIndex", "rendering", "indexing", `indexOptions.index.dest="${ indexOptions.index.dest }"` );
 
-  return fsmodule.promises.writeFile( indexOptions.index.dest, output, FILEENCODING );
+  return fsmodule.promises.writeFile( indexOptions.index.dest,
+                                      module.exports.appendMarkdownlintDirective( indexOptions, output ),
+                                      FILEENCODING );
 }
 
 /**
