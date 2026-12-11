@@ -18,6 +18,12 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.1.1] - \<date\>
+
+### Changed
+
+- The package contains `AGENTS.md`, `AI.md` and `CHANGELOG.md` (#37)
+
 ## [2.1.0] - 2026-12-11
 
 ### Added
