@@ -64,8 +64,8 @@ Dateinamen folgen strikt dem Schema:
 
 Das Pattern `<inhaltliche Beschreibung>` setzt sich zusammen aus: `<src code folder>.<functionname>`, wobei `<src code folder>` der relative Pfad zum getesteten Modul ist (ohne `src/` und ohne `.js`), und `<functionname>` die spezifische Funktion oder API, die getestet wird.
 
-
 Beispiele für Phasen:
+
 - `00.xx` → Initialisierung & Voraussetzungen
 - `01.xx` → Options-/API-Tests
 - Höhere Nummern → weiterführende Funktionalität
@@ -234,9 +234,11 @@ Die Tests folgen klaren Abgrenzungen, verzichten jedoch **nicht grundsätzlich**
   Tests validieren Verhalten, Typen und Strukturen explizit und nachvollziehbar, nicht über implizite Momentaufnahmen.
 
 Jede Testdatei ist damit **konzeptionell in sich geschlossen**, kann jedoch bewusst auf:
+
 - gemeinsame Mocks
 - geteilte Initialisierung
-- oder eine diagnostisch sinnvolle Testreihenfolge  
+- oder eine diagnostisch sinnvolle Testreihenfolge
+
 zurückgreifen, um die Wartbarkeit und Interpretierbarkeit der Testergebnisse zu erhöhen.
 
 ---
