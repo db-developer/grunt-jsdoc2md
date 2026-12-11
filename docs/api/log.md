@@ -20,3 +20,5 @@
 | message | <code>string</code> | A human-readable explanation of the situation. |
 | [context] | <code>string</code> | Optional contextual information (e.g. destination path, source file). |
 
+
+<!-- markdownlint-disable-file -->

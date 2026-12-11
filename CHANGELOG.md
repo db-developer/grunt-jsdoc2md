@@ -20,6 +20,12 @@ All notable changes to this project will be documented in this file.
 
 ## [2.1.0] - \<date\>
 
+### Added
+
+- Option `markdownlint` (default `true`): every written Markdown file ends with
+  `<!-- markdownlint-disable-file -->`, so markdownlint skips the generated
+  documentation; `false` writes the files without it (#26)
+
 ### Changed
 
 - Updated the devDependencies `@rollup/plugin-commonjs` 29.1.1,

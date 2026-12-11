@@ -8,6 +8,7 @@
 * [grunt-jsdoc2md/options/jsdoc2md](#module_grunt-jsdoc2md/options/jsdoc2md)
     * [.getIndexOptions(options)](#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
     * [.getPlugins(options)](#module_grunt-jsdoc2md/options/jsdoc2md.getPlugins) ⇒ <code>Array.&lt;string&gt;</code>
+    * [.getMarkdownlint(value)](#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
     * [.getOptions(grunt, task)](#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
 
 
@@ -36,6 +37,18 @@
 | [options.plugin] | <code>Array.&lt;string&gt;</code> | Optional array of plugin module names to include before the default plugins. |
 
 
+<br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint"></a>
+
+### grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint(value) ⇒ <code>boolean</code>
+> Determine whether the markdownlint directive is appended to the written files.> >  Every Markdown file the task writes (API pages and API index) ends with>  the directive `<!-- markdownlint-disable-file -->` unless the task option>  `markdownlint` is `false`. The generated Markdown comes from third-party>  templates (dmd, dmd-readable) and is not markdownlint-clean; the>  directive marks it as generated (#26).
+
+**Returns**: <code>boolean</code> - `false` if `value` is `false`, otherwise `true` (default).  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| value | <code>\*</code> | The task option `markdownlint`. |
+
+
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getOptions"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getOptions(grunt, task) ⇒ <code>Object</code>
@@ -48,3 +61,5 @@
 | grunt | <code>grunt</code> | The Grunt module instance, used to access task utilities and logging. |
 | task | <code>grunt.task</code> | The currently executing Grunt task or target context. |
 
+
+<!-- markdownlint-disable-file -->

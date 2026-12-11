@@ -29,6 +29,11 @@ const expect    = require( "expect.js" );
           expect( jsdoc2md.getPlugins ).not.to.be( null       );
           expect( jsdoc2md.getPlugins ).to.be.a(   "function" );
       });
+      it( "Function 'getMarkdownlint' should exist", () => {
+          expect( jsdoc2md.getMarkdownlint ).not.to.be( undefined  );
+          expect( jsdoc2md.getMarkdownlint ).not.to.be( null       );
+          expect( jsdoc2md.getMarkdownlint ).to.be.a(   "function" );
+      });
     });
     describe( "Testing function 'getOptions' of module 'options/jsdoc2md'", () => {
       it( "should not be callable without arguments", () => {
@@ -46,6 +51,28 @@ const expect    = require( "expect.js" );
           expect( options ).not.to.be( null      );
           expect( options ).not.to.be( undefined );
           expect( options ).to.be.an(  "object"  );
+      });
+      it( "should enable the markdownlint directive by default (#26)", () => {
+          const options = jsdoc2md.getOptions( env.grunt, env.task );
+          expect( options.markdownlint ).to.be( true );
+      });
+    });
+    describe( "Testing function 'getMarkdownlint' of module 'options/jsdoc2md'", () => {
+      it( "should return true with argument 'value' undefined", () => {
+          expect( jsdoc2md.getMarkdownlint( undefined )).to.be( true );
+      });
+      it( "should return true with argument 'value' null", () => {
+          expect( jsdoc2md.getMarkdownlint( null )).to.be( true );
+      });
+      it( "should return true with argument 'value' true", () => {
+          expect( jsdoc2md.getMarkdownlint( true )).to.be( true );
+      });
+      it( "should return false with argument 'value' false", () => {
+          expect( jsdoc2md.getMarkdownlint( false )).to.be( false );
+      });
+      it( "should return true for any other value, e.g. 'false' or 0", () => {
+          expect( jsdoc2md.getMarkdownlint( "false" )).to.be( true );
+          expect( jsdoc2md.getMarkdownlint( 0       )).to.be( true );
       });
     });
     describe( "Testing function 'getIndexOptions' of module 'options/jsdoc2md'", () => {

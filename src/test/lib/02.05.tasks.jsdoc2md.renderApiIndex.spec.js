@@ -173,6 +173,18 @@ const proxyquire = require("proxyquire");
 
       expect(writeSpy.calls.length).to.be(1);
       expect(writeSpy.calls[0].file).to.be("out/api.md");
+      expect(writeSpy.calls[0].content).to.be("OUTPUT\n\n<!-- markdownlint-disable-file -->\n");
+    });
+
+    it("should write output file without markdownlint directive if markdownlint is false (#26)", async function () {
+      const options = {
+        index: { dest: "out/api.md" },
+        markdownlint: false
+      };
+
+      await jsdoc2mdTask.renderApiIndex(grunt, {}, {}, options, {});
+
+      expect(writeSpy.calls.length).to.be(1);
       expect(writeSpy.calls[0].content).to.be("OUTPUT");
     });
 

@@ -13,10 +13,12 @@
 * [grunt-jsdoc2md/options/jsdoc2md](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md)
     * [.getIndexOptions(options)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
     * [.getPlugins(options)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getPlugins) ⇒ <code>Array.&lt;string&gt;</code>
+    * [.getMarkdownlint(value)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
     * [.getOptions(grunt, task)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
 * [grunt-jsdoc2md/tasks](api/tasks/index.md#module_grunt-jsdoc2md/tasks)
     * [.registerMultiTask(grunt)](api/tasks/index.md#module_grunt-jsdoc2md/tasks.registerMultiTask)
 * [grunt-jsdoc2md/tasks/jsdoc2md](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md)
+    * [.appendMarkdownlintDirective(options, output)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
     * [.render(grunt, task, options, fileset)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
@@ -30,3 +32,5 @@
     * [.runTask(grunt, task)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
+
+<!-- markdownlint-disable-file -->

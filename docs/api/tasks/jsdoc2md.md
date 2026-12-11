@@ -6,6 +6,7 @@
 
 
 * [grunt-jsdoc2md/tasks/jsdoc2md](#module_grunt-jsdoc2md/tasks/jsdoc2md)
+    * [.appendMarkdownlintDirective(options, output)](#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
     * [.render(grunt, task, options, fileset)](#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
@@ -19,6 +20,23 @@
     * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective(options, output) ⇒ <code>string</code>
+> Append the markdownlint directive to rendered Markdown.> >  The Markdown rendered by jsdoc-to-markdown and its templates (dmd,>  dmd-readable, dmd-grunt-jsdoc2md) is not markdownlint-clean, and>  `grunt jsdoc2md` overwrites every manual fix. The directive>  `<!-- markdownlint-disable-file -->` at the end of the file marks it as>  generated, so markdownlint skips it (#26).> >  - The directive is appended unless `options.markdownlint` is `false`;>    missing options mean the default (append).>  - It is separated from the output by exactly one blank line and ends>    with a line break. An empty output becomes the directive only.
+
+**Returns**: <code>string</code> - The Markdown with the directive, or `output` unchanged.  
+**Throws**:
+
+- <code>TypeError</code> If `output` is not a string.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | The effective task options (see `options.getOptions`). |
+| output | <code>string</code> | The rendered Markdown. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.render"></a>
@@ -222,3 +240,5 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}}; const r
 | --- | --- | --- |
 | grunt | <code>grunt</code> | The Grunt instance used to register the multitask. |
 
+
+<!-- markdownlint-disable-file -->
