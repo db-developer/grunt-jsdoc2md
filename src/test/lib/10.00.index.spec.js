@@ -37,6 +37,13 @@ const expect    = require( "expect.js" );
           expect( fs.readFileSync( "src/test/tmp/api/tofile/11/jsdoc2md.md",       "utf-8" ).endsWith( directive )).to.be( true );
           expect( fs.readFileSync( "src/test/tmp/api/tofile/13/aggregated.api.md", "utf-8" ).endsWith( directive )).to.be( true );
       });
+      it( "should write the generated Markdown with LF line endings only (#27).", () => {
+          for ( const file of [ "docs/api.index.md", "docs/api/tasks/jsdoc2md.md",
+                                "src/test/tmp/api/tofile/6/jsdoc2md.md",
+                                "src/test/tmp/api/tofile/13/aggregated.api.md" ]) {
+                expect( fs.readFileSync( file, "utf-8" )).not.to.contain( "\r" );
+          }
+      });
       it( "should not write the markdownlint directive with option 'markdownlint' false (#26).", () => {
           const content = fs.readFileSync( "src/test/tmp/api/tofile/6/jsdoc2md.md", "utf-8" );
           expect( content.length ).to.be.greaterThan( 0 );

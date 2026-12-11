@@ -36,6 +36,11 @@ const expect    = require( "expect.js" );
           expect( jsdoc2md.unwrapLinearRoot  ).not.to.be( null       );
           expect( jsdoc2md.unwrapLinearRoot  ).to.be.a(   "function" );
       });
+      it( "Function 'normalizeLineEndings' should exist", () => {
+          expect( jsdoc2md.normalizeLineEndings ).not.to.be( undefined  );
+          expect( jsdoc2md.normalizeLineEndings ).not.to.be( null       );
+          expect( jsdoc2md.normalizeLineEndings ).to.be.a(   "function" );
+      });
       it( "Function 'registerMultiTask' should exist", () => {
           expect( jsdoc2md.registerMultiTask ).not.to.be( undefined  );
           expect( jsdoc2md.registerMultiTask ).not.to.be( null       );

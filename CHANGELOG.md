@@ -35,6 +35,11 @@ All notable changes to this project will be documented in this file.
   other Grunt plugins; the hand-written Markdown in `docs/` is
   markdownlint-clean (#33)
 
+### Fixed
+
+- The generated Markdown has LF line endings only: CRLF and lone CR from the
+  sources or the `dmd-readable` templates become LF, on every platform (#27)
+
 ## [2.0.1] - 2026-12-10
 
 ### Added

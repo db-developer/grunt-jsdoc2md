@@ -49,6 +49,31 @@ const SYMBOL_FILES = Symbol.for( "files" );
 const MARKDOWNLINT_DIRECTIVE = "<!-- markdownlint-disable-file -->";
 
 /**
+ *  Normalize the line endings of rendered Markdown to LF.
+ *
+ *  The output of jsdoc-to-markdown depends on the line endings of the
+ *  sources and of the templates: `dmd-readable` ships templates with CRLF
+ *  and splits descriptions at LF only, which leaves lone CRs when the
+ *  sources have CRLF. Git treats files with lone CRs as binary. The task
+ *  writes LF only, on every platform (#27).
+ *
+ *  @param {string} output
+ *    The rendered Markdown.
+ *
+ *  @returns {string}
+ *    `output` with every CRLF and every lone CR replaced by LF.
+ *
+ *  @throws {TypeError}
+ *    If `output` is not a string.
+ */
+module.exports.normalizeLineEndings = function normalizeLineEndings( output ) {
+  if ( typeof output !== "string" ) {
+       throw new TypeError( `Invalid output: expected a string, got ${ output }` );
+  }
+  return output.replace( /\r\n?/g, "\n" );
+}
+
+/**
  *  Append the markdownlint directive to rendered Markdown.
  *
  *  The Markdown rendered by jsdoc-to-markdown and its templates (dmd,
@@ -202,7 +227,8 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
   log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
 
   return fsmodule.promises.writeFile( fileset.file,
-                                      module.exports.appendMarkdownlintDirective( options, output ),
+                                      module.exports.appendMarkdownlintDirective( options,
+                                        module.exports.normalizeLineEndings( output )),
                                       FILEENCODING );
 }
 
@@ -649,7 +675,8 @@ module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file
   log( grunt, "ok", "renderApiIndex", "rendering", "indexing", `indexOptions.index.dest="${ indexOptions.index.dest }"` );
 
   return fsmodule.promises.writeFile( indexOptions.index.dest,
-                                      module.exports.appendMarkdownlintDirective( indexOptions, output ),
+                                      module.exports.appendMarkdownlintDirective( indexOptions,
+                                        module.exports.normalizeLineEndings( output )),
                                       FILEENCODING );
 }
 

@@ -15,9 +15,21 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getIndexOptions(options) ⇒ <code>Object</code> \| <code>boolean</code>
-> Compute effective API index options for documentation generation.> >  This function produces the configuration used when multiple Markdown files>  are generated and a central index file is required to link them.> >  ------------------------------------------------------------------------>  Behavior>  ------------------------------------------------------------------------>  - If `options` is `false`, index generation is disabled and `false` is returned.>  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is>    created.>  - If `options` is an object, its properties override the defaults.
+> Compute effective API index options for documentation generation.
+> 
+>  This function produces the configuration used when multiple Markdown files
+>  are generated and a central index file is required to link them.
+> 
+>  ------------------------------------------------------------------------
+>  Behavior
+>  ------------------------------------------------------------------------
+>  - If `options` is `false`, index generation is disabled and `false` is returned.
+>  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is
+>    created.
+>  - If `options` is an object, its properties override the defaults.
 
-**Returns**: <code>Object</code> \| <code>boolean</code> - Either `false` if index generation is disabled, or an object containing   the effective index options with defaults merged and task-level overrides applied.  
+**Returns**: <code>Object</code> \| <code>boolean</code> - Either `false` if index generation is disabled, or an object containing
+   the effective index options with defaults merged and task-level overrides applied.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -27,7 +39,19 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getPlugins"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getPlugins(options) ⇒ <code>Array.&lt;string&gt;</code>
-> Determine the list of dmd plugins to be applied during rendering.> >  This function returns the set of plugins used by the Grunt jsdoc2md task,>  combining any user-specified plugins with the internal default plugins.> >  ------------------------------------------------------------------------>  Behavior>  ------------------------------------------------------------------------>  - If `options.plugin` is provided and is an array, its elements are prepended>    to the internal default plugin list.>  - If no user plugins are specified, only the internal default plugins (`_PLUGINS`)>    are used.>  - Returns a new array to avoid mutating the input or the internal defaults.
+> Determine the list of dmd plugins to be applied during rendering.
+> 
+>  This function returns the set of plugins used by the Grunt jsdoc2md task,
+>  combining any user-specified plugins with the internal default plugins.
+> 
+>  ------------------------------------------------------------------------
+>  Behavior
+>  ------------------------------------------------------------------------
+>  - If `options.plugin` is provided and is an array, its elements are prepended
+>    to the internal default plugin list.
+>  - If no user plugins are specified, only the internal default plugins (`_PLUGINS`)
+>    are used.
+>  - Returns a new array to avoid mutating the input or the internal defaults.
 
 **Returns**: <code>Array.&lt;string&gt;</code> - Array of plugin module names to apply, including defaults and user-specified plugins.  
 
@@ -40,7 +64,13 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint(value) ⇒ <code>boolean</code>
-> Determine whether the markdownlint directive is appended to the written files.> >  Every Markdown file the task writes (API pages and API index) ends with>  the directive `<!-- markdownlint-disable-file -->` unless the task option>  `markdownlint` is `false`. The generated Markdown comes from third-party>  templates (dmd, dmd-readable) and is not markdownlint-clean; the>  directive marks it as generated (#26).
+> Determine whether the markdownlint directive is appended to the written files.
+> 
+>  Every Markdown file the task writes (API pages and API index) ends with
+>  the directive `<!-- markdownlint-disable-file -->` unless the task option
+>  `markdownlint` is `false`. The generated Markdown comes from third-party
+>  templates (dmd, dmd-readable) and is not markdownlint-clean; the
+>  directive marks it as generated (#26).
 
 **Returns**: <code>boolean</code> - `false` if `value` is `false`, otherwise `true` (default).  
 
@@ -52,9 +82,20 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getOptions"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getOptions(grunt, task) ⇒ <code>Object</code>
-> Compute the effective options for the currently executing Grunt task/target.> >  This function merges the task-level options provided via Grunt with>  internal defaults and derived values. It ensures that:> >    - Index options are normalized using `getIndexOptions`.>    - Plugin options are normalized using `getPlugins`.>    - The resulting object is a fresh copy to prevent mutation of the original>      Grunt task configuration.
+> Compute the effective options for the currently executing Grunt task/target.
+> 
+>  This function merges the task-level options provided via Grunt with
+>  internal defaults and derived values. It ensures that:
+> 
+>    - Index options are normalized using `getIndexOptions`.
+>    - Plugin options are normalized using `getPlugins`.
+>    - The resulting object is a fresh copy to prevent mutation of the original
+>      Grunt task configuration.
 
-**Returns**: <code>Object</code> - A fully normalized options object combining:     - User-specified options from Grunt (take precedence)     - Internal defaults (index and plugins)     - Derived properties necessary for rendering and index generation  
+**Returns**: <code>Object</code> - A fully normalized options object combining:
+     - User-specified options from Grunt (take precedence)
+     - Internal defaults (index and plugins)
+     - Derived properties necessary for rendering and index generation  
 
 | Param | Type | Description |
 | --- | --- | --- |

@@ -18,6 +18,7 @@
 * [grunt-jsdoc2md/tasks](api/tasks/index.md#module_grunt-jsdoc2md/tasks)
     * [.registerMultiTask(grunt)](api/tasks/index.md#module_grunt-jsdoc2md/tasks.registerMultiTask)
 * [grunt-jsdoc2md/tasks/jsdoc2md](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md)
+    * [.normalizeLineEndings(output)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.normalizeLineEndings) ⇒ <code>string</code>
     * [.appendMarkdownlintDirective(options, output)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
     * [.render(grunt, task, options, fileset)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
