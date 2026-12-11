@@ -62,7 +62,7 @@
     "source-map-support": "^0.5.21"
   },
   "dependencies": {
-    "dmd-grunt-jsdoc2md": "^1.1.2",
+    "dmd-grunt-jsdoc2md": "^2.0.1",
     "dmd-readable": "^1.2.4",
     "jsdoc-to-markdown": "^9.1.3"
   }
