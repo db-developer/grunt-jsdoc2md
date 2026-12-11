@@ -248,6 +248,8 @@ The plugin enforces:
 - Depth-first tree traversal
 - Stable aggregation order
 - Fail-fast behavior on errors
+- LF line endings in every written file, whatever the line endings of
+  the sources and templates
 
 This ensures reproducible documentation output across environments.
 

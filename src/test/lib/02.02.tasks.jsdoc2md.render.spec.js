@@ -91,6 +91,26 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
         expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "rendered content" );
     });
 
+    it( "02.02.tasks.jsdoc2md.render.normalizesLineEndings (#27)", async function () {
+        const crlfJsdoc = {
+          getTemplateData: async () => [{ meta: {} }],
+          render: async () => "line 1\r\n> line 2\r> line 3\r\n"
+        };
+        const jsdoc2md = proxyquire( "../../lib/tasks/jsdoc2md.js", {
+          "../log": require("../../lib/log"),
+          "../options": require("../../lib/options"),
+          "jsdoc-to-markdown": crlfJsdoc,
+          "node:fs": fs,
+          "node:path": path
+        });
+        const fileset = { file: "src/test/tmp/02.02.eol.md", dest: "02.02.eol.md", path: "rel/path" };
+
+        fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
+        await jsdoc2md.render( grunt, {}, { files: ["src/file.js"], markdownlint: false }, fileset );
+
+        expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "line 1\n> line 2\n> line 3\n" );
+    });
+
     it( "02.02.tasks.jsdoc2md.render.invalidFileset", async function () {
         const fakeTask = {};
         const badValues = [undefined, null, "Bullshit"];

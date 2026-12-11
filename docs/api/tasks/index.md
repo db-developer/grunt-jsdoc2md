@@ -10,7 +10,8 @@
 ### grunt-jsdoc2md/tasks.registerMultiTask(grunt)
 > Register a multitask for 'jsdoc2md'.
 
-**See**: Function [registerMultiTask](jsdoc2md.md#.registerMultiTask)         published by module jsdoc2md for a detailed function description.  
+**See**: Function [registerMultiTask](jsdoc2md.md#.registerMultiTask)
+         published by module jsdoc2md for a detailed function description.  
 
 | Param | Type |
 | --- | --- |

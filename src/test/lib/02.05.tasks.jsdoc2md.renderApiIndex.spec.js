@@ -188,6 +188,21 @@ const proxyquire = require("proxyquire");
       expect(writeSpy.calls[0].content).to.be("OUTPUT");
     });
 
+    it("should normalize the line endings of the output (#27)", async function () {
+      jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
+        "jsdoc-to-markdown": {
+          render: () => Promise.resolve("a\r\nb\rc\n")
+        },
+        "node:fs": { promises: { writeFile: writeSpy }}
+      });
+      jsdoc2mdTask.flattenTree = flattenSpy;
+
+      await jsdoc2mdTask.renderApiIndex(grunt, {}, {}, { index: { dest: "out/api.md" }, markdownlint: false }, {});
+
+      expect(writeSpy.calls.length).to.be(1);
+      expect(writeSpy.calls[0].content).to.be("a\nb\nc\n");
+    });
+
     it("should log success message", async function () {
       const options = {
         index: { dest: "out/api.md" }
