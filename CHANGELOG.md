@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [2.1.1] - \<date\>
+## [2.1.1] - 2026-12-11
 
 ### Changed
 
