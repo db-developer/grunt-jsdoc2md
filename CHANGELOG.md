@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 
 - Updated the devDependencies `@rollup/plugin-commonjs` 29.1.1,
   `grunt-call-npm` 2, `grunt-check-outdated` 2 and `grunt-jsonfile` 2 (#28)
+- Updated the dependency `dmd-grunt-jsdoc2md` to ^2.0.1 (#30)
 
 ### Fixed
 
