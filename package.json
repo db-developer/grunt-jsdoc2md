@@ -1,6 +1,6 @@
 {
   "name": "grunt-jsdoc2md",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Generate markdown api documentation from jsdoc.",
   "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "license": "MIT",
