@@ -37,6 +37,7 @@ generation.
     grunt-jsdoc2md](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
+  - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-jsdoc2md](docs/api.index.md) (self
     generated with grunt-jsdoc2md)
 

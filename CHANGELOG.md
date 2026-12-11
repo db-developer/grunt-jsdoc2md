@@ -8,7 +8,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- No additions yet
+- `docs/obsidian.md` explains the Obsidian vault and its plugins; the
+  plugin folders carry their license texts (#44)
 
 ### Changed
 
