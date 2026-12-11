@@ -31,6 +31,9 @@ All notable changes to this project will be documented in this file.
 - Updated the devDependencies `@rollup/plugin-commonjs` 29.1.1,
   `grunt-call-npm` 2, `grunt-check-outdated` 2 and `grunt-jsonfile` 2 (#28)
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^2.0.1 (#30)
+- `docs/grunt.md`, `docs/contributing.md` and `docs/frameworks.md` follow the
+  other Grunt plugins; the hand-written Markdown in `docs/` is
+  markdownlint-clean (#33)
 
 ## [2.0.1] - 2026-12-10
 
