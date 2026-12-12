@@ -79,6 +79,9 @@ All notable changes to this project will be documented in this file.
   skipped `files` entry (missing sources, or no destination tree),
   `undefined` for a rendered one, and that Grunt never sees these values;
   tests check the values after rendering (#80)
+- Removed all coverage exclusions from the sources; tests now cover the
+  branches of `log` without a usable log function and of `getOptions`
+  without task options (#82)
 
 ### Fixed
 

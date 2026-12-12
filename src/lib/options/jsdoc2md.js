@@ -174,7 +174,7 @@ module.exports.getMarkdownlint = function getMarkdownlint( value ) {
  *      - Derived properties necessary for rendering and index generation
  */
 module.exports.getOptions = function getOptions( grunt, task ) {
-  let    options              = task.options() || /* istanbul ignore next */ { };
+  let    options              = task.options() || { };
          options              = structuredClone( options );
          options.index        = module.exports.getIndexOptions( options.index );
          options.plugin       = module.exports.getPlugins( options );

@@ -361,7 +361,6 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
  *    has been rendered.
  */
 module.exports.renderTree = async function renderTree( grunt, task, options, destination, tree, treepath ) {
-  /* istanbul ignore else: not required */
   if ( tree && tree[ SYMBOL_FILES ]) {
         if ( ! Array.isArray( tree[ SYMBOL_FILES ] )) {
              log( grunt, "warn", "renderTree", "skipping node", "invalid fileset container", `destination="${ destination }"` );
@@ -965,7 +964,6 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
   if ( dsttree[ SYMBOL_FILES ]) { return dsttree; }
   else keys = Object.keys( dsttree );
 
-  /* istanbul ignore if: not required */
   if ( keys.length < 1 ) { return { }; }
   else if ( keys.length > 1 ) { return dsttree; }
   else return module.exports.unwrapLinearRoot( dsttree[ keys[ 0 ]] );

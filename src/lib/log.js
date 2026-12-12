@@ -65,7 +65,6 @@ module.exports.log = function log( grunt, level, phase, action, message, context
   const ctx     = context ? ` (${ context })` : "";
   const text    = `${ prefix } ${ phase }: ${ action } — ${ message }${ ctx }`;
 
-  /* istanbul ignore else */
   if ( grunt && grunt.log && typeof grunt.log[ level ] === "function" ) {
        grunt.log[ level ]( text );
   }
