@@ -1,5 +1,5 @@
 /**
- * @file src/test/any/01.01.options.jsdoc2md.spec.js
+ * @file src/test/lib/01.01.options.jsdoc2md.spec.js
  */
 /**
  *  © 2020, slashlib.org.

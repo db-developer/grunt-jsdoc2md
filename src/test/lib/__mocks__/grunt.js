@@ -1,5 +1,5 @@
 /**
- * src/test/any/__mocks__/grunt.js
+ * src/test/lib/__mocks__/grunt.js
  *
  * Reversible Grunt mock for tests.
  *

@@ -48,6 +48,9 @@ All notable changes to this project will be documented in this file.
   written outside of `dest` (#48)
 - Each page is rendered from the template data the task already read, so
   every source is parsed once instead of twice; the output is unchanged (#46)
+- The release workflow no longer runs `grunt docs` as a step "Generate API
+  documentation"; it only linted, and `grunt test` already generates the
+  API documentation (#52)
 
 ### Fixed
 
@@ -68,6 +71,9 @@ All notable changes to this project will be documented in this file.
   task. Source paths are resolved first, so `..` segments and absolute
   paths inside the working directory no longer become tree nodes, and a
   source listed twice is rendered once (#48)
+- The headers of the test files name their current path in `src/test/lib/`
+  and their own file name, and `Gruntfile.js` names the scripts directory
+  `SCRIPTSDIR` instead of `SCRITPSDIR` (#52)
 
 ## [2.1.1] - 2026-12-11
 

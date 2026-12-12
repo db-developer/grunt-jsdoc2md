@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.02.tasks.jsdoc2md.renderTree.spec.js
+ *  src/test/lib/02.03.tasks.jsdoc2md.renderTree.spec.js
  *
  *  Tests for module.exports.renderTree in lib/tasks/jsdoc2md.js
  *

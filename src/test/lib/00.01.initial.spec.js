@@ -1,5 +1,5 @@
 /**
- * @file src/test/any/00.01.initial.spec.js
+ * @file src/test/lib/00.01.initial.spec.js
  */
 /**
  *  © 2020, slashlib.org.

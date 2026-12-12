@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.02.tasks.jsdoc2md.render.spec.js
+ *  src/test/lib/02.02.tasks.jsdoc2md.render.spec.js
  *
  *  Tests for module.exports.render in lib/tasks/jsdoc2md.js
  *

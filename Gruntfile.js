@@ -17,7 +17,7 @@ const env = {
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
   LIBDIR:       path.posix.join( `${ strings.SRC   }`, `${ strings.LIB }`     ),
-  SCRITPSDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
+  SCRIPTSDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
   TASKSDIR:     path.posix.join( `${ strings.SRC   }`, `${ strings.TASKS }` ),

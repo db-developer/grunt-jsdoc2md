@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.08.tasks.jsdoc2md.unwrapLinearRoot.spec.js
+ *  src/test/lib/02.08.tasks.jsdoc2md.unwrapLinearRoot.spec.js
  *
  *  Tests for module.exports.unwrapLinearRoot in lib/tasks/jsdoc2md.js
  *

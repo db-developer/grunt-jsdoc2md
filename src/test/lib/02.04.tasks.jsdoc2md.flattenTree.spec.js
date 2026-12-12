@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.04.tasks.jsdoc2md.flattenTree.spec.js
+ *  src/test/lib/02.04.tasks.jsdoc2md.flattenTree.spec.js
  *
  *  Tests for module.exports.flattenTree in lib/tasks/jsdoc2md.js
  *
