@@ -22,6 +22,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- `docs/obsidian.md` explains the Obsidian vault and its plugins; the
+  plugin folders carry their license texts (#44)
 - `docs/grunt.md` states the rule for system-neutral paths in a section
   "system-neutral paths" (#53)
 
