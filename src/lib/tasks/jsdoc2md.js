@@ -860,9 +860,10 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *  Render one or more source files into a structured destination directory.
  *
  *  This function orchestrates the transformation of a flat list of source
- *  files (`file.src`) into a normalized tree, delegates rendering to
- *  {@link renderTree}, and optionally generates an aggregated API index
- *  via {@link renderApiIndex}.
+ *  files (`file.src`) into a normalized tree and delegates rendering to
+ *  {@link renderTree}. It does not render the API index: it adds the
+ *  rendered tree to `trees`, and `runTask` renders one index per target
+ *  over the trees of all `files` entries (#45).
  *
  *  ------------------------------------------------------------------------
  *  Architectural Role
@@ -871,13 +872,12 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *    - Grunt's file configuration model (`file.src` / `file.dest`)
  *    - Internal tree representation (`tree()` + `unwrapLinearRoot()`)
  *    - Recursive renderer (`renderTree`)
- *    - Optional API index generator (`renderApiIndex`)
  *
  *  Responsibilities:
  *    1. Validate source presence
  *    2. Build and normalize a destination tree
  *    3. Compute relative link context for index generation
- *    4. Delegate rendering and index creation
+ *    4. Delegate rendering and collect the rendered tree
  *
  *  ------------------------------------------------------------------------
  *  Processing Pipeline
@@ -894,10 +894,11 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *  4. Render:
  *     - If `options.index !== false`:
  *         - Compute relative path from index destination to module root
- *         - Call `renderTree`
- *         - Then call `renderApiIndex`
+ *         - Call `renderTree` with it as `treepath`
  *     - Otherwise:
- *         - Call `renderTree` only
+ *         - Call `renderTree` with `treepath` `[ "." ]`
+ *
+ *  5. Add the rendered tree to `trees`, if `trees` is an Array.
  *
  *  ------------------------------------------------------------------------
  *  Index Integration Semantics
@@ -906,13 +907,13 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *    - `options.index.dest` defines the index output file
  *    - Relative base path determines `treepath` for `renderTree`
  *    - Influences generated `meta.href` values in filesets
+ *  The index itself is rendered by `runTask`, after all `files` entries.
  *
  *  ------------------------------------------------------------------------
  *  Error and Warning Behavior
  *  ------------------------------------------------------------------------
- *  - Missing sources → warning + resolved Promise
+ *  - Missing sources → warning + resolved Promise, no tree is collected
  *  - Rendering failures → propagated rejection
- *  - Index generation failure → warning + rethrow
  *  - Structural anomalies are handled by `renderTree`
  *
  *  ------------------------------------------------------------------------
@@ -945,11 +946,15 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *    Normalized jsdoc2md rendering options, including optional `index`
  *    configuration.
  *
+ *  @param {Array<Object>} [trees]
+ *    Collects the rendered destination trees for the API index. Any
+ *    value that is not an Array is ignored.
+ *
  *  @returns {Promise<boolean|void>}
- *    Resolves when rendering (and optional index generation) completes.
+ *    Resolves when rendering completes.
  *    Resolves `true` if skipped due to missing sources.
  */
-module.exports.filesToDirectory = async function filesToDirectory( grunt, task, file, options ) {
+module.exports.filesToDirectory = async function filesToDirectory( grunt, task, file, options, trees ) {
   if ( module.exports.srcMissing( grunt, file )) {
        log( grunt, "warn", "filesToDirectory", "validation", WARN_MISSING_SRC, `file.dest="${ file.dest }"` );
        return true;
@@ -970,15 +975,11 @@ module.exports.filesToDirectory = async function filesToDirectory( grunt, task, 
       let    relpath  = pathmodule.relative( basepath, file.dest );
               relpath  = relpath.replace( /[\\]/g, "/" );
 
-      try {
-        await module.exports.renderTree( grunt, task, options, file.dest, dsttree, [ relpath ]);
-        await module.exports.renderApiIndex( grunt, task, file, options, dsttree );
-      } catch( error ) {
-        log( grunt, "warn", "filesToDirectory", "rendering", "Cannot render API Index due to error", `${ error }` );
-        throw error;
-      }
+      await module.exports.renderTree( grunt, task, options, file.dest, dsttree, [ relpath ]);
   }
   else await module.exports.renderTree( grunt, task, options, file.dest, dsttree, [ "." ]);
+
+  if ( Array.isArray( trees )) { trees.push( dsttree ); }
 }
 
 /**
@@ -1132,22 +1133,26 @@ module.exports.filesToFile = async function filesToFile( grunt, task, file, opti
  *  @param {Object} options
  *    Normalized jsdoc2md rendering options.
  *
+ *  @param {Array<Object>} [trees]
+ *    Passed on to `filesToDirectory`, which adds the rendered destination
+ *    tree to it.
+ *
  *  @returns {Promise<boolean|void>}
  *    Resolves `true` if skipped due to missing sources.
  *    Otherwise resolves when delegated rendering completes.
  */
-module.exports.get = async function get( grunt, task, file, options ) {
+module.exports.get = async function get( grunt, task, file, options, trees ) {
   // console.log( `${ task.name }:${ task.target }` );
   if ( grunt.file.isDir( file.dest )) {
        // write one or more files to an existing directory
-       return module.exports.filesToDirectory( grunt, task, file, options );
+       return module.exports.filesToDirectory( grunt, task, file, options, trees );
   }
   else if (( file.dest.endsWith( "/"  )) ||
            ( file.dest.endsWith( "\\" ))) {
        // prepare target directory
        grunt.file.mkdir( file.dest );
        // write one or more files to an existing directory
-       return module.exports.filesToDirectory( grunt, task, file, options );
+       return module.exports.filesToDirectory( grunt, task, file, options, trees );
   }
   else return module.exports.filesToFile( grunt, task, file, options );
 }
@@ -1166,11 +1171,14 @@ module.exports.get = async function get( grunt, task, file, options ) {
  *  `runTask` coordinates task-level execution without performing
  *  rendering itself. It:
  *    1. Resolves normalized options via `optsmodule.get`.
- *    2. Dispatches each file descriptor to `get`.
- *    3. Aggregates all returned Promises using `Promise.all`.
+ *    2. Dispatches each file descriptor to `get`, one after another.
+ *    3. Renders one API index over the destination trees of all
+ *       directory entries via `renderApiIndex`, unless
+ *       `options.index === false` or no entry rendered to a directory.
  *
- *  Rendering for multiple file targets occurs in parallel, respecting
- *  the concurrency semantics of Promises.
+ *  All `files` entries of a target share one index (`options.index.dest`);
+ *  rendering them one after another and writing the index once keeps the
+ *  output deterministic (#45).
  *
  *  ------------------------------------------------------------------------
  *  Grunt Integration Contract
@@ -1182,11 +1190,13 @@ module.exports.get = async function get( grunt, task, file, options ) {
  *  - Structural interpretation and rendering are delegated to `get`.
  *
  *  ------------------------------------------------------------------------
- *  Concurrency and Error Semantics
+ *  Execution and Error Semantics
  *  ------------------------------------------------------------------------
- *  - All file targets are processed concurrently.
+ *  - The `files` entries are processed sequentially, in their order.
  *  - Fail-fast behavior is enforced: if any delegated Promise rejects,
- *    the entire task rejects.
+ *    the entire task rejects and the following entries are not processed.
+ *  - If the index cannot be rendered, a warning is logged and the error
+ *    is rethrown.
  *  - No internal error transformation or recovery is performed.
  *
  *  ------------------------------------------------------------------------
@@ -1209,15 +1219,31 @@ module.exports.get = async function get( grunt, task, file, options ) {
  *    The currently executing Grunt multitask context.
  *
  *  @returns {Promise<Array<unknown>>}
- *    Resolves when all file targets have completed, or rejects if any
- *    target fails.
+ *    Resolves to the results of `get`, in the order of the `files`
+ *    entries, when all entries and the index have completed; rejects if
+ *    any of them fails.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
   const options = optsmodule.get( grunt, task );
-  const promises = task.files.map(( file ) => {
-    return module.exports.get( grunt, task, file, options );
-  })
-  return Promise.all( promises );
+  const trees   = [ ];
+  const results = [ ];
+
+  for ( const file of task.files ) {
+        results.push( await module.exports.get( grunt, task, file, options, trees ));
+  }
+
+  if (( options.index !== false ) && ( trees.length > 0 )) {
+       // one index per target over the trees of all directory entries;
+       // integer keys keep the order of the entries in 'flattenTree'
+       const dsttree = Object.assign({ }, trees );
+       try {
+         await module.exports.renderApiIndex( grunt, task, undefined, options, dsttree );
+       } catch( error ) {
+         log( grunt, "warn", "runTask", "rendering", "Cannot render API Index due to error", `${ error }` );
+         throw error;
+       }
+  }
+  return results;
 }
 
 /**

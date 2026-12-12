@@ -73,6 +73,34 @@ const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
         expect( result ).to.be( "mocked content" );
     });
 
+    for ( const dest of [ "out/", "out\\" ]) {
+          it( `should pass 'trees' on to 'filesToDirectory' for dest "${ dest }" (#45)`, async function () {
+              const grunt = createGruntMock({ file: { isDir: () => false, mkdir: () => {} }});
+              const trees = [ ];
+              let   passed;
+
+              const jsdoc2mdTask = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
+                    jsdoc2mdTask.filesToDirectory = ( g, t, f, o, value ) => { passed = value; return Promise.resolve(); };
+
+              await jsdoc2mdTask.get( grunt, {}, { src: ["file.js"], dest }, {}, trees );
+
+              expect( passed ).to.be( trees );
+          });
+    }
+
+    it( "should pass 'trees' on to 'filesToDirectory' for an existing directory (#45)", async function () {
+        const grunt = createGruntMock({ file: { isDir: () => true }});
+        const trees = [ ];
+        let   passed;
+
+        const jsdoc2mdTask = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
+              jsdoc2mdTask.filesToDirectory = ( g, t, f, o, value ) => { passed = value; return Promise.resolve(); };
+
+        await jsdoc2mdTask.get( grunt, {}, { src: ["file.js"], dest: "out" }, {}, trees );
+
+        expect( passed ).to.be( trees );
+    });
+
     it( "should test 'filesToFile'", async function () {
         const grunt = createGruntMock({ file: { isDir: () => false, mkdir: () => {} }});
 

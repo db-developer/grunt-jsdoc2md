@@ -27,9 +27,9 @@
     * [.srcMissing(grunt, file)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
     * [.tree(sources)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
     * [.unwrapLinearRoot(dsttree)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.unwrapLinearRoot) ⇒ <code>Object</code>
-    * [.filesToDirectory(grunt, task, file, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+    * [.filesToDirectory(grunt, task, file, options, [trees])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
-    * [.get(grunt, task, file, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+    * [.get(grunt, task, file, options, [trees])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.runTask(grunt, task)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)

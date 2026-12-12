@@ -45,6 +45,11 @@ All notable changes to this project will be documented in this file.
 - The checks of `00.11.log.spec.js` run as test cases, and the test
   `validFileset` of `render` writes below `src/test/tmp/` instead of the
   project root (#60)
+- The `files` entries of a target are processed one after another
+  instead of in parallel. A target writes its API index once, after all
+  entries, and the index lists the modules of every entry that renders
+  to a directory; before, each such entry wrote the shared index, and
+  the last one to finish won (#45)
 
 ## [2.1.1] - 2026-12-11
 
