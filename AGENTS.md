@@ -307,7 +307,7 @@ in `.config/grunt/*.js`.
   - everything in `.config/` (Grunt task configuration, ESLint,
     `strings.js`, `env.ps1`)
   - `Gruntfile.js`
-  - `.github/`, especially `workflows/release.yml`, and `.gitlab/`
+  - `.github/`, especially `workflows/release.yml`
   - `package.json`, especially `version`, `files`, `main`, `engines` and
     `dependencies`
 
