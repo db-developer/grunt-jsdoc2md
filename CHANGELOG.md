@@ -46,6 +46,8 @@ All notable changes to this project will be documented in this file.
 - **Breaking:** in directory mode, a source that resolves outside of
   the working directory of Grunt fails the task; before, its page was
   written outside of `dest` (#48)
+- Each page is rendered from the template data the task already read, so
+  every source is parsed once instead of twice; the output is unchanged (#46)
 
 ### Fixed
 

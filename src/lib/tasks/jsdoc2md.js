@@ -133,7 +133,8 @@ module.exports.appendMarkdownlintDirective = function appendMarkdownlintDirectiv
  *       - `destpath`     → directory of the output file
  *       - `relativepath` → logical tree path context
  *       - `href`         → link used for API index resolution
- *  4. Render Markdown via `jsdoc2md.render`.
+ *  4. Render Markdown via `jsdoc2md.render` from that template data
+ *     (option `data`), so the sources are parsed only once.
  *  5. Log the rendering step.
  *  6. Write the generated Markdown to `fileset.file`.
  *
@@ -159,7 +160,8 @@ module.exports.appendMarkdownlintDirective = function appendMarkdownlintDirectiv
  *  ------------------------------------------------------------------------
  *  - `jsdoc2md.getTemplateData` resolves to an Array.
  *  - Elements may contain a `meta` object.
- *  - Only elements with a `meta` property are enriched.
+ *  - Only elements with a `meta` property are enriched; elements without
+ *    one are rendered unchanged.
  *
  *  No structural validation of template data is performed here.
  *
@@ -214,7 +216,6 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
   fileset.data = await jsdoc2md.getTemplateData({ ...options });
 
   for ( const element of fileset.data ) {
-        /* istanbul ignore else: TODO: Find out else path and test it */
         if (element.meta) {
             element.meta.destfilename = fileset.dest;
             element.meta.destpath     = pathmodule.dirname(fileset.file);
@@ -222,8 +223,8 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
             element.meta.href         = `${fileset.path}/${fileset.dest}`;
         }
   }
- 
-  const output = await jsdoc2md.render( options );
+
+  const output = await jsdoc2md.render({ ...options, data: fileset.data });
   log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
 
   return fsmodule.promises.writeFile( fileset.file,
