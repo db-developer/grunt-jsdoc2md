@@ -27,7 +27,7 @@ jobs:
           registry-url: https://registry.npmjs.org/
 
       - name: Install dependencies
-        run: npm install # package-lock.json is not committed
+        run: npm ci
 
       - name: Check version
         env:

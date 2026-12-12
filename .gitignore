@@ -6,7 +6,6 @@
 /src/**/*.xxxx.js
 /src/test/**/*.----.js
 /src/test/tmp/
-package-lock.json
 /**/planradar.json
 /.nyc_output/
 
