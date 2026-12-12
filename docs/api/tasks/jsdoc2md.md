@@ -11,6 +11,7 @@
 * [grunt-jsdoc2md/tasks/jsdoc2md](#module_grunt-jsdoc2md/tasks/jsdoc2md)
     * [.normalizeLineEndings(output)](#module_grunt-jsdoc2md/tasks/jsdoc2md.normalizeLineEndings) ⇒ <code>string</code>
     * [.appendMarkdownlintDirective(options, output)](#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
+    * [.jsdoc2mdOptions(options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions) ⇒ <code>Object</code>
     * [.render(grunt, task, options, fileset)](#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
@@ -78,6 +79,28 @@
 | output | <code>string</code> | The rendered Markdown. |
 
 
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions(options) ⇒ <code>Object</code>
+> Select the options that are passed on to jsdoc-to-markdown.
+> 
+>  jsdoc-to-markdown hands its options on to jsdoc-api, which turns every
+>  option into a command line argument of jsdoc. The options of the task
+>  itself, `index` and `markdownlint`, therefore stay with the task; every
+>  other option, `plugin` included, is passed on unchanged (#88).
+
+**Returns**: <code>Object</code> - A shallow copy of `options` without `index` and `markdownlint`.
+   `options` stays unchanged.  
+**Throws**:
+
+- <code>TypeError</code> If `options` is not an object.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | The effective task options (see `options.getOptions`), possibly    extended by `files`, `data` or `template`. |
+
+
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.render"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.render(grunt, task, options, fileset) ⇒ <code>Promise.&lt;void&gt;</code>
@@ -98,7 +121,9 @@
 >  Processing Pipeline
 >  ------------------------------------------------------------------------
 >  1. Validate `options` (must be a non-null object).
->  2. Retrieve template data via `jsdoc2md.getTemplateData`.
+>  2. Retrieve template data via `jsdoc2md.getTemplateData`. Here and in
+>     step 4 jsdoc-to-markdown receives the options of `jsdoc2mdOptions`,
+>     without the task options `index` and `markdownlint` (#88).
 >  3. Enrich each template data element's `meta` object with:
 >       - `destfilename` → target filename
 >       - `destpath`     → directory of the output file
@@ -462,10 +487,13 @@
 >  ------------------------------------------------------------------------
 >  Rendering Contract
 >  ------------------------------------------------------------------------
->  - Rendering is performed via `jsdoc2md.render(indexOptions)`.
+>  - Rendering is performed via `jsdoc2md.render(jsdoc2mdOptions(indexOptions))`.
 >  - `indexOptions` extends the provided `options` with:
 >        - `data`     → aggregated fileset data
 >        - `template` → resolved index template
+>  - jsdoc-to-markdown does not receive the task options `index` and
+>    `markdownlint`; the task uses them for the destination and the
+>    markdownlint directive (#88).
 > 
 >  No additional transformation of the aggregated data occurs.
 > 

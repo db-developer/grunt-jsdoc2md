@@ -55,6 +55,12 @@ const SYMBOL_FILES = Symbol.for( "files" );
 const MARKDOWNLINT_DIRECTIVE = "<!-- markdownlint-disable-file -->";
 
 /**
+ *  Options that belong to the task, not to jsdoc-to-markdown (#88).
+ *  @ignore
+ */
+const TASK_OPTIONS = [ "index", "markdownlint" ];
+
+/**
  *  Normalize the line endings of rendered Markdown to LF.
  *
  *  The output of jsdoc-to-markdown depends on the line endings of the
@@ -116,6 +122,34 @@ module.exports.appendMarkdownlintDirective = function appendMarkdownlintDirectiv
 }
 
 /**
+ *  Select the options that are passed on to jsdoc-to-markdown.
+ *
+ *  jsdoc-to-markdown hands its options on to jsdoc-api, which turns every
+ *  option into a command line argument of jsdoc. The options of the task
+ *  itself, `index` and `markdownlint`, therefore stay with the task; every
+ *  other option, `plugin` included, is passed on unchanged (#88).
+ *
+ *  @param {Object} options
+ *    The effective task options (see `options.getOptions`), possibly
+ *    extended by `files`, `data` or `template`.
+ *
+ *  @returns {Object}
+ *    A shallow copy of `options` without `index` and `markdownlint`.
+ *    `options` stays unchanged.
+ *
+ *  @throws {TypeError}
+ *    If `options` is not an object.
+ */
+module.exports.jsdoc2mdOptions = function jsdoc2mdOptions( options ) {
+  if ( !options || typeof options !== "object" ) {
+       throw new TypeError( `Invalid options: expected an object, got ${ options }` );
+  }
+  const result = { ...options };
+  for ( const name of TASK_OPTIONS ) { delete result[ name ]; }
+  return result;
+}
+
+/**
  *  Render one fileset to a Markdown file using jsdoc-to-markdown.
  *
  *  ------------------------------------------------------------------------
@@ -133,7 +167,9 @@ module.exports.appendMarkdownlintDirective = function appendMarkdownlintDirectiv
  *  Processing Pipeline
  *  ------------------------------------------------------------------------
  *  1. Validate `options` (must be a non-null object).
- *  2. Retrieve template data via `jsdoc2md.getTemplateData`.
+ *  2. Retrieve template data via `jsdoc2md.getTemplateData`. Here and in
+ *     step 4 jsdoc-to-markdown receives the options of `jsdoc2mdOptions`,
+ *     without the task options `index` and `markdownlint` (#88).
  *  3. Enrich each template data element's `meta` object with:
  *       - `destfilename` → target filename
  *       - `destpath`     → directory of the output file
@@ -219,7 +255,7 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
        return Promise.reject( new TypeError("Invalid options"));
   }
   
-  fileset.data = await jsdoc2md.getTemplateData({ ...options });
+  fileset.data = await jsdoc2md.getTemplateData( module.exports.jsdoc2mdOptions( options ));
 
   for ( const element of fileset.data ) {
         if (element.meta) {
@@ -230,7 +266,7 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
         }
   }
 
-  const output = await jsdoc2md.render({ ...options, data: fileset.data });
+  const output = await jsdoc2md.render( module.exports.jsdoc2mdOptions({ ...options, data: fileset.data }));
   log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
 
   return fsmodule.promises.writeFile( fileset.file,
@@ -597,10 +633,13 @@ module.exports.flattenTree = async function flattenTree( grunt, task, tree, data
  *  ------------------------------------------------------------------------
  *  Rendering Contract
  *  ------------------------------------------------------------------------
- *  - Rendering is performed via `jsdoc2md.render(indexOptions)`.
+ *  - Rendering is performed via `jsdoc2md.render(jsdoc2mdOptions(indexOptions))`.
  *  - `indexOptions` extends the provided `options` with:
  *        - `data`     → aggregated fileset data
  *        - `template` → resolved index template
+ *  - jsdoc-to-markdown does not receive the task options `index` and
+ *    `markdownlint`; the task uses them for the destination and the
+ *    markdownlint directive (#88).
  *
  *  No additional transformation of the aggregated data occurs.
  *
@@ -677,7 +716,7 @@ module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file
 
   const indexOptions = { ...options, data, template };
 
-  const output = await jsdoc2md.render( indexOptions );
+  const output = await jsdoc2md.render( module.exports.jsdoc2mdOptions( indexOptions ));
   log( grunt, "ok", "renderApiIndex", "rendering", "indexing", `indexOptions.index.dest="${ indexOptions.index.dest }"` );
 
   return fsmodule.promises.writeFile( indexOptions.index.dest,
