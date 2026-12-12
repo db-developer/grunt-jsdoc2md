@@ -53,6 +53,8 @@ All notable changes to this project will be documented in this file.
   API documentation (#52)
 - Removed the `engineStrict` field from `package.json`, which npm ignores;
   `docs/grunt.md` describes the supported Node.js versions (#49)
+- Removed the unused GitLab CI configuration (`.gitlab/`). `package-lock.json`
+  is committed, and the GitHub workflows install with `npm ci` (#50)
 
 ### Fixed
 
