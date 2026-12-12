@@ -69,6 +69,11 @@ All notable changes to this project will be documented in this file.
 - The package no longer contains `AGENTS.md`, the instructions for coding
   agents that work on this repository (#76)
 - The release workflow publishes to npm with npm trusted publishing (#76)
+- The package no longer contains `docs/`: the guides address contributors,
+  and the API pages document internal modules that the package ships only
+  as a bundle. The links from `README.md` lead to the repository.
+  `copy:build` copies only what `files` in `package.json` lists, and a
+  test checks it (#78)
 
 ### Fixed
 
