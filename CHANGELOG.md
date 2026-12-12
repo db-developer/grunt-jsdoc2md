@@ -39,6 +39,10 @@ All notable changes to this project will be documented in this file.
   Windows (#53)
 - Removed the outdated unit testing prompt `docs/ai/prompt.system.unittesting.md`;
   the conventions it held that still apply moved to the shared conventions (#58)
+- **Breaking:** the option `plugin` accepts only a non-empty string, an
+  array of non-empty strings, `null` or `undefined`. Any other value
+  fails the task with an error that names the option; before, `false`
+  and `""` were silently ignored (#47)
 
 ### Fixed
 
@@ -51,10 +55,7 @@ All notable changes to this project will be documented in this file.
   to a directory; before, each such entry wrote the shared index, and
   the last one to finish won (#45)
 - The option `plugin` accepts a single plugin name as a string; before,
-  the string was split into its characters. Values other than a
-  non-empty string, an array of non-empty strings, `null` or `undefined`
-  (for example `false` or `""`, which were ignored before) fail the task
-  with an error that names the option (#47)
+  the string was split into its characters (#47)
 
 ## [2.1.1] - 2026-12-11
 
