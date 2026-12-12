@@ -1,5 +1,16 @@
 /**
- *  © 2020, slashlib.org.
+ *  src/test/lib/02.50.tasks.index.spec.js: grunt-jsdoc2md
+ *
+ *  Tests for lib/tasks/index.js
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 const expect    = require( "expect.js" );
 

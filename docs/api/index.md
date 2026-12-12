@@ -2,9 +2,9 @@
 <br><a name="module_grunt-jsdoc2md"></a>
 
 ## grunt-jsdoc2md
-> lib/index.js: grunt-jsdoc2md
+> src/lib/index.js: grunt-jsdoc2md
 > 
-> 	Package interface of grunt-jsdoc2md<br />
+>  Package interface of grunt-jsdoc2md<br />
 >  All static members of this module are available for 3rd party access.
 
 

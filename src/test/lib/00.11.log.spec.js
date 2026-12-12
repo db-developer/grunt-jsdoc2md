@@ -1,8 +1,16 @@
 /**
- * @file src/test/lib/00.11.log.spec.js
- */
-/**
- *  © 2020, slashlib.org.
+ *  src/test/lib/00.11.log.spec.js: grunt-jsdoc2md
+ *
+ *  Tests for module.exports.log in lib/log.js
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 const expect    = require( "expect.js" );
 const log       = require( "../../lib/log" );

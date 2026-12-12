@@ -1,12 +1,17 @@
 /**
- *  lib/log.js: logging utilities for grunt-jsdoc2md
+ *  src/lib/log.js: grunt-jsdoc2md
+ *
+ *  Logging utilities for grunt-jsdoc2md.
  *
  *  @module grunt-jsdoc2md/log
  *
  *//*
- *  © 2026, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
  *
- *  Distributed WITHOUT ANY WARRANTY; without even the implied
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";

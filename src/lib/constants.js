@@ -1,10 +1,15 @@
 /**
- *	lib/constants.js:  grunt-jsdoc2md
+ *  src/lib/constants.js: grunt-jsdoc2md
+ *
+ *  Constants of the task: its name and its description.
  *
  *  @module grunt-jsdoc2md/constants
  *
  *//*
- *  © 2020, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -18,7 +23,7 @@
  *  @type {string}
  *  @default
  */
-module.exports.TASKNAME = "jsdoc2md"
+module.exports.TASKNAME = "jsdoc2md";
 
 /**
  *  The description used for the 'jsdoc2md' multitask.
@@ -27,4 +32,4 @@ module.exports.TASKNAME = "jsdoc2md"
  *  @type {string}
  *  @default
  */
-module.exports.TASKDESCRIPTION = "Create markdown from jsdoc"
+module.exports.TASKDESCRIPTION = "Create markdown from jsdoc";

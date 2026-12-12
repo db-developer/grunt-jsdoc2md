@@ -2,7 +2,9 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md"></a>
 
 ## grunt-jsdoc2md/options/jsdoc2md
-> lib/options/jsdoc2md.js: grunt-jsdoc2md
+> src/lib/options/jsdoc2md.js: grunt-jsdoc2md
+> 
+>  Computes the effective options of a task target.
 
 
 * [grunt-jsdoc2md/options/jsdoc2md](#module_grunt-jsdoc2md/options/jsdoc2md)

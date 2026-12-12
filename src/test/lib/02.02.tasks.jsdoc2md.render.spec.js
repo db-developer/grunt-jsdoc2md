@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.02.tasks.jsdoc2md.render.spec.js
+ *  src/test/lib/02.02.tasks.jsdoc2md.render.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.render in lib/tasks/jsdoc2md.js
  *
@@ -11,6 +11,15 @@
  *  - Interacts correctly with grunt.file and grunt.log
  *  - Renders from the template data, parsing the sources once (#46)
  *  - Resolves `undefined` after writing the file (#80)
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

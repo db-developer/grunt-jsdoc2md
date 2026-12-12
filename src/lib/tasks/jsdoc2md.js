@@ -1,10 +1,16 @@
 /**
- *	lib/tasks/jsdoc2md.js: grunt-jsdoc2md
+ *  src/lib/tasks/jsdoc2md.js: grunt-jsdoc2md
+ *
+ *  The multi-task jsdoc2md: renders the API documentation of its targets
+ *  with jsdoc-to-markdown.
  *
  *  @module grunt-jsdoc2md/tasks/jsdoc2md
- * 
+ *
  *//*
- *  © 2020, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

@@ -1,10 +1,15 @@
 /**
- *	lib/options/jsdoc2md.js: grunt-jsdoc2md
+ *  src/lib/options/jsdoc2md.js: grunt-jsdoc2md
+ *
+ *  Computes the effective options of a task target.
  *
  *  @module grunt-jsdoc2md/options/jsdoc2md
  *
  *//*
- *  © 2020, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

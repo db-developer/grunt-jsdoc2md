@@ -2,7 +2,9 @@
 <br><a name="module_grunt-jsdoc2md/options"></a>
 
 ## grunt-jsdoc2md/options
-> lib/options/index.js: grunt-jsdoc2md/options
+> src/lib/options/index.js: grunt-jsdoc2md
+> 
+>  Interface of the options modules.
 
 
 <br><a name="module_grunt-jsdoc2md/options.get"></a>
