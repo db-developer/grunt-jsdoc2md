@@ -62,6 +62,10 @@ All notable changes to this project will be documented in this file.
   the build bundles the entry module with Rollup. It states that
   `check_outdated` checks the runtime dependencies as well and that
   `npm install` installs the locked versions (#70)
+- Removed the unused devDependencies `@babel/core`, `babel-loader`,
+  `source-map-support`, `@rollup/plugin-json` and
+  `@rollup/plugin-node-resolve`, and the exclusion of `webpack` from
+  `check_outdated`; the published package is unchanged (#71)
 
 ### Fixed
 
