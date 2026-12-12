@@ -26,6 +26,10 @@ All notable changes to this project will be documented in this file.
   plugin folders carry their license texts (#44)
 - `docs/grunt.md` states the rule for system-neutral paths in a section
   "system-neutral paths" (#53)
+- A golden-file test renders a fixture with the real task and compares
+  every generated file with the checked-in expected output in
+  `src/test/templates/golden/expected/`; its header explains how to update
+  the expected output when the output changes on purpose (#92)
 
 ### Changed
 
