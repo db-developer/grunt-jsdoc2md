@@ -56,6 +56,16 @@ const expect    = require( "expect.js" );
           const options = jsdoc2md.getOptions( env.grunt, env.task );
           expect( options.markdownlint ).to.be( true );
       });
+      for ( const value of [ null, undefined ]) {
+            it( `should return the defaults if 'task.options()' returns ${ value } (#82)`, () => {
+                const options = jsdoc2md.getOptions( env.grunt, { options: () => value });
+                expect( options ).to.eql({
+                  index:        jsdoc2md.getIndexOptions( undefined ),
+                  plugin:       [ "dmd-readable", "dmd-grunt-jsdoc2md" ],
+                  markdownlint: true
+                });
+            });
+      }
     });
     describe( "Testing function 'getMarkdownlint' of module 'options/jsdoc2md'", () => {
       it( "should return true with argument 'value' undefined", () => {
