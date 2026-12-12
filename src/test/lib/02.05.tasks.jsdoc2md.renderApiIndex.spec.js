@@ -9,7 +9,8 @@
  *  - Uses default template if none provided
  *  - Reads template file if provided
  *  - Creates destination directory if required
- *  - Calls jsdoc2md.render with correct options
+ *  - Calls jsdoc2md.render with correct options, without `index` and
+ *    `markdownlint` (#88)
  *  - Writes output file
  *  - Logs success message
  *  - Propagates render errors (fail-fast)
@@ -150,6 +151,24 @@ const proxyquire = require("proxyquire");
 
       expect(readSpy.calls.length).to.be(1);
       expect(renderSpy.calls[0].template).to.be("TEMPLATE_CONTENT");
+    });
+
+    it("should pass neither 'index' nor 'markdownlint' to render (#88)", async function () {
+      const options = {
+        index: { dest: "out/api.md" },
+        markdownlint: true,
+        plugin: [ "dmd-readable" ]
+      };
+
+      await jsdoc2mdTask.renderApiIndex(grunt, {}, {}, options, {});
+
+      expect(renderSpy.calls[0]).not.to.have.property("index");
+      expect(renderSpy.calls[0]).not.to.have.property("markdownlint");
+      expect(renderSpy.calls[0].plugin).to.eql([ "dmd-readable" ]);
+      expect(renderSpy.calls[0].template).to.be("{{>api}}");
+      expect(renderSpy.calls[0].data).to.eql(["flattened"]);
+      expect(writeSpy.calls[0].file).to.be("out/api.md");
+      expect(writeSpy.calls[0].content).to.be("OUTPUT\n\n<!-- markdownlint-disable-file -->\n");
     });
 
     it("should create destination directory if needed", async function () {

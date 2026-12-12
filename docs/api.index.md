@@ -20,6 +20,7 @@
 * [grunt-jsdoc2md/tasks/jsdoc2md](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md)
     * [.normalizeLineEndings(output)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.normalizeLineEndings) ⇒ <code>string</code>
     * [.appendMarkdownlintDirective(options, output)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
+    * [.jsdoc2mdOptions(options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions) ⇒ <code>Object</code>
     * [.render(grunt, task, options, fileset)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>

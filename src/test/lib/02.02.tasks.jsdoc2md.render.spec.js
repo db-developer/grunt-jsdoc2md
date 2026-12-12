@@ -11,6 +11,7 @@
  *  - Interacts correctly with grunt.file and grunt.log
  *  - Renders from the template data, parsing the sources once (#46)
  *  - Resolves `undefined` after writing the file (#80)
+ *  - Passes neither `index` nor `markdownlint` to jsdoc-to-markdown (#88)
  *
  *//*
  *  © 2019 - 2026, db-developer.
@@ -266,6 +267,64 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
 
           const expected = module.normalizeLineEndings( await real.render({ files: [ "src/lib/log.js" ] }));
           expect( fs.readFileSync( fs46.file, "utf-8" )).to.be( expected );
+      });
+    });
+
+    describe( "Passing only jsdoc-to-markdown options (#88)", function () {
+
+      /**
+       *  Load the module with a jsdoc-to-markdown fake that records its calls.
+       *
+       *  @return {Object} `{ module, calls }`
+       */
+      function load() {
+        const calls = { getTemplateData: [ ], render: [ ] };
+        const fake  = {
+          getTemplateData: async ( options ) => { calls.getTemplateData.push( options ); return [{ meta: {} }]; },
+          render:          async ( options ) => { calls.render.push( options ); return "rendered"; }
+        };
+        const module = proxyquire( "../../lib/tasks/jsdoc2md.js", {
+          "jsdoc-to-markdown": fake,
+          "node:fs": fs,
+          "node:path": path
+        });
+        return { module, calls };
+      }
+
+      const fileset = ( name ) => ({ file: `src/test/tmp/02.02.88.${ name }.md`, dest: `02.02.88.${ name }.md`, path: "rel/path" });
+      const options = ( markdownlint ) => ({ files: ["src/file.js"], plugin: [ "dmd-readable" ], index: { dest: "docs/api.md" }, markdownlint });
+
+      before( function () { fs.mkdirSync( "src/test/tmp", { recursive: true }); });
+
+      it( "should pass neither 'index' nor 'markdownlint' to getTemplateData and render", async function () {
+          const { module, calls } = load();
+
+          await module.render( grunt, {}, options( true ), fileset( "passed" ));
+
+          for ( const passed of [ calls.getTemplateData[ 0 ], calls.render[ 0 ]]) {
+                expect( passed ).not.to.have.property( "index" );
+                expect( passed ).not.to.have.property( "markdownlint" );
+                expect( passed.files  ).to.eql([ "src/file.js" ]);
+                expect( passed.plugin ).to.eql([ "dmd-readable" ]);
+          }
+      });
+
+      it( "should append the markdownlint directive if 'markdownlint' is true", async function () {
+          const { module } = load();
+          const fs88       = fileset( "lint" );
+
+          await module.render( grunt, {}, options( true ), fs88 );
+
+          expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered\n\n<!-- markdownlint-disable-file -->\n" );
+      });
+
+      it( "should not append the markdownlint directive if 'markdownlint' is false", async function () {
+          const { module } = load();
+          const fs88       = fileset( "nolint" );
+
+          await module.render( grunt, {}, options( false ), fs88 );
+
+          expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered" );
       });
     });
   });

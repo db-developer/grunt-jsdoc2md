@@ -90,6 +90,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- The task no longer passes its own options `index` and `markdownlint`
+  on to `jsdoc-to-markdown`; before, jsdoc received them as unknown
+  command line arguments (#88)
 - The checks of `00.11.log.spec.js` run as test cases, and the test
   `validFileset` of `render` writes below `src/test/tmp/` instead of the
   project root (#60)
