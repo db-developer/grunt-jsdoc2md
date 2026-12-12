@@ -87,6 +87,9 @@ All notable changes to this project will be documented in this file.
   `src/lib/constants.js` ends its statements with semicolons (#84)
 - The test suites `00.01.initial.spec.js` and `00.10.constants.spec.js` are
   labelled with their file names instead of `spec.ts` (#86)
+- The spec files no longer wrap their tests in an async IIFE, which mocha
+  does not wait for; tests that need the test environment read it in a
+  `before` hook, so they never run before it is ready (#90)
 
 ### Fixed
 
