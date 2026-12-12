@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
 - `Gruntfile.js` joins the directories of the build with `/`
   (`path.posix.join`), so glob patterns built from them contain no `\` on
   Windows (#53)
+- Removed the outdated unit testing prompt `docs/ai/prompt.system.unittesting.md`;
+  the conventions it held that still apply moved to the shared conventions (#58)
 
 ## [2.1.1] - 2026-12-11
 
