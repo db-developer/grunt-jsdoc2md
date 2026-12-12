@@ -20,6 +20,11 @@ All notable changes to this project will be documented in this file.
 
 ## [2.1.2] - \<date\>
 
+### Added
+
+- `docs/grunt.md` states the rule for system-neutral paths in a section
+  "system-neutral paths" (#53)
+
 ### Changed
 
 - Updated the devDependencies `@babel/core` to ^8.1.7, `grunt-call-npm` to
@@ -27,6 +32,9 @@ All notable changes to this project will be documented in this file.
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.0.0. Its helper `sort`
   throws an error instead of logging it when a comparison fails, so such a
   render now fails the task (#54)
+- `Gruntfile.js` joins the directories of the build with `/`
+  (`path.posix.join`), so glob patterns built from them contain no `\` on
+  Windows (#53)
 
 ## [2.1.1] - 2026-12-11
 
