@@ -271,8 +271,13 @@
 >  in `targets` is replaced by a link to the page and anchor of the target,
 >  relative to the directory of `file`, with `/` as separator. A caption
 >  that equals the reference becomes the name of the target, as dmd does
->  for resolved links; the backticks of `{@linkcode}` stay. Unknown
->  references stay as they are (#94).
+>  for resolved links; the backticks of `{@linkcode}` stay (#94).
+> 
+>  dmd writes a type of another page as `<code>module:...</code>`. Such a
+>  type becomes the link dmd writes in file mode: the name of the target
+>  in place of the reference, linked to the target. For a type expression
+>  such as `Array.<module:...>` the type in angle brackets is looked up
+>  (#100). Unknown references stay as they are.
 
 **Returns**: <code>string</code> - `output` with the resolved links.  
 **Throws**:

@@ -133,6 +133,10 @@ All notable changes to this project will be documented in this file.
   source file links to its page and anchor, relative to the referencing
   page; before, it was written as a dead link `](module:...)`. References
   to unknown modules stay as they are (#94)
+- In directory mode, a type of another source file (in parameter and
+  property tables, `**Returns**`, member types and the member index)
+  links to its page and anchor with the name of the target, as in file
+  mode; before, it was plain text such as `module:a/b~Klass` (#100)
 
 ## [2.1.1] - 2026-12-11
 

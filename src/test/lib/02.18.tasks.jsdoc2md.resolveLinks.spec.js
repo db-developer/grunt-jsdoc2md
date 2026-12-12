@@ -99,8 +99,43 @@ describe( "02.18.tasks.jsdoc2md.resolveLinks", function () {
   });
 
   it( "should leave resolved links and plain references unchanged", function () {
-      const output = "[fn](#module_x/b.fn)\n**See**: module:x/b.fn\n<code>module:x/s~Shape</code>";
+      const output = "[fn](#module_x/b.fn)\n**See**: module:x/b.fn";
       expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( output );
+  });
+
+  describe( "Testing types of other pages (#100)", function () {
+
+    it( "should link a type to the page and anchor of the target and show its name", function () {
+        const output = "| k | <code>module:x/s~Shape</code> | a shape |";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( "| k | [<code>Shape</code>](shapes/s.md#module_x/s..Shape) | a shape |" );
+    });
+
+    it( "should keep the outer type of a type expression and link it to the inner type", function () {
+        const output = "<code>Array.&lt;module:x/s~Shape&gt;</code>";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( "[<code>Array.&lt;Shape&gt;</code>](shapes/s.md#module_x/s..Shape)" );
+    });
+
+    it( "should link each type of a union on its own", function () {
+        const output = "<code>module:x/s~Shape</code>, <code>string</code>, <code>module:x/b.fn</code>";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( "[<code>Shape</code>](shapes/s.md#module_x/s..Shape), <code>string</code>, [<code>fn</code>](b.md#module_x/b.fn)" );
+    });
+
+    it( "should link a type relative to the referencing page", function () {
+        const page   = pathmodule.join( ROOT, "shapes", "t.md" );
+        const output = "**Returns**: <code>module:x/b.fn</code> - the fn";
+        expect( jsdoc2mdTask.resolveLinks( output, page, TARGETS )).to.be( "**Returns**: [<code>fn</code>](../b.md#module_x/b.fn) - the fn" );
+    });
+
+    it( "should escape the name of the target as dmd does", function () {
+        const targets = new Map([[ "module:x/q", { file: pathmodule.join( ROOT, "q.md" ), anchor: "module_x/q", name: "a<b>&\"'`=" }]]);
+        const output  = "<code>module:x/q</code>";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, targets )).to.be( "[<code>a&lt;b&gt;&amp;&quot;&#x27;&#x60;&#x3D;</code>](q.md#module_x/q)" );
+    });
+
+    it( "should leave the type of an unknown module, resolved types and other code unchanged", function () {
+        const output = "<code>module:x/nope~Gone</code> [<code>Shape</code>](#module_x/s..Shape) <code>string</code> <code>Array.&lt;module:x/nope&gt;</code>";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( output );
+    });
   });
 
   it( "should return an empty output unchanged", function () {

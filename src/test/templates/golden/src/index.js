@@ -40,3 +40,16 @@ module.exports.describe = function describe( radius ) {
   const circle = new Circle( radius );
   return `circle (r = ${ radius }, area = ${ math.round( circle.area, 2 ) })`;
 }
+
+/**
+ *  Creates circles with the given radii.
+ *
+ *  @param {Array.<number>} radii
+ *    The radii of the circles.
+ *
+ *  @returns {Array.<module:golden/shapes/circle~Circle>}
+ *    The circles, in the order of `radii`.
+ */
+module.exports.create = function create( radii ) {
+  return radii.map(( radius ) => new Circle( radius ));
+}

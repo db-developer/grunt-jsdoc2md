@@ -484,8 +484,13 @@ module.exports.linkTargets = function linkTargets( trees, options ) {
  *  in `targets` is replaced by a link to the page and anchor of the target,
  *  relative to the directory of `file`, with `/` as separator. A caption
  *  that equals the reference becomes the name of the target, as dmd does
- *  for resolved links; the backticks of `{@linkcode}` stay. Unknown
- *  references stay as they are (#94).
+ *  for resolved links; the backticks of `{@linkcode}` stay (#94).
+ *
+ *  dmd writes a type of another page as `<code>module:...</code>`. Such a
+ *  type becomes the link dmd writes in file mode: the name of the target
+ *  in place of the reference, linked to the target. For a type expression
+ *  such as `Array.<module:...>` the type in angle brackets is looked up
+ *  (#100). Unknown references stay as they are.
  *
  *  @param {string} output
  *    The rendered Markdown of a page.
@@ -510,15 +515,52 @@ module.exports.resolveLinks = function resolveLinks( output, file, targets ) {
   if ( ! ( targets instanceof Map )) {
        throw new TypeError( `Invalid targets: expected a Map, got ${ targets }` );
   }
+  const href = ( target ) => {
+    if ( target.file === file ) { return `#${ target.anchor }`; }
+    const page = pathmodule.relative( pathmodule.dirname( file ), target.file ).replace( /\\/g, "/" );
+    return `${ page }#${ target.anchor }`;
+  };
+
   return output.replace( /\[(`?)([^\]\n]*?)\1\]\((module:[^)\s]+)\)/g, ( link, code, caption, reference ) => {
     const target = targets.get( reference );
     if ( ! target ) { return link; }
 
-    const page = pathmodule.relative( pathmodule.dirname( file ), target.file ).replace( /\\/g, "/" );
-    const href = ( target.file === file ) ? `#${ target.anchor }` : `${ page }#${ target.anchor }`;
     const text = ( caption === reference ) ? target.name : caption;
-    return `[${ code }${ text }${ code }](${ href })`;
+    return `[${ code }${ text }${ code }](${ href( target ) })`;
+  }).replace( /(?<!\[)<code>([^<\n]*?module:[^<\n]*?)<\/code>/g, ( type, escaped ) => {
+    // a type expression links to the type in angle brackets, as in dmd's _link
+    const expression = unescapeHtml( escaped );
+    const inner      = expression.match( /.*?<(.*?)>/ );
+    const reference  = inner ? inner[ 1 ] : expression;
+    const target     = targets.get( reference );
+    if ( ! target ) { return type; }
+
+    const name = escapeHtml( expression.replace( reference, target.name ));
+    return `[<code>${ name }</code>](${ href( target ) })`;
   });
+}
+
+/**
+ *  The characters Handlebars escapes, and their entities.
+ *  @ignore
+ */
+const HTML_ENTITIES = [[ "&", "&amp;" ], [ "<", "&lt;" ], [ ">", "&gt;" ], [ "\"", "&quot;" ],
+                       [ "'", "&#x27;" ], [ "`", "&#x60;" ], [ "=", "&#x3D;" ]];
+
+/**
+ *  Escape text as Handlebars does (dmd escapes the names of types with it).
+ *  @ignore
+ */
+function escapeHtml( text ) {
+  return HTML_ENTITIES.reduce(( result, [ char, entity ]) => result.split( char ).join( entity ), text );
+}
+
+/**
+ *  Reverse `escapeHtml`.
+ *  @ignore
+ */
+function unescapeHtml( text ) {
+  return [ ...HTML_ENTITIES ].reverse().reduce(( result, [ char, entity ]) => result.split( entity ).join( char ), text );
 }
 
 /**

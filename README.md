@@ -213,7 +213,9 @@ References to modules of other source files:
   as `jsdoc-to-markdown` writes it. A `@see` without `@link` tag stays
   plain text, as in file mode.
 - A type of another source file (such as `{module:a/b~Klass}` in
-  `@param`) stays plain text; file mode links it.
+  `@param` or `@returns`) links to its page and anchor as well, with
+  the name of the target (`Klass`). In a type expression such as
+  `Array.<module:a/b~Klass>` the outer type stays (`Array.<Klass>`).
 
 ------------------------------------------------------------------------
 
