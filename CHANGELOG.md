@@ -57,6 +57,11 @@ All notable changes to this project will be documented in this file.
   is committed, and the GitHub workflows install with `npm ci` (#50)
 - Dependabot opens weekly version updates for the npm dependencies and the
   GitHub Actions; updates of the runtime dependencies come one by one (#51)
+- `docs/grunt.md` follows the guide of dmd-grunt-jsdoc2md: a task table,
+  why tests fail on outdated dependencies and how to resolve it, and why
+  the build bundles the entry module with Rollup. It states that
+  `check_outdated` checks the runtime dependencies as well and that
+  `npm install` installs the locked versions (#70)
 
 ### Fixed
 
