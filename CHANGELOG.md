@@ -43,6 +43,9 @@ All notable changes to this project will be documented in this file.
   array of non-empty strings, `null` or `undefined`. Any other value
   fails the task with an error that names the option; before, `false`
   and `""` were silently ignored (#47)
+- **Breaking:** in directory mode, a source that resolves outside of
+  the working directory of Grunt fails the task; before, its page was
+  written outside of `dest` (#48)
 
 ### Fixed
 
@@ -56,6 +59,13 @@ All notable changes to this project will be documented in this file.
   the last one to finish won (#45)
 - The option `plugin` accepts a single plugin name as a string; before,
   the string was split into its characters (#47)
+- In directory mode, sources of one directory whose page names collide
+  (`a.js` and `a.cjs`, also when they differ only in case) get pages
+  named after the full file name (`a.js.md`, `a.cjs.md`); before, the
+  second page overwrote the first. Collisions that remain fail the
+  task. Source paths are resolved first, so `..` segments and absolute
+  paths inside the working directory no longer become tree nodes, and a
+  source listed twice is rendered once (#48)
 
 ## [2.1.1] - 2026-12-11
 

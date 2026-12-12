@@ -26,6 +26,16 @@ const expect    = require( "expect.js" );
           expect( jsdoc2md.filesToFile       ).not.to.be( null       );
           expect( jsdoc2md.filesToFile       ).to.be.a(   "function" );
       });
+      it( "Function 'namePages' should exist", () => {
+          expect( jsdoc2md.namePages         ).not.to.be( undefined  );
+          expect( jsdoc2md.namePages         ).not.to.be( null       );
+          expect( jsdoc2md.namePages         ).to.be.a(   "function" );
+      });
+      it( "Function 'relativeSource' should exist", () => {
+          expect( jsdoc2md.relativeSource    ).not.to.be( undefined  );
+          expect( jsdoc2md.relativeSource    ).not.to.be( null       );
+          expect( jsdoc2md.relativeSource    ).to.be.a(   "function" );
+      });
       it( "Function 'get' should exist", () => {
           expect( jsdoc2md.get               ).not.to.be( undefined  );
           expect( jsdoc2md.get               ).not.to.be( null       );
