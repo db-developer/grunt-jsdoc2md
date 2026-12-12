@@ -8,9 +8,6 @@ module.exports = function ( grunt, options ) {
     always: {
       options: {
         checkoutdated: {
-          ignore: {
-            packages:  [ "webpack" ]
-          },
           columns:     [ "name" , "current", "wanted", "latest" ]
         }
       }
