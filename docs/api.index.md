@@ -25,7 +25,9 @@
     * [.flattenTree(grunt, task, tree, datapromise)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
     * [.renderApiIndex(grunt, task, file, options, dsttree)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderApiIndex) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.srcMissing(grunt, file)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
-    * [.tree(sources)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
+    * [.tree(sources, [base])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
+    * [.relativeSource(src, base)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.relativeSource) ⇒ <code>Array.&lt;string&gt;</code>
+    * [.namePages(tree)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.namePages)
     * [.unwrapLinearRoot(dsttree)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.unwrapLinearRoot) ⇒ <code>Object</code>
     * [.filesToDirectory(grunt, task, file, options, [trees])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>

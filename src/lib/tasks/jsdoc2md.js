@@ -720,8 +720,10 @@ module.exports.srcMissing = function srcMissing( grunt, file ) {
  *  - Tree nodes are plain objects.
  *  - Leaf nodes contain a non-enumerable property `[SYMBOL_FILES]` holding
  *    an array of fileset objects.
- *  - File names are converted to markdown (`.md`) using their basename.
- *  - Directory hierarchy is derived from the path separators in the source string.
+ *  - File names are converted to markdown (`.md`) using their basename
+ *    (see Page Names).
+ *  - Directory hierarchy is derived from the path of the source relative
+ *    to `base` (see Source Paths).
  *
  *  ------------------------------------------------------------------------
  *  Usage
@@ -750,41 +752,153 @@ module.exports.srcMissing = function srcMissing( grunt, file ) {
  *  // }
  *
  *  ------------------------------------------------------------------------
- *  Parameters
- *  ------------------------------------------------------------------------
- *  @param {Array<string>} sources
- *    An array of source file paths to include in the tree.
- *
- *  @returns {Object}
- *    A nested tree object representing directory hierarchy and filesets.
- *
- *  ------------------------------------------------------------------------
  *  Design Notes
  *  ------------------------------------------------------------------------
  *  - Purely structural: does not perform file system checks or I/O.
  *  - Idempotent and deterministic: same input produces identical tree structure.
  *  - Supports both forward-slash and backslash path separators.
+ *
+ *  ------------------------------------------------------------------------
+ *  Source Paths (#48)
+ *  ------------------------------------------------------------------------
+ *  - Every source is resolved against `base` first; `.` and `..` segments
+ *    and absolute paths are normalized. The tree is built from the path
+ *    relative to `base`.
+ *  - A source that resolves to `base` itself or outside of it is rejected:
+ *    its page would be written outside of the destination directory.
+ *  - Sources that resolve to the same file are rendered once (the first
+ *    one is kept).
+ *
+ *  ------------------------------------------------------------------------
+ *  Page Names (#48)
+ *  ------------------------------------------------------------------------
+ *  - A page is named after the source file without its extension
+ *    (`a.js` → `a.md`).
+ *  - If several sources of one directory map to the same page name,
+ *    ignoring case (`a.js` and `a.cjs`), each of them is named after its
+ *    full file name instead (`a.js.md`, `a.cjs.md`).
+ *  - If page names still collide, ignoring case, an Error is thrown.
+ *
+ *  @param {Array<string>} sources
+ *    An array of source file paths to include in the tree.
+ *
+ *  @param {string} [base]
+ *    The directory the sources are resolved against; defaults to the
+ *    current working directory (Grunt resolves `src` against it as well).
+ *
+ *  @returns {Object}
+ *    A nested tree object representing directory hierarchy and filesets.
+ *
+ *  @throws {Error}
+ *    If a source resolves outside of `base`, or if page names collide.
  */
-module.exports.tree = function tree( sources ) {
-  let    branch = undefined;
-  return ( sources || []).reduce(( tree, src ) => {
-    const  nodes = src.split( /[/\\]+/ );
-           branch = tree;
-           nodes.forEach(( node, index, nodes ) => {
-             if ( index < nodes.length - 1 ) {
-                  if ( ! branch[ node ]) { branch[ node ] = { }; }
-                  branch = branch[ node ];
-             }
-             else { // leaf
-                  if ( ! branch[ SYMBOL_FILES ] ) {
-                       branch[ SYMBOL_FILES ] = [ ];
-                  }
-                  const dest = `${ pathmodule.parse( node ).name }.md`;
-                  branch[ SYMBOL_FILES ].push({ src, dest });
-             }
-           });
-    return tree;
-  }, { });
+module.exports.tree = function tree( sources, base ) {
+  const root     = base ?? process.cwd();
+  const dsttree  = { };
+  const resolved = new Set();
+
+  for ( const src of ( sources || [ ])) {
+        const nodes = module.exports.relativeSource( src, root );
+        const key   = nodes.join( "/" );
+        if ( resolved.has( key )) { continue; }
+        resolved.add( key );
+
+        let branch = dsttree;
+        for ( const node of nodes.slice( 0, -1 )) {
+              if ( ! branch[ node ]) { branch[ node ] = { }; }
+              branch = branch[ node ];
+        }
+        if ( ! branch[ SYMBOL_FILES ]) { branch[ SYMBOL_FILES ] = [ ]; }
+        branch[ SYMBOL_FILES ].push({ src, dest: nodes[ nodes.length - 1 ], path: nodes.slice( 0, -1 ) });
+  }
+  module.exports.namePages( dsttree );
+  return dsttree;
+}
+
+/**
+ *  Resolve a source path against a base directory.
+ *
+ *  Backslashes are treated as path separators on every platform. The
+ *  source is resolved against `base`, and the path relative to `base` is
+ *  returned as an array of segments (#48).
+ *
+ *  @param {string} src
+ *    The source path, relative to `base` or absolute.
+ *
+ *  @param {string} base
+ *    The base directory.
+ *
+ *  @returns {Array<string>}
+ *    The segments of the path of `src` relative to `base`; the last one is
+ *    the file name.
+ *
+ *  @throws {TypeError}
+ *    If `src` is not a string, or `base` is not a string.
+ *
+ *  @throws {Error}
+ *    If `src` resolves to `base` itself or outside of it.
+ */
+module.exports.relativeSource = function relativeSource( src, base ) {
+  if ( typeof src !== "string" ) {
+       throw new TypeError( `Invalid source: expected a string, got ${ src }` );
+  }
+  const absolute = pathmodule.resolve( base, src.replace( /\\/g, "/" ));
+  const relative = pathmodule.relative( base, absolute );
+  const nodes    = relative.split( /[/\\]+/ );
+
+  if (( relative === "" ) || ( nodes[ 0 ] === ".." ) || ( pathmodule.isAbsolute( relative ))) {
+       throw new Error( `Invalid source "${ src }": it resolves outside of the base directory "${ base }", so its page would be written outside of the destination` );
+  }
+  return nodes;
+}
+
+/**
+ *  Give every fileset of a tree its page name (`dest`).
+ *
+ *  Expects the filesets as `tree` builds them: `dest` holds the file name
+ *  of the source and `path` the directory segments relative to the base.
+ *  Replaces `dest` by the page name and removes `path`. Pages of one
+ *  directory are named after the source file without its extension; if
+ *  such names collide, ignoring case, the colliding pages are named after
+ *  the full file name (#48).
+ *
+ *  @param {Object} tree
+ *    A tree built by `tree`; changed in place.
+ *
+ *  @throws {TypeError}
+ *    If `tree` is `null` or `undefined`.
+ *
+ *  @throws {Error}
+ *    If page names of one directory still collide, ignoring case.
+ */
+module.exports.namePages = function namePages( tree ) {
+  const filesets = tree[ SYMBOL_FILES ] || [ ];
+  const short    = ( fileset ) => `${ pathmodule.parse( fileset.dest ).name }.md`;
+  const counts   = new Map();
+  for ( const fileset of filesets ) {
+        const name = short( fileset ).toLowerCase();
+        counts.set( name, ( counts.get( name ) || 0 ) + 1 );
+  }
+
+  const pages = filesets.map(( fileset ) => ( counts.get( short( fileset ).toLowerCase()) > 1 ) ? `${ fileset.dest }.md` : short( fileset ));
+  const names = new Map();
+  filesets.forEach(( fileset, index ) => {
+    const key = pages[ index ].toLowerCase();
+    if ( names.has( key )) {
+         const first    = names.get( key );
+         const pagepath = [ ...fileset.path, pages[ first ]].join( "/" );
+         throw new Error( `Colliding pages: the sources "${ filesets[ first ].src }" and "${ fileset.src }" both map to "${ pagepath }"` );
+    }
+    names.set( key, index );
+  });
+
+  filesets.forEach(( fileset, index ) => {
+    fileset.dest = pages[ index ];
+    delete fileset.path;
+  });
+  for ( const node of Object.keys( tree )) {
+        module.exports.namePages( tree[ node ]);
+  }
 }
 
 /**

@@ -182,6 +182,22 @@ Rendering is:
 
 Optional index generation is supported.
 
+Source paths and page names:
+
+- Every source is resolved against the working directory of Grunt
+  first (the directory of the `Gruntfile.js`); `..` segments and
+  absolute paths are allowed. The directory tree follows the resolved
+  path, so every page lies inside `dest`.
+- A source that resolves outside of the working directory fails the
+  task: its page would be written outside of `dest`.
+- A source that is listed twice (for example as `src/a.js` and
+  `./src/a.js`) is rendered once.
+- A page is named after its source file without the extension
+  (`a.js` → `a.md`). If several sources of one directory map to the
+  same page name, ignoring case (`a.js` and `a.cjs`), each of them is
+  named after its full file name instead (`a.js.md`, `a.cjs.md`). If
+  the names still collide, the task fails.
+
 ------------------------------------------------------------------------
 
 ### File Mode

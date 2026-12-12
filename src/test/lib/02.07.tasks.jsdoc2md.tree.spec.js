@@ -12,11 +12,16 @@
  *  - Aggregates multiple files in same directory
  *  - Supports deep directory nesting
  *  - Supports Windows and POSIX path separators
+ *  - Resolves source paths against a base directory, rejects sources
+ *    outside of it (#48)
+ *  - Names colliding pages after the full file name, rejects collisions
+ *    that remain (#48)
  */
 
 "use strict";
 
 const assert = require("node:assert");
+const path   = require("node:path");
 const expect = require("expect.js");
 
 const proxyquire = require("proxyquire");
@@ -113,6 +118,150 @@ const proxyquire = require("proxyquire");
 
       const leaf = result.src.lib[SYMBOL_FILES][0];
       expect(leaf.dest).to.be("component.test.md");
+    });
+
+    describe("Resolving source paths (#48)", function () {
+      const base = path.resolve("base", "dir");
+
+      for (const value of [null, undefined]) {
+        it(`should resolve against the working directory if 'base' is ${ value }`, function () {
+          const result = jsdoc2mdTask.tree([path.join(process.cwd(), "src", "a.js")], value);
+          expect(Object.keys(result)).to.eql(["src"]);
+          expect(result.src[SYMBOL_FILES][0].dest).to.be("a.md");
+        });
+      }
+
+      it("should place an absolute source inside 'base' by its path relative to 'base'", function () {
+        const src    = path.join(base, "src", "a.js");
+        const result = jsdoc2mdTask.tree([src], base);
+        expect(Object.keys(result)).to.eql(["src"]);
+        expect(result.src[SYMBOL_FILES].length).to.be(1);
+        expect(result.src[SYMBOL_FILES][0].src).to.be(src);
+        expect(result.src[SYMBOL_FILES][0].dest).to.be("a.md");
+      });
+
+      it("should resolve '..' segments that stay inside 'base'", function () {
+        const result = jsdoc2mdTask.tree(["src/lib/../a.js"], base);
+        expect(Object.keys(result)).to.eql(["src"]);
+        expect(Object.keys(result.src)).to.eql([]);
+        expect(result.src[SYMBOL_FILES].length).to.be(1);
+        expect(result.src[SYMBOL_FILES][0].src).to.be("src/lib/../a.js");
+        expect(result.src[SYMBOL_FILES][0].dest).to.be("a.md");
+      });
+
+      it("should resolve '..' segments written with backslashes", function () {
+        const result = jsdoc2mdTask.tree(["src\\lib\\..\\a.js"], base);
+        expect(Object.keys(result)).to.eql(["src"]);
+        expect(result.src[SYMBOL_FILES][0].dest).to.be("a.md");
+      });
+
+      it("should render a source only once if two paths resolve to it", function () {
+        const result = jsdoc2mdTask.tree(["src/a.js", "./src/a.js", path.join(base, "src", "a.js")], base);
+        expect(result.src[SYMBOL_FILES].length).to.be(1);
+        expect(result.src[SYMBOL_FILES][0].src).to.be("src/a.js");
+      });
+
+      const outside = [
+        ["a relative source above 'base'",        "../a.js"                               ],
+        ["a relative source that leaves 'base'",  "src/../../other/a.js"                  ],
+        ["a backslash source above 'base'",       "..\\a.js"                              ],
+        ["an absolute source outside 'base'",     path.resolve(base, "..", "other", "a.js")],
+        ["'base' itself",                         "."                                     ]
+      ];
+      for (const [name, src] of outside) {
+        it(`should throw an Error for ${ name }`, function () {
+          expect(() => { jsdoc2mdTask.tree(["src/a.js", src], base); }).to.throwException((error) => {
+            expect(error).to.be.an(Error);
+            expect(error.message).to.be(`Invalid source "${ src }": it resolves outside of the base directory "${ base }", so its page would be written outside of the destination`);
+          });
+        });
+      }
+    });
+
+    describe("Function 'relativeSource' (#48)", function () {
+      const base = path.resolve("base", "dir");
+
+      it("should return the segments of the path relative to 'base'", function () {
+        const nodes = jsdoc2mdTask.relativeSource("src/lib/../a.js", base);
+        expect(Array.isArray(nodes)).to.be(true);
+        expect(nodes.length).to.be(2);
+        expect(nodes).to.eql(["src", "a.js"]);
+      });
+
+      for (const value of [null, undefined, 42]) {
+        it(`should throw a TypeError if 'src' is ${ value }`, function () {
+          expect(() => { jsdoc2mdTask.relativeSource(value, base); }).to.throwException((error) => {
+            expect(error).to.be.a(TypeError);
+            expect(error.message).to.be(`Invalid source: expected a string, got ${ value }`);
+          });
+        });
+      }
+
+      for (const value of [null, undefined]) {
+        it(`should throw a TypeError if 'base' is ${ value }`, function () {
+          expect(() => { jsdoc2mdTask.relativeSource("src/a.js", value); }).to.throwException((error) => {
+            expect(error).to.be.a(TypeError);
+          });
+        });
+      }
+    });
+
+    describe("Function 'namePages' (#48)", function () {
+      for (const value of [null, undefined]) {
+        it(`should throw a TypeError if 'tree' is ${ value }`, function () {
+          expect(() => { jsdoc2mdTask.namePages(value); }).to.throwException((error) => {
+            expect(error).to.be.a(TypeError);
+          });
+        });
+      }
+
+      it("should accept a tree without filesets", function () {
+        const tree = { src: {} };
+        jsdoc2mdTask.namePages(tree);
+        expect(tree).to.eql({ src: {} });
+      });
+    });
+
+    describe("Colliding page names (#48)", function () {
+      const base = path.resolve("base", "dir");
+
+      it("should name colliding pages after the full file name", function () {
+        const result = jsdoc2mdTask.tree(["src/a.js", "src/a.cjs"], base);
+        const dests  = result.src[SYMBOL_FILES].map((f) => f.dest);
+        expect(dests).to.eql(["a.js.md", "a.cjs.md"]);
+      });
+
+      it("should keep the names of pages that do not collide", function () {
+        const result = jsdoc2mdTask.tree(["src/a.js", "src/b.js", "src/a.mjs"], base);
+        const dests  = result.src[SYMBOL_FILES].map((f) => f.dest);
+        expect(dests).to.eql(["a.js.md", "b.md", "a.mjs.md"]);
+      });
+
+      it("should not treat equal names in different directories as a collision", function () {
+        const result = jsdoc2mdTask.tree(["src/a.js", "lib/a.cjs"], base);
+        expect(result.src[SYMBOL_FILES][0].dest).to.be("a.md");
+        expect(result.lib[SYMBOL_FILES][0].dest).to.be("a.md");
+      });
+
+      it("should treat names that differ only in case as a collision", function () {
+        const result = jsdoc2mdTask.tree(["src/A.js", "src/a.cjs"], base);
+        const dests  = result.src[SYMBOL_FILES].map((f) => f.dest);
+        expect(dests).to.eql(["A.js.md", "a.cjs.md"]);
+      });
+
+      it("should throw an Error if the full file names collide as well", function () {
+        expect(() => { jsdoc2mdTask.tree(["src/a.js", "src/A.js"], base); }).to.throwException((error) => {
+          expect(error).to.be.an(Error);
+          expect(error.message).to.be('Colliding pages: the sources "src/a.js" and "src/A.js" both map to "src/a.js.md"');
+        });
+      });
+
+      it("should throw an Error if a full file name collides with another page", function () {
+        expect(() => { jsdoc2mdTask.tree(["src/a.js.js", "src/a.js", "src/a.cjs"], base); }).to.throwException((error) => {
+          expect(error).to.be.an(Error);
+          expect(error.message).to.be('Colliding pages: the sources "src/a.js.js" and "src/a.js" both map to "src/a.js.md"');
+        });
+      });
     });
 
   });

@@ -13,7 +13,9 @@
     * [.flattenTree(grunt, task, tree, datapromise)](#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
     * [.renderApiIndex(grunt, task, file, options, dsttree)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderApiIndex) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.srcMissing(grunt, file)](#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
-    * [.tree(sources)](#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
+    * [.tree(sources, [base])](#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
+    * [.relativeSource(src, base)](#module_grunt-jsdoc2md/tasks/jsdoc2md.relativeSource) ⇒ <code>Array.&lt;string&gt;</code>
+    * [.namePages(tree)](#module_grunt-jsdoc2md/tasks/jsdoc2md.namePages)
     * [.unwrapLinearRoot(dsttree)](#module_grunt-jsdoc2md/tasks/jsdoc2md.unwrapLinearRoot) ⇒ <code>Object</code>
     * [.filesToDirectory(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
@@ -535,7 +537,7 @@
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.tree"></a>
 
-### grunt-jsdoc2md/tasks/jsdoc2md.tree(sources) ⇒ <code>Object</code>
+### grunt-jsdoc2md/tasks/jsdoc2md.tree(sources, [base]) ⇒ <code>Object</code>
 > Constructs a nested destination tree from an array of source file paths.
 > 
 >  Each path segment becomes a tree node. The final segment of each path
@@ -549,25 +551,25 @@
 >  - Tree nodes are plain objects.
 >  - Leaf nodes contain a non-enumerable property `[SYMBOL_FILES]` holding
 >    an array of fileset objects.
->  - File names are converted to markdown (`.md`) using their basename.
->  - Directory hierarchy is derived from the path separators in the source string.
+>  - File names are converted to markdown (`.md`) using their basename
+>    (see Page Names).
+>  - Directory hierarchy is derived from the path of the source relative
+>    to `base` (see Source Paths).
 > 
 >  ------------------------------------------------------------------------
 >  Usage
 >  ------------------------------------------------------------------------
 
-**Returns**: <code>Object</code> - A nested tree object representing directory hierarchy and filesets.
+**Returns**: <code>Object</code> - A nested tree object representing directory hierarchy and filesets.  
+**Throws**:
 
- ------------------------------------------------------------------------
- Design Notes
- ------------------------------------------------------------------------
- - Purely structural: does not perform file system checks or I/O.
- - Idempotent and deterministic: same input produces identical tree structure.
- - Supports both forward-slash and backslash path separators.  
+- <code>Error</code> If a source resolves outside of `base`, or if page names collide.
+
 
 | Param | Type | Description |
 | --- | --- | --- |
 | sources | <code>Array.&lt;string&gt;</code> | An array of source file paths to include in the tree. |
+| [base] | <code>string</code> | The directory the sources are resolved against; defaults to the    current working directory (Grunt resolves `src` against it as well). |
 
 **Example**  
 ```js
@@ -594,10 +596,81 @@ const sources = [
  // }
 
  ------------------------------------------------------------------------
- Parameters
+ Design Notes
  ------------------------------------------------------------------------
+ - Purely structural: does not perform file system checks or I/O.
+ - Idempotent and deterministic: same input produces identical tree structure.
+ - Supports both forward-slash and backslash path separators.
+
+ ------------------------------------------------------------------------
+ Source Paths (#48)
+ ------------------------------------------------------------------------
+ - Every source is resolved against `base` first; `.` and `..` segments
+   and absolute paths are normalized. The tree is built from the path
+   relative to `base`.
+ - A source that resolves to `base` itself or outside of it is rejected:
+   its page would be written outside of the destination directory.
+ - Sources that resolve to the same file are rendered once (the first
+   one is kept).
+
+ ------------------------------------------------------------------------
+ Page Names (#48)
+ ------------------------------------------------------------------------
+ - A page is named after the source file without its extension
+   (`a.js` → `a.md`).
+ - If several sources of one directory map to the same page name,
+   ignoring case (`a.js` and `a.cjs`), each of them is named after its
+   full file name instead (`a.js.md`, `a.cjs.md`).
+ - If page names still collide, ignoring case, an Error is thrown.
+
  
 ```
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.relativeSource"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.relativeSource(src, base) ⇒ <code>Array.&lt;string&gt;</code>
+> Resolve a source path against a base directory.
+> 
+>  Backslashes are treated as path separators on every platform. The
+>  source is resolved against `base`, and the path relative to `base` is
+>  returned as an array of segments (#48).
+
+**Returns**: <code>Array.&lt;string&gt;</code> - The segments of the path of `src` relative to `base`; the last one is
+   the file name.  
+**Throws**:
+
+- <code>TypeError</code> If `src` is not a string, or `base` is not a string.
+- <code>Error</code> If `src` resolves to `base` itself or outside of it.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| src | <code>string</code> | The source path, relative to `base` or absolute. |
+| base | <code>string</code> | The base directory. |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.namePages"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.namePages(tree)
+> Give every fileset of a tree its page name (`dest`).
+> 
+>  Expects the filesets as `tree` builds them: `dest` holds the file name
+>  of the source and `path` the directory segments relative to the base.
+>  Replaces `dest` by the page name and removes `path`. Pages of one
+>  directory are named after the source file without its extension; if
+>  such names collide, ignoring case, the colliding pages are named after
+>  the full file name (#48).
+
+**Throws**:
+
+- <code>TypeError</code> If `tree` is `null` or `undefined`.
+- <code>Error</code> If page names of one directory still collide, ignoring case.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| tree | <code>Object</code> | A tree built by `tree`; changed in place. |
+
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.unwrapLinearRoot"></a>
 
