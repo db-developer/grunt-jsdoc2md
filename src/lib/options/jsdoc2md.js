@@ -11,6 +11,8 @@
  */
 "use strict";
 
+const utilmodule = require( "node:util" );
+
 /**
  *  Default configuration for API index generation.
  *
@@ -46,6 +48,12 @@ const _INDEXOPTIONS = {
  *  @ignore
  */
 const _PLUGINS = [ "dmd-readable", "dmd-grunt-jsdoc2md" ];
+
+/**
+ *  Error message for an invalid task option `plugin` (#47).
+ *  @ignore
+ */
+const MSG_INVALID_PLUGIN = "Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got";
 
 /**
  *  Compute effective API index options for documentation generation.
@@ -89,22 +97,38 @@ module.exports.getIndexOptions = function getIndexOptions( options ) {
  *  ------------------------------------------------------------------------
  *  Behavior
  *  ------------------------------------------------------------------------
- *  - If `options.plugin` is provided and is an array, its elements are prepended
- *    to the internal default plugin list.
- *  - If no user plugins are specified, only the internal default plugins (`_PLUGINS`)
- *    are used.
+ *  - If `options.plugin` is a non-empty string, it is prepended to the
+ *    internal default plugin list as one plugin.
+ *  - If `options.plugin` is an array of non-empty strings, its elements are
+ *    prepended to the internal default plugin list, in their order.
+ *  - If `options` or `options.plugin` is `null` or `undefined`, only the
+ *    internal default plugins (`_PLUGINS`) are used.
+ *  - Any other value of `options.plugin` is rejected (#47).
  *  - Returns a new array to avoid mutating the input or the internal defaults.
  *
  *  @param {Object} options
  *    Task-level configuration object from Grunt.
- *  @param {Array<string>} [options.plugin]
- *    Optional array of plugin module names to include before the default plugins.
+ *  @param {string|Array<string>} [options.plugin]
+ *    Optional plugin module name, or array of names, to include before the
+ *    default plugins.
  *
  *  @returns {Array<string>}
  *    Array of plugin module names to apply, including defaults and user-specified plugins.
+ *
+ *  @throws {TypeError}
+ *    If `options.plugin` is neither `null`, `undefined`, a non-empty string
+ *    nor an array of non-empty strings.
  */
 module.exports.getPlugins = function getPlugins( options ) {
-  return ((( options ) && ( options.plugin )) ? [ ...options.plugin, ..._PLUGINS ] : [ ..._PLUGINS ]);
+  const plugin = ( options ?? { }).plugin;
+  if (( plugin === null ) || ( plugin === undefined )) { return [ ..._PLUGINS ]; }
+
+  const plugins  = Array.isArray( plugin ) ? plugin : [ plugin ];
+  const isPlugin = ( value ) => (( typeof value === "string" ) && ( value.length > 0 ));
+  if ( !plugins.every( isPlugin )) {
+       throw new TypeError( `${ MSG_INVALID_PLUGIN } ${ utilmodule.inspect( plugin ) }` );
+  }
+  return [ ...plugins, ..._PLUGINS ];
 }
 
 /**

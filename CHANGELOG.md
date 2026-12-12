@@ -50,6 +50,11 @@ All notable changes to this project will be documented in this file.
   entries, and the index lists the modules of every entry that renders
   to a directory; before, each such entry wrote the shared index, and
   the last one to finish won (#45)
+- The option `plugin` accepts a single plugin name as a string; before,
+  the string was split into its characters. Values other than a
+  non-empty string, an array of non-empty strings, `null` or `undefined`
+  (for example `false` or `""`, which were ignored before) fail the task
+  with an error that names the option (#47)
 
 ## [2.1.1] - 2026-12-11
 

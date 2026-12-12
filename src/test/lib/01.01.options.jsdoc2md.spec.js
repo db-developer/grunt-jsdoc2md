@@ -114,6 +114,67 @@ const expect    = require( "expect.js" );
           expect( Array.isArray( plugins )).to.be.ok();
           expect( plugins.length === 3 ).to.be.ok();
       });
+      for ( const value of [ null, undefined ]) {
+            it( `should return the default plugins if 'options' is ${ value } (#47)`, () => {
+                const plugins = jsdoc2md.getPlugins( value );
+                expect( Array.isArray( plugins )).to.be( true );
+                expect( plugins.length ).to.be( 2 );
+                expect( plugins ).to.eql([ "dmd-readable", "dmd-grunt-jsdoc2md" ]);
+            });
+            it( `should return the default plugins if 'options.plugin' is ${ value } (#47)`, () => {
+                const plugins = jsdoc2md.getPlugins({ plugin: value });
+                expect( Array.isArray( plugins )).to.be( true );
+                expect( plugins.length ).to.be( 2 );
+                expect( plugins ).to.eql([ "dmd-readable", "dmd-grunt-jsdoc2md" ]);
+            });
+      }
+      it( "should put a string 'options.plugin' as one plugin before the defaults (#47)", () => {
+          const plugins = jsdoc2md.getPlugins({ plugin: "dmd-foo" });
+          expect( Array.isArray( plugins )).to.be( true );
+          expect( plugins.length ).to.be( 3 );
+          expect( plugins ).to.eql([ "dmd-foo", "dmd-readable", "dmd-grunt-jsdoc2md" ]);
+      });
+      it( "should put the plugins of an array 'options.plugin' in their order before the defaults (#47)", () => {
+          const plugins = jsdoc2md.getPlugins({ plugin: [ "dmd-foo", "dmd-bar" ]});
+          expect( Array.isArray( plugins )).to.be( true );
+          expect( plugins.length ).to.be( 4 );
+          expect( plugins ).to.eql([ "dmd-foo", "dmd-bar", "dmd-readable", "dmd-grunt-jsdoc2md" ]);
+      });
+      it( "should return the default plugins for an empty array 'options.plugin' (#47)", () => {
+          const plugins = jsdoc2md.getPlugins({ plugin: [ ]});
+          expect( Array.isArray( plugins )).to.be( true );
+          expect( plugins.length ).to.be( 2 );
+          expect( plugins ).to.eql([ "dmd-readable", "dmd-grunt-jsdoc2md" ]);
+      });
+      it( "should not change an array 'options.plugin' (#47)", () => {
+          const plugin = [ "dmd-foo" ];
+          jsdoc2md.getPlugins({ plugin });
+          expect( plugin ).to.eql([ "dmd-foo" ]);
+      });
+      const invalid = [
+        [ "false",                false              ],
+        [ "true",                 true               ],
+        [ "a number",             42                 ],
+        [ "an empty string",      ""                 ],
+        [ "an object",            { name: "dmd-foo" }],
+        [ "a function",           () => "dmd-foo"    ],
+        [ "an array with null",   [ "dmd-foo", null ]],
+        [ "an array with 42",     [ 42 ]             ],
+        [ "an array with ''",     [ "" ]             ]
+      ];
+      for ( const [ name, value ] of invalid ) {
+            it( `should throw a TypeError if 'options.plugin' is ${ name } (#47)`, () => {
+                expect(() => { jsdoc2md.getPlugins({ plugin: value }); }).to.throwException(( error ) => {
+                  expect( error ).to.be.a( TypeError );
+                  expect( error.message ).to.match( /^Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got / );
+                });
+            });
+      }
+      it( "should name the invalid value in the error message (#47)", () => {
+          expect(() => { jsdoc2md.getPlugins({ plugin: 42 }); }).to.throwException(( error ) => {
+            expect( error.message ).to.be( "Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got 42" );
+          });
+      });
     });
   });
 })();
