@@ -66,6 +66,9 @@ All notable changes to this project will be documented in this file.
   `source-map-support`, `@rollup/plugin-json` and
   `@rollup/plugin-node-resolve`, and the exclusion of `webpack` from
   `check_outdated`; the published package is unchanged (#71)
+- The package no longer contains `AGENTS.md`, the instructions for coding
+  agents that work on this repository (#76)
+- The release workflow publishes to npm with npm trusted publishing (#76)
 
 ### Fixed
 
