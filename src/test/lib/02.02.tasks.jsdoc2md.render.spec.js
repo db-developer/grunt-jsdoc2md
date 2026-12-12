@@ -57,17 +57,16 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
     });
 
     it( "02.02.tasks.jsdoc2md.render.validFileset", async function () {
-        const fileset = { file: "test.md", dest: "test.md", path: "rel/path" };
+        const fileset = { file: "src/test/tmp/02.02.valid.md", dest: "02.02.valid.md", path: "rel/path" };
         const options = { files: ["src/file.js"], template: "{{>api}}" };
         const fakeTask = {};
 
+        fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
         await jsdoc2mdTask.render(grunt, fakeTask, options, fileset);
 
         expect(gruntMockModule.state.logs.ok.length).to.be.greaterThan(0);
         expect(gruntMockModule.state.logs.ok[0]).to.match(/writing/);
-
-        // Datei schreiben simulieren oder löschen, falls Mock fs echte Datei erstellt
-        if (fs.existsSync(fileset.file)) fs.rmSync(fileset.file, { force: true });
+        expect( fs.existsSync( fileset.file )).to.be( true );
     });
 
     it( "02.02.tasks.jsdoc2md.render.appendsMarkdownlintDirective (#26)", async function () {
