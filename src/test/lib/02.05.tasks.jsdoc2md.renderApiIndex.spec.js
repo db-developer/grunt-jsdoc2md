@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.05.tasks.jsdoc2md.renderApiIndex.spec.js
+ *  src/test/lib/02.05.tasks.jsdoc2md.renderApiIndex.spec.js
  *
  *  Tests for module.exports.renderApiIndex in lib/tasks/jsdoc2md.js
  *

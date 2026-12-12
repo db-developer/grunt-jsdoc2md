@@ -2,8 +2,8 @@
 # Runs when a GitHub release is published. It fails when the version in
 # package.json does not match the release tag, or when this version is
 # already on npm. It then runs the tests (including check_outdated,
-# ESLint and the coverage thresholds of 100 %), the API
-# documentation and the build, packs build/ into dist/ and publishes
+# ESLint and the coverage thresholds of 100 %; they also generate the API
+# documentation) and the build, packs build/ into dist/ and publishes
 # exactly this package to npm with the NPM_TOKEN secret.
 
 name: Release
@@ -44,9 +44,6 @@ jobs:
 
       - name: Run tests (check_outdated, ESLint, mocha)
         run: npx grunt test
-
-      - name: Generate API documentation
-        run: npx grunt docs
 
       - name: Build
         run: npx grunt build

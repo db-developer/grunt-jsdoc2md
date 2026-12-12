@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.06.tasks.jsdoc2md.srcMissing.spec.js
+ *  src/test/lib/02.06.tasks.jsdoc2md.srcMissing.spec.js
  *
  *  Tests for module.exports.srcMissing in lib/tasks/jsdoc2md.js
  *

@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.10.tasks.jsdoc2md.filesToFile.spec.js
+ *  src/test/lib/02.10.tasks.jsdoc2md.filesToFile.spec.js
  *
  *  Tests for module.exports.filesToFile in lib/tasks/jsdoc2md.js
  *

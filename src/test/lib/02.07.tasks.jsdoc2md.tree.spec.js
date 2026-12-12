@@ -1,5 +1,5 @@
 /**
- *  src/test/any/02.07.tasks.jsdoc2md.tree.spec.js
+ *  src/test/lib/02.07.tasks.jsdoc2md.tree.spec.js
  *
  *  Tests for module.exports.tree in lib/tasks/jsdoc2md.js
  *
