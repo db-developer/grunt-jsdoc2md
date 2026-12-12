@@ -4,13 +4,17 @@
 # already on npm. It then runs the tests (including check_outdated,
 # ESLint and the coverage thresholds of 100 %; they also generate the API
 # documentation) and the build, packs build/ into dist/ and publishes
-# exactly this package to npm with the NPM_TOKEN secret.
+# exactly this package to npm with npm trusted publishing.
 
 name: Release
 
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -25,6 +29,7 @@ jobs:
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -57,5 +62,3 @@ jobs:
           version=$(node -p "require('./package.json').version")
           # "./" keeps npm from reading "dist/<file>" as a GitHub repository
           npm publish "./dist/$name-$version.tgz"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
