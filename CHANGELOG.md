@@ -55,6 +55,8 @@ All notable changes to this project will be documented in this file.
   `docs/grunt.md` describes the supported Node.js versions (#49)
 - Removed the unused GitLab CI configuration (`.gitlab/`). `package-lock.json`
   is committed, and the GitHub workflows install with `npm ci` (#50)
+- Dependabot opens weekly version updates for the npm dependencies and the
+  GitHub Actions; updates of the runtime dependencies come one by one (#51)
 
 ### Fixed
 
