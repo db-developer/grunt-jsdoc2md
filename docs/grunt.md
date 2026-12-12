@@ -56,6 +56,23 @@ targets write to `src/test/tmp/`. Run `npx grunt test` after changing JSDoc
 comments and commit `docs/` together with the code. `npx grunt docs` only
 lints the code.
 
+### Doc comments
+
+A doc comment states the contract of its function, each fact in one place:
+
+- a short description of what the function does,
+- the behavior for missing or invalid input,
+- side effects the code does not show at a glance, such as changed
+  arguments or created directories,
+- the reasons for decisions that are not obvious, with their issue numbers,
+- `@param`, `@returns` and `@throws`.
+
+It does not retell the code. A data structure that several functions share
+is described once, at the function that builds it, and the others refer to
+it. Free text comes before the first tag; text after a tag belongs to that
+tag in the generated documentation. Notes for maintainers, such as
+debugging hints, go into `//` comments next to the code (#96).
+
 ## Tests fail on outdated dependencies
 
 `npx grunt test` starts with `check_outdated`. It fails as soon as a single

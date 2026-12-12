@@ -38,6 +38,9 @@ All notable changes to this project will be documented in this file.
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.0.0. Its helper `sort`
   throws an error instead of logging it when a comparison fails, so such a
   render now fails the task (#54)
+- The doc comments in `src/lib/tasks/jsdoc2md.js` state the contract of
+  each function without retelling the code, and `docs/grunt.md` states the
+  rule for doc comments (#96)
 - `Gruntfile.js` joins the directories of the build with `/`
   (`path.posix.join`), so glob patterns built from them contain no `\` on
   Windows (#53)
