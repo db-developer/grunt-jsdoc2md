@@ -27,7 +27,7 @@ Grunt is a devDependency of this project. Run its tasks with
 | `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/`; regenerates the API documentation in `docs/` |
 | `coverage` | `eslint`, `clean`, `mkdir`, `nyc_mocha` | Like `test`, without `check_outdated`; `clean` removes `build/`, `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz` |
 | `docs` | `eslint` | Lints the code only; the tests generate the API documentation |
-| `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled `lib/index.js`, `tasks/`, `docs/`, the root documents and a `package.json` without `scripts` and `devDependencies` |
+| `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled `lib/index.js`, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies`; `docs/` and `AGENTS.md` address contributors and stay out of the package |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-jsdoc2md-<version>.tgz`; run `build` first |
 | `deploy` | `copy:deploy` | Copies the `.tgz` to `../../_packages_/`, outside the repository |
 | `all` | `test`, `docs`, `build`, `dist`, `deploy` | Everything above; also the default task (`npx grunt`) |

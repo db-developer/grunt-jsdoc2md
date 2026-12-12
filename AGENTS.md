@@ -45,9 +45,11 @@ source file or one aggregated file, plus an optional API index).
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
   `build/lib/index.js` (CommonJS, minified, inline source map;
   `jsdoc-to-markdown` stays external). `src/tasks/` is copied into
-  `build/tasks/`, together with the root documentation files, `docs/` and
-  a `build/package.json` without `devDependencies` and `scripts`. `build/`
-  is the package root. `grunt dist` packs it into `dist/*.tgz`. No build
+  `build/tasks/`, together with `AI.md`, `CHANGELOG.md`, `LICENSE`,
+  `README.md` and a `build/package.json` without `devDependencies` and
+  `scripts`. `build/` is the package root. `files` in `package.json` lists
+  what the package contains; `AGENTS.md` and `docs/` are for contributors
+  and stay out of it (a precondition test checks `files` and `copy:build`). `grunt dist` packs it into `dist/*.tgz`. No build
   results belong in the project root.
 - Runtime dependencies are `jsdoc-to-markdown` and the dmd plugins
   `dmd-readable` and `dmd-grunt-jsdoc2md`, which the task always adds to
