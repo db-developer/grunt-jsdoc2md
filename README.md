@@ -23,6 +23,7 @@ generation.
   - [Usage and examples](#usage)
   - [Rendering modes](#rendering-modes)
   - [API index generation](#api-index-generation)
+  - [dmd plugins](#dmd-plugins)
   - [markdownlint directive](#markdownlint-directive)
   - [Deterministic rendering
     semantics](#deterministic-rendering-semantics)
@@ -218,6 +219,25 @@ Behavior:
 - Fail-fast on error
 
 If `options.index === false`, no index file is created.
+
+------------------------------------------------------------------------
+
+## dmd plugins
+
+The task always renders with the dmd plugins `dmd-readable` and
+`dmd-grunt-jsdoc2md`. The option `plugin` adds your own plugins before
+them:
+
+``` js
+options: {
+  plugin: "dmd-foo"               // one plugin
+  // plugin: [ "dmd-foo", "dmd-bar" ] // several plugins, in this order
+}
+```
+
+`plugin` accepts a non-empty string or an array of non-empty strings.
+Without `plugin` (or with `null`), only the two plugins above are used.
+Any other value fails the task with an error that names the option.
 
 ------------------------------------------------------------------------
 

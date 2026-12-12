@@ -47,18 +47,26 @@
 >  ------------------------------------------------------------------------
 >  Behavior
 >  ------------------------------------------------------------------------
->  - If `options.plugin` is provided and is an array, its elements are prepended
->    to the internal default plugin list.
->  - If no user plugins are specified, only the internal default plugins (`_PLUGINS`)
->    are used.
+>  - If `options.plugin` is a non-empty string, it is prepended to the
+>    internal default plugin list as one plugin.
+>  - If `options.plugin` is an array of non-empty strings, its elements are
+>    prepended to the internal default plugin list, in their order.
+>  - If `options` or `options.plugin` is `null` or `undefined`, only the
+>    internal default plugins (`_PLUGINS`) are used.
+>  - Any other value of `options.plugin` is rejected (#47).
 >  - Returns a new array to avoid mutating the input or the internal defaults.
 
 **Returns**: <code>Array.&lt;string&gt;</code> - Array of plugin module names to apply, including defaults and user-specified plugins.  
+**Throws**:
+
+- <code>TypeError</code> If `options.plugin` is neither `null`, `undefined`, a non-empty string
+   nor an array of non-empty strings.
+
 
 | Param | Type | Description |
 | --- | --- | --- |
 | options | <code>Object</code> | Task-level configuration object from Grunt. |
-| [options.plugin] | <code>Array.&lt;string&gt;</code> | Optional array of plugin module names to include before the default plugins. |
+| [options.plugin] | <code>string</code>, <code>Array.&lt;string&gt;</code> | Optional plugin module name, or array of names, to include before the    default plugins. |
 
 
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint"></a>
