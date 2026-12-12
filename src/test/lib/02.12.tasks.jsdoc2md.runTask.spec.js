@@ -170,6 +170,34 @@ describe( "02.12.tasks.jsdoc2md.runTask", function () {
         expect( module.renderApiIndex.calls[ 0 ][ 3 ].index.dest ).to.be( "out/api.md" );
     });
 
+    it( "should resolve the links between the pages of all directory entries (#94)", async function () {
+        const module = createModule();
+        const calls  = [ ];
+        const treeA  = { a: 1 };
+        const treeB  = { b: 2 };
+        module.linkTrees = async function () { calls.push([ ...arguments ]); };
+        module.get = async ( grunt, task, file, options, trees ) => { trees.push( file.tree ); };
+        const task = createTask( false, [{ dest: "a/", tree: treeA }, { dest: "b/", tree: treeB }]);
+
+        await module.runTask( createGrunt(), task );
+
+        expect( calls.length ).to.be( 1 );
+        expect( calls[ 0 ][ 1 ]).to.eql([ treeA, treeB ]);
+        expect( calls[ 0 ][ 2 ].index ).to.be( false );
+    });
+
+    it( "should not resolve links if no entry renders to a directory (#94)", async function () {
+        const module = createModule();
+        const calls  = [ ];
+        module.linkTrees = async function () { calls.push([ ...arguments ]); };
+        module.get = async () => { };
+        const task = createTask({ dest: "out/api.md" }, [{ dest: "a.md" }]);
+
+        await module.runTask( createGrunt(), task );
+
+        expect( calls.length ).to.be( 0 );
+    });
+
     it( "should not render an API index if option 'index' is false", async function () {
         const module = createModule();
         module.get = async ( grunt, task, file, options, trees ) => { trees.push( file.tree ); };

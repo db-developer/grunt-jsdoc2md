@@ -25,6 +25,10 @@
     * [.renderTree(grunt, task, options, destination, tree, treepath)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
     * [.renderApiIndex(grunt, task, file, options, dsttree)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.renderApiIndex) ⇒ <code>Promise.&lt;void&gt;</code>
+    * [.anchorName(element)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.anchorName) ⇒ <code>string</code>
+    * [.linkTargets(trees, [options])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.linkTargets) ⇒ <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code>
+    * [.resolveLinks(output, file, targets)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks) ⇒ <code>string</code>
+    * [.linkTrees(grunt, trees, [options])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.linkTrees) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.srcMissing(grunt, file)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
     * [.tree(sources, [base])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
     * [.relativeSource(src, base)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.relativeSource) ⇒ <code>Array.&lt;string&gt;</code>

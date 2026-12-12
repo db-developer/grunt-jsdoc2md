@@ -129,6 +129,10 @@ All notable changes to this project will be documented in this file.
 - The Rollup configuration declares `node:util` as external, so
   `grunt build` no longer warns that it cannot resolve it; a test checks
   that every module `src/lib/` requires by name is external (#74)
+- In directory mode, an inline `@link` tag to an identifier of another
+  source file links to its page and anchor, relative to the referencing
+  page; before, it was written as a dead link `](module:...)`. References
+  to unknown modules stay as they are (#94)
 
 ## [2.1.1] - 2026-12-11
 
