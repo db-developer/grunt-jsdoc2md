@@ -13,8 +13,8 @@
 **Returns**: <code>string</code> - A description such as `circle (r = 2, area = 12.57)`.  
 **See**
 
-- [module:golden/shapes/circle~Circle](module:golden/shapes/circle~Circle) for the circle.
-- [module:golden/util/math.round](module:golden/util/math.round) for the rounding.
+- [Circle](shapes/circle.md#module_golden/shapes/circle..Circle) for the circle.
+- [round](util/math.md#module_golden/util/math.round) for the rounding.
 
 
 | Param | Type | Description |

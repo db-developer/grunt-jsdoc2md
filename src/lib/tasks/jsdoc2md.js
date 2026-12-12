@@ -380,6 +380,184 @@ module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file
 }
 
 /**
+ *  Return the anchor that dmd writes for an identifier.
+ *
+ *  Follows `anchorName` in `dmd/helpers/ddata.js`: the id with `:` as
+ *  `_`, `~` as `..`, `()` as `_new` and `#` as `+`, prefixed with `exp_`
+ *  for an exported identifier and `new_` for a constructor (#94).
+ *
+ *  @param {Object} element
+ *    An element of the template data of jsdoc-to-markdown.
+ *
+ *  @returns {string}
+ *    The anchor, without `#`.
+ *
+ *  @throws {TypeError}
+ *    If `element` has no string `id`.
+ */
+module.exports.anchorName = function anchorName( element ) {
+  if ( !element || typeof element.id !== "string" ) {
+       throw new TypeError( `Invalid element: expected an object with a string id, got ${ JSON.stringify( element ) }` );
+  }
+  const prefix = `${ element.isExported ? "exp_" : "" }${ element.kind === "constructor" ? "new_" : "" }`;
+  return prefix + element.id.replace( /:/g,     "_"    )
+                            .replace( /~/g,     ".."   )
+                            .replace( /\(\)/g,  "_new" )
+                            .replace( /#/g,     "+"    );
+}
+
+/**
+ *  Return the filesets of destination trees that `render` wrote: those with
+ *  a string `file` and an Array `data`, in the order `renderTree` renders
+ *  them. Nodes that are no objects are skipped.
+ *  @ignore
+ */
+function renderedPages( trees ) {
+  const pages   = [ ];
+  const collect = ( tree ) => {
+    if ( !tree || typeof tree !== "object" ) { return; }
+    for ( const fileset of ( tree[ SYMBOL_FILES ] || [ ])) {
+          if (( typeof fileset.file === "string" ) && ( Array.isArray( fileset.data ))) { pages.push( fileset ); }
+    }
+    for ( const node of Object.keys( tree )) { collect( tree[ node ]); }
+  };
+  trees.forEach( collect );
+  return pages;
+}
+
+/**
+ *  Map the identifiers of the rendered pages of destination trees to their
+ *  page and anchor.
+ *
+ *  Every element of `fileset.data` of a fileset with a `file` is mapped by
+ *  its `id` and by its `longname` to `{ file, anchor, name }`. As in dmd, an
+ *  id wins over a longname of the same value, and ignored identifiers,
+ *  private ones (unless `options.private` is set) and inherited ones are
+ *  left out; for an inherited identifier dmd links to another identifier.
+ *  If two pages define the same id, the first page wins (#94).
+ *
+ *  @param {Array<Object>} trees
+ *    The rendered destination trees (see `renderTree`). Nodes that are no
+ *    objects are skipped.
+ *  @param {Object} [options]
+ *    The effective task options; `null` or `undefined` mean the defaults.
+ *
+ *  @returns {Map<string, {file: string, anchor: string, name: string}>}
+ *    The link targets by id and longname.
+ *
+ *  @throws {TypeError}
+ *    If `trees` is not an Array.
+ */
+module.exports.linkTargets = function linkTargets( trees, options ) {
+  if ( ! Array.isArray( trees )) {
+       throw new TypeError( `Invalid trees: expected an Array, got ${ trees }` );
+  }
+  const showPrivate = !!( options && options.private );
+  const elements    = [ ];
+  for ( const fileset of renderedPages( trees )) {
+        for ( const element of fileset.data ) {
+              if ( !element || typeof element.id !== "string" ) { continue; }
+              if ( element.ignore || element.inherited )        { continue; }
+              if (( element.access === "private" ) && ( ! showPrivate )) { continue; }
+              elements.push({ element, file: fileset.file });
+        }
+  }
+
+  const targets = new Map();
+  const target  = ({ element, file }) => ({ file, anchor: module.exports.anchorName( element ), name: element.name });
+  for ( const entry of elements ) {
+        if ( ! targets.has( entry.element.id )) { targets.set( entry.element.id, target( entry )); }
+  }
+  for ( const entry of elements ) {
+        const longname = entry.element.longname;
+        if (( typeof longname === "string" ) && ( ! targets.has( longname ))) { targets.set( longname, target( entry )); }
+  }
+  return targets;
+}
+
+/**
+ *  Resolve the references to modules of other pages in rendered Markdown.
+ *
+ *  In directory mode every page is rendered on its own, so dmd cannot
+ *  resolve an inline `@link` tag to an identifier of another page and
+ *  writes it as `[caption](module:...)`. Each such link whose reference is
+ *  in `targets` is replaced by a link to the page and anchor of the target,
+ *  relative to the directory of `file`, with `/` as separator. A caption
+ *  that equals the reference becomes the name of the target, as dmd does
+ *  for resolved links; the backticks of `{@linkcode}` stay. Unknown
+ *  references stay as they are (#94).
+ *
+ *  @param {string} output
+ *    The rendered Markdown of a page.
+ *  @param {string} file
+ *    The absolute path of the page.
+ *  @param {Map<string, {file: string, anchor: string, name: string}>} targets
+ *    The link targets (see `linkTargets`).
+ *
+ *  @returns {string}
+ *    `output` with the resolved links.
+ *
+ *  @throws {TypeError}
+ *    If `output` or `file` is not a string, or `targets` is not a Map.
+ */
+module.exports.resolveLinks = function resolveLinks( output, file, targets ) {
+  if ( typeof output !== "string" ) {
+       throw new TypeError( `Invalid output: expected a string, got ${ output }` );
+  }
+  if ( typeof file !== "string" ) {
+       throw new TypeError( `Invalid file: expected a string, got ${ file }` );
+  }
+  if ( ! ( targets instanceof Map )) {
+       throw new TypeError( `Invalid targets: expected a Map, got ${ targets }` );
+  }
+  return output.replace( /\[(`?)([^\]\n]*?)\1\]\((module:[^)\s]+)\)/g, ( link, code, caption, reference ) => {
+    const target = targets.get( reference );
+    if ( ! target ) { return link; }
+
+    const page = pathmodule.relative( pathmodule.dirname( file ), target.file ).replace( /\\/g, "/" );
+    const href = ( target.file === file ) ? `#${ target.anchor }` : `${ page }#${ target.anchor }`;
+    const text = ( caption === reference ) ? target.name : caption;
+    return `[${ code }${ text }${ code }](${ href })`;
+  });
+}
+
+/**
+ *  Resolve the references between the rendered pages of destination trees.
+ *
+ *  Reads every page that `renderTree` wrote, resolves its references to
+ *  modules of other pages with `resolveLinks` and writes it again if it
+ *  changed. This runs after all pages are rendered, because a page can
+ *  only link to a page whose template data are known (#94).
+ *
+ *  @param {grunt} grunt
+ *    The Grunt instance used for logging; may be missing.
+ *  @param {Array<Object>} trees
+ *    The rendered destination trees (see `renderTree`).
+ *  @param {Object} [options]
+ *    The effective task options, passed on to `linkTargets`.
+ *
+ *  @returns {Promise<void>}
+ *    Resolves once all pages are checked; rejects with the error of reading
+ *    or writing a page.
+ *
+ *  @throws {TypeError}
+ *    If `trees` is not an Array (as a rejection).
+ */
+module.exports.linkTrees = async function linkTrees( grunt, trees, options ) {
+  const targets = module.exports.linkTargets( trees, options );
+  if ( targets.size === 0 ) { return; }
+
+  for ( const file of new Set( renderedPages( trees ).map(( fileset ) => fileset.file ))) {
+        const output   = await fsmodule.promises.readFile( file, FILEENCODING );
+        const resolved = module.exports.resolveLinks( output, file, targets );
+        if ( resolved === output ) { continue; }
+
+        log( grunt, "ok", "linkTrees", "linking", "writing", `file="${ file }"` );
+        await fsmodule.promises.writeFile( file, resolved, FILEENCODING );
+  }
+}
+
+/**
  *  Tell whether a Grunt files entry has no sources.
  *
  *  Checks `file.src` only, not whether the files exist.
@@ -732,9 +910,11 @@ module.exports.get = async function get( grunt, task, file, options, trees ) {
  *  Reads the effective options (`optsmodule.get`) and renders the `files`
  *  entries (Grunt files array format,
  *  https://gruntjs.com/configuring-tasks#files-array-format) one after
- *  another, in their order, with `get`. Then it renders one API index over
- *  the destination trees of all directory entries, unless `options.index`
- *  is `false` or no entry rendered to a directory. All entries of a target
+ *  another, in their order, with `get`. Then it resolves the references
+ *  between the pages of all directory entries with `linkTrees` (#94) and
+ *  renders one API index over the destination trees of all directory
+ *  entries, unless `options.index` is `false` or no entry rendered to a
+ *  directory. All entries of a target
  *  share one index (`options.index.dest`); rendering them one after
  *  another and writing the index once keeps the output deterministic
  *  (#45). If an entry fails, the following entries are not rendered. If
@@ -763,6 +943,10 @@ module.exports.runTask = async function runTask( grunt, task ) {
 
   for ( const file of task.files ) {
         results.push( await module.exports.get( grunt, task, file, options, trees ));
+  }
+
+  if ( trees.length > 0 ) {
+       await module.exports.linkTrees( grunt, trees, options );
   }
 
   if (( options.index !== false ) && ( trees.length > 0 )) {

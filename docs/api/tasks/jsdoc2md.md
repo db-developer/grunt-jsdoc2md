@@ -16,6 +16,10 @@
     * [.renderTree(grunt, task, options, destination, tree, treepath)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
     * [.renderApiIndex(grunt, task, file, options, dsttree)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderApiIndex) ⇒ <code>Promise.&lt;void&gt;</code>
+    * [.anchorName(element)](#module_grunt-jsdoc2md/tasks/jsdoc2md.anchorName) ⇒ <code>string</code>
+    * [.linkTargets(trees, [options])](#module_grunt-jsdoc2md/tasks/jsdoc2md.linkTargets) ⇒ <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code>
+    * [.resolveLinks(output, file, targets)](#module_grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks) ⇒ <code>string</code>
+    * [.linkTrees(grunt, trees, [options])](#module_grunt-jsdoc2md/tasks/jsdoc2md.linkTrees) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.srcMissing(grunt, file)](#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
     * [.tree(sources, [base])](#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
     * [.relativeSource(src, base)](#module_grunt-jsdoc2md/tasks/jsdoc2md.relativeSource) ⇒ <code>Array.&lt;string&gt;</code>
@@ -209,6 +213,102 @@
 | file | <code>Object</code> | Not used. |
 | options | <code>Object</code> | The effective task options, with `index.dest` (required) and    `index.template` (optional). |
 | dsttree | <code>Object</code> | The rendered destination tree. |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.anchorName"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.anchorName(element) ⇒ <code>string</code>
+> Return the anchor that dmd writes for an identifier.
+> 
+>  Follows `anchorName` in `dmd/helpers/ddata.js`: the id with `:` as
+>  `_`, `~` as `..`, `()` as `_new` and `#` as `+`, prefixed with `exp_`
+>  for an exported identifier and `new_` for a constructor (#94).
+
+**Returns**: <code>string</code> - The anchor, without `#`.  
+**Throws**:
+
+- <code>TypeError</code> If `element` has no string `id`.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| element | <code>Object</code> | An element of the template data of jsdoc-to-markdown. |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.linkTargets"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.linkTargets(trees, [options]) ⇒ <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code>
+> Map the identifiers of the rendered pages of destination trees to their
+>  page and anchor.
+> 
+>  Every element of `fileset.data` of a fileset with a `file` is mapped by
+>  its `id` and by its `longname` to `{ file, anchor, name }`. As in dmd, an
+>  id wins over a longname of the same value, and ignored identifiers,
+>  private ones (unless `options.private` is set) and inherited ones are
+>  left out; for an inherited identifier dmd links to another identifier.
+>  If two pages define the same id, the first page wins (#94).
+
+**Returns**: <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code> - The link targets by id and longname.  
+**Throws**:
+
+- <code>TypeError</code> If `trees` is not an Array.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| trees | <code>Array.&lt;Object&gt;</code> | The rendered destination trees (see `renderTree`). Nodes that are no    objects are skipped. |
+| [options] | <code>Object</code> | The effective task options; `null` or `undefined` mean the defaults. |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks(output, file, targets) ⇒ <code>string</code>
+> Resolve the references to modules of other pages in rendered Markdown.
+> 
+>  In directory mode every page is rendered on its own, so dmd cannot
+>  resolve an inline `@link` tag to an identifier of another page and
+>  writes it as `[caption](module:...)`. Each such link whose reference is
+>  in `targets` is replaced by a link to the page and anchor of the target,
+>  relative to the directory of `file`, with `/` as separator. A caption
+>  that equals the reference becomes the name of the target, as dmd does
+>  for resolved links; the backticks of `{@linkcode}` stay. Unknown
+>  references stay as they are (#94).
+
+**Returns**: <code>string</code> - `output` with the resolved links.  
+**Throws**:
+
+- <code>TypeError</code> If `output` or `file` is not a string, or `targets` is not a Map.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| output | <code>string</code> | The rendered Markdown of a page. |
+| file | <code>string</code> | The absolute path of the page. |
+| targets | <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code> | The link targets (see `linkTargets`). |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.linkTrees"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.linkTrees(grunt, trees, [options]) ⇒ <code>Promise.&lt;void&gt;</code>
+> Resolve the references between the rendered pages of destination trees.
+> 
+>  Reads every page that `renderTree` wrote, resolves its references to
+>  modules of other pages with `resolveLinks` and writes it again if it
+>  changed. This runs after all pages are rendered, because a page can
+>  only link to a page whose template data are known (#94).
+
+**Returns**: <code>Promise.&lt;void&gt;</code> - Resolves once all pages are checked; rejects with the error of reading
+   or writing a page.  
+**Throws**:
+
+- <code>TypeError</code> If `trees` is not an Array (as a rejection).
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | The Grunt instance used for logging; may be missing. |
+| trees | <code>Array.&lt;Object&gt;</code> | The rendered destination trees (see `renderTree`). |
+| [options] | <code>Object</code> | The effective task options, passed on to `linkTargets`. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing"></a>
@@ -437,9 +537,11 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  Reads the effective options (`optsmodule.get`) and renders the `files`
 >  entries (Grunt files array format,
 >  https://gruntjs.com/configuring-tasks#files-array-format) one after
->  another, in their order, with `get`. Then it renders one API index over
->  the destination trees of all directory entries, unless `options.index`
->  is `false` or no entry rendered to a directory. All entries of a target
+>  another, in their order, with `get`. Then it resolves the references
+>  between the pages of all directory entries with `linkTrees` (#94) and
+>  renders one API index over the destination trees of all directory
+>  entries, unless `options.index` is `false` or no entry rendered to a
+>  directory. All entries of a target
 >  share one index (`options.index.dest`); rendering them one after
 >  another and writing the index once keeps the output deterministic
 >  (#45). If an entry fails, the following entries are not rendered. If

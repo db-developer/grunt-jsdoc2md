@@ -203,6 +203,18 @@ Source paths and page names:
   named after its full file name instead (`a.js.md`, `a.cjs.md`). If
   the names still collide, the task fails.
 
+References to modules of other source files:
+
+- An inline `@link` tag to an identifier of another source file
+  (for example in `@see`) links to its page and anchor, relative to
+  the referencing page. The pages of all directory entries of a target
+  can link to each other.
+- A reference to a module that no page of the target documents stays
+  as `jsdoc-to-markdown` writes it. A `@see` without `@link` tag stays
+  plain text, as in file mode.
+- A type of another source file (such as `{module:a/b~Klass}` in
+  `@param`) stays plain text; file mode links it.
+
 ------------------------------------------------------------------------
 
 ### File Mode
