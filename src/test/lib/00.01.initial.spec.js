@@ -41,5 +41,26 @@ const assert = require( "assert" );
           }, undefined, "Missing library 'handlebars'" );
       });
     });
+    describe( "Testing the Rollup configuration (#74).", () => {
+      it( "Every module that src/lib requires by name is external in the Rollup configuration", () => {
+          const fs       = require( "node:fs"   );
+          const path     = require( "node:path" );
+          const libdir   = path.resolve( "src", "lib" );
+          const rollup   = require( "../../../.config/grunt/rollup.js" );
+          const config   = rollup( undefined, { LIBDIR: "src/lib", BUILDDIR: "build", STRINGS: { LIB: "lib" }});
+          const external = config.options.external;
+          const required = new Set( );
+          for ( const file of fs.readdirSync( libdir, { recursive: true })) {
+                if ( !file.endsWith( ".js" )) { continue; }
+                const source = fs.readFileSync( path.join( libdir, file ), "utf-8" );
+                for ( const match of source.matchAll( /require\(\s*"([^".][^"]*)"\s*\)/g )) {
+                      required.add( match[ 1 ]);
+                }
+          }
+          assert.ok( required.size > 0, "No module required by name in src/lib" );
+          const missing = [ ...required ].filter(( name ) => !external.includes( name ));
+          assert.deepStrictEqual( missing, [ ], `Not external in .config/grunt/rollup.js: ${ missing.join( ", " )}` );
+      });
+    });
   });
 })();

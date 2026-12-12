@@ -89,6 +89,9 @@ All notable changes to this project will be documented in this file.
 - The headers of the test files name their current path in `src/test/lib/`
   and their own file name, and `Gruntfile.js` names the scripts directory
   `SCRIPTSDIR` instead of `SCRITPSDIR` (#52)
+- The Rollup configuration declares `node:util` as external, so
+  `grunt build` no longer warns that it cannot resolve it; a test checks
+  that every module `src/lib/` requires by name is external (#74)
 
 ## [2.1.1] - 2026-12-11
 
