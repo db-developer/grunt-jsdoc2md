@@ -16,6 +16,7 @@ module.exports  = function ( grunt, options ) {
       external:   [
                     "fs", "os", "path",                /* node packages */ 
                     "node:fs", "node:os", "node:path", /* node built-ins */
+                    "node:util",
                     "jsdoc-to-markdown"
                   ],
       format:     "cjs",

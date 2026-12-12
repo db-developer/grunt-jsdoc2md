@@ -66,6 +66,9 @@ All notable changes to this project will be documented in this file.
   `source-map-support`, `@rollup/plugin-json` and
   `@rollup/plugin-node-resolve`, and the exclusion of `webpack` from
   `check_outdated`; the published package is unchanged (#71)
+- The Rollup configuration declares `node:util` as external, so
+  `grunt build` no longer warns that it cannot resolve it; a test checks
+  that every module `src/lib/` requires by name is external (#74)
 
 ### Fixed
 
