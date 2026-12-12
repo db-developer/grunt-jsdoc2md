@@ -11,19 +11,20 @@ const log       = require( "../../lib/log" );
   // const constants = require( "./00.00.constants" );
   // const env       = await constants.env;
 
-  describe( "00.11.log.spec.ts", () => {
-    describe( "test log without context", () => {
-      let value;
-      const grunt = { log: { error: function( text ) { value = text }}};
-      log.log( grunt, "error", "test", "test", "test message" )
-      expect( value ).to.be( "[jsdoc2md] test: test — test message" );
-    });
-
-    describe( "test log with context", () => {
-      let value;
-      const grunt = { log: { error: function( text ) { value = text }}};
-      log.log( grunt, "error", "test", "test", "test message", "test context" )
-      expect( value ).to.be( "[jsdoc2md] test: test — test message (test context)" );
+  describe( "00.11.log.spec.js", () => {
+    describe( "Testing function 'log' of module 'log'", () => {
+      it( "should log the message without context", () => {
+          let value;
+          const grunt = { log: { error: function( text ) { value = text }}};
+          log.log( grunt, "error", "test", "test", "test message" );
+          expect( value ).to.be( "[jsdoc2md] test: test — test message" );
+      });
+      it( "should log the message with context", () => {
+          let value;
+          const grunt = { log: { error: function( text ) { value = text }}};
+          log.log( grunt, "error", "test", "test", "test message", "test context" );
+          expect( value ).to.be( "[jsdoc2md] test: test — test message (test context)" );
+      });
     });
   });
 })();

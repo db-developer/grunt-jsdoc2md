@@ -40,6 +40,12 @@ All notable changes to this project will be documented in this file.
 - Removed the outdated unit testing prompt `docs/ai/prompt.system.unittesting.md`;
   the conventions it held that still apply moved to the shared conventions (#58)
 
+### Fixed
+
+- The checks of `00.11.log.spec.js` run as test cases, and the test
+  `validFileset` of `render` writes below `src/test/tmp/` instead of the
+  project root (#60)
+
 ## [2.1.1] - 2026-12-11
 
 ### Changed
