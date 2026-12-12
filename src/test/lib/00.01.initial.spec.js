@@ -18,7 +18,7 @@ const assert = require( "assert" );
   // const constants = require( "./00.00.constants" );
   // const env       = await constants.env;
 
-  describe( "00.01.initial.spec.ts", () => {
+  describe( "00.01.initial.spec.js", () => {
     describe( "Testing for prerequisites.", () => {
       it( "Check for availability of assertion library 'expect.js'", () => {
           assert.doesNotThrow(() => {

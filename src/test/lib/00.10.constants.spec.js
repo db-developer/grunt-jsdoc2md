@@ -16,7 +16,7 @@ const expect    = require( "expect.js" );
 
 ( async function() {
 
-  describe( "00.10.constants.spec.ts", () => {
+  describe( "00.10.constants.spec.js", () => {
     const constants = require( "../../lib/constants" );
 
     describe( "Testing exports of module 'constants'", () => {

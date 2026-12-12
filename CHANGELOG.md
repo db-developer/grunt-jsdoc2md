@@ -85,6 +85,8 @@ All notable changes to this project will be documented in this file.
 - The copyright in `LICENSE` covers 2019 - 2026; the file headers in
   `src/` follow the header convention and take the years from `LICENSE`;
   `src/lib/constants.js` ends its statements with semicolons (#84)
+- The test suites `00.01.initial.spec.js` and `00.10.constants.spec.js` are
+  labelled with their file names instead of `spec.ts` (#86)
 
 ### Fixed
 
