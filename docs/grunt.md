@@ -51,6 +51,25 @@ All grunt tasks can be run by npm. See the <code>scripts</code> section of <code
 - <code>npm run docs</code> for linting (see api docs).
 - <code>npm run test</code> for running tests and generating the api docs.
 
+## supported Node.js versions
+
+`engines.node` in `package.json` sets the minimum Node.js version. It
+follows two rules:
+
+- It promises only what is tested. CI runs the tests on the Node.js
+  versions of its matrix, and the minimum does not go below them.
+- It matches the minimum of the dmd plugin `dmd-grunt-jsdoc2md`, which
+  this plugin always loads. A lower minimum would not reach any
+  additional user.
+
+As with outdated dependencies, the project does not build on outdated
+tools: when a Node.js version reaches its end of life, the minimum may
+be raised.
+
+npm only warns when your Node.js version does not satisfy `engines.node`.
+Set `engine-strict=true` in your npm configuration to turn the warning
+into an error.
+
 ## feedback
 
 Do you feel this guide is missing essential information? Found any typos or amused by the translation? Please do not hesitate to file an issue on github!

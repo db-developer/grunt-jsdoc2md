@@ -51,6 +51,8 @@ All notable changes to this project will be documented in this file.
 - The release workflow no longer runs `grunt docs` as a step "Generate API
   documentation"; it only linted, and `grunt test` already generates the
   API documentation (#52)
+- Removed the `engineStrict` field from `package.json`, which npm ignores;
+  `docs/grunt.md` describes the supported Node.js versions (#49)
 
 ### Fixed
 
