@@ -12,6 +12,7 @@
  *  - Adds the destination tree to 'trees'
  *  - Propagates renderTree errors
  *  - Returns Promise
+ *  - Resolves `true` when it skips an entry, `undefined` after rendering (#80)
  */
 
 "use strict";
@@ -95,6 +96,14 @@ const path = require("node:path");
         );
 
         expect(result).to.be.a(Promise);
+    });
+
+    it( "should resolve undefined after rendering, whatever renderTree resolves (#80)", async function () {
+        jsdoc2mdTask.renderTree = async () => "rendered";
+
+        const result = await jsdoc2mdTask.filesToDirectory(grunt, {}, { src: ["a.js"], dest: "out" }, { index: false });
+
+        expect(result).to.be(undefined);
     });
 
     it( "should warn and resolve if src is missing", async function () {

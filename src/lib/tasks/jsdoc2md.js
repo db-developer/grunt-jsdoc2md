@@ -1005,6 +1005,7 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *
  *  3. Remove leading linear wrapper levels:
  *        `unwrapLinearRoot(dsttree)`
+ *     → No destination tree results in a warning and early resolution.
  *
  *  4. Render:
  *     - If `options.index !== false`:
@@ -1027,7 +1028,9 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *  ------------------------------------------------------------------------
  *  Error and Warning Behavior
  *  ------------------------------------------------------------------------
- *  - Missing sources → warning + resolved Promise, no tree is collected
+ *  - Missing sources → warning + resolves `true`, no tree is collected
+ *  - No destination tree (`unwrapLinearRoot` returns none) → warning +
+ *    resolves `true`, no tree is collected
  *  - Rendering failures → propagated rejection
  *  - Structural anomalies are handled by `renderTree`
  *
@@ -1066,8 +1069,10 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *    value that is not an Array is ignored.
  *
  *  @returns {Promise<boolean|void>}
- *    Resolves when rendering completes.
- *    Resolves `true` if skipped due to missing sources.
+ *    Resolves `true` if the entry is skipped: its sources are missing, or
+ *    no destination tree results. Otherwise resolves `undefined` once
+ *    rendering completes; the value of `renderTree` is not passed on.
+ *    `runTask` describes what these values are for.
  */
 module.exports.filesToDirectory = async function filesToDirectory( grunt, task, file, options, trees ) {
   if ( module.exports.srcMissing( grunt, file )) {
@@ -1147,7 +1152,7 @@ module.exports.filesToDirectory = async function filesToDirectory( grunt, task, 
  *  ------------------------------------------------------------------------
  *  Error Semantics
  *  ------------------------------------------------------------------------
- *  - Missing sources → warning + resolved Promise(true)
+ *  - Missing sources → warning + resolves `true`
  *  - Rendering failures → propagated rejection from `render`
  *
  *  ------------------------------------------------------------------------
@@ -1177,8 +1182,10 @@ module.exports.filesToDirectory = async function filesToDirectory( grunt, task, 
  *    Normalized jsdoc2md rendering options.
  *
  *  @returns {Promise<boolean|void>}
- *    Resolves `true` if skipped due to missing sources.
- *    Otherwise resolves when rendering and file writing complete.
+ *    Resolves `true` if the entry is skipped because its sources are
+ *    missing. Otherwise resolves with the value of `render` once rendering
+ *    and file writing complete: `undefined`. `runTask` describes what
+ *    these values are for.
  */
 module.exports.filesToFile = async function filesToFile( grunt, task, file, options ) {
   if ( module.exports.srcMissing( grunt, file )) {
@@ -1253,8 +1260,8 @@ module.exports.filesToFile = async function filesToFile( grunt, task, file, opti
  *    tree to it.
  *
  *  @returns {Promise<boolean|void>}
- *    Resolves `true` if skipped due to missing sources.
- *    Otherwise resolves when delegated rendering completes.
+ *    Resolves with the value of `filesToDirectory` or `filesToFile`: `true`
+ *    if the entry is skipped, `undefined` once it is rendered.
  */
 module.exports.get = async function get( grunt, task, file, options, trees ) {
   // console.log( `${ task.name }:${ task.target }` );
@@ -1327,15 +1334,25 @@ module.exports.get = async function get( grunt, task, file, options, trees ) {
  *  - Assumes `get` returns a Promise per file descriptor.
  *  - Maintains strict separation between orchestration and rendering.
  *
+ *  ------------------------------------------------------------------------
+ *  Resolved Values
+ *  ------------------------------------------------------------------------
+ *  The values tell a caller which `files` entries were rendered and which
+ *  were skipped; the skipped ones are also logged as warnings. Tests use
+ *  them to check a skip without parsing the log. Grunt does not see them:
+ *  the task function of `createTaskFunction` discards them, because
+ *  Grunt does not use the value of a task.
+ *
  *  @param {grunt} grunt
  *    The Grunt instance used for option resolution and delegated operations.
  *
  *  @param {grunt.task} task
  *    The currently executing Grunt multitask context.
  *
- *  @returns {Promise<Array<unknown>>}
- *    Resolves to the results of `get`, in the order of the `files`
- *    entries, when all entries and the index have completed; rejects if
+ *  @returns {Promise<Array<(boolean|undefined)>>}
+ *    Resolves to the values of `get`, one per `files` entry in their
+ *    order: `true` for a skipped entry, `undefined` for a rendered one.
+ *    Resolves once all entries and the index have completed; rejects if
  *    any of them fails.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
@@ -1374,6 +1391,8 @@ const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
  *  function therefore marks itself as asynchronous with `this.async()`
  *  and finishes the task only after `run` has settled: with `done()` if
  *  it resolves, with `done( false )` after logging the error if it rejects.
+ *  The value `run` resolves (see `runTask`) is discarded: Grunt does not
+ *  use the value of a task.
  *
  *  @param {grunt} grunt
  *    The Grunt instance passed to `run`.

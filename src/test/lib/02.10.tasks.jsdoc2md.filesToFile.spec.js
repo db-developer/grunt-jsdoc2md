@@ -11,6 +11,7 @@
  *  - Sets options.files correctly
  *  - Calls render with correct parameters
  *  - Returns Promise
+ *  - Resolves `true` when it skips an entry, the value of render after rendering (#80)
  */
 
 "use strict";
@@ -88,6 +89,12 @@ const path = require("node:path");
       expect(warnSpy.calls.length).to.be(1);
       expect(renderSpy.calls.length).to.be(0);
       expect(result).to.be(true);
+    });
+
+    it("should resolve the value of render after rendering (#80)", async function () {
+      const result = await jsdoc2mdTask.filesToFile(grunt, {}, { src: ["a.js"], dest: "out/file.md" }, {});
+
+      expect(result).to.be("done");
     });
 
     it("should create destination directory", async function () {

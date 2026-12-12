@@ -10,6 +10,7 @@
  *  - Logs and fail.fatal behavior
  *  - Interacts correctly with grunt.file and grunt.log
  *  - Renders from the template data, parsing the sources once (#46)
+ *  - Resolves `undefined` after writing the file (#80)
  */
 "use strict";
 
@@ -89,6 +90,15 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
         await jsdoc2mdTask.render( grunt, {}, options, fileset );
 
         expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "rendered content" );
+    });
+
+    it( "02.02.tasks.jsdoc2md.render.resolvesUndefined (#80)", async function () {
+        const fileset = { file: "src/test/tmp/02.02.80.resolved.md", dest: "02.02.80.resolved.md", path: "rel/path" };
+
+        fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
+        const result = await jsdoc2mdTask.render( grunt, {}, { files: ["src/file.js"] }, fileset );
+
+        expect( result ).to.be( undefined );
     });
 
     it( "02.02.tasks.jsdoc2md.render.normalizesLineEndings (#27)", async function () {
