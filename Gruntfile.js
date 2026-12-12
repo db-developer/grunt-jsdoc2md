@@ -7,20 +7,23 @@
 const path          = require( "path"            );
 const strings       = require( "./.config/strings" );
 
+// The directories are joined with "/" (path.posix.join), not with the
+// separator of the platform: the task configuration uses them as file system
+// paths and in glob patterns, which know only "/" (see docs/grunt.md).
 const env = {
   BUILDDIR:     `${ strings.BUILD }`,
   CONFDIR:      `${ strings.DOT   }${ strings.CONFIG }`,
-  COVERAGEDIR:  path.join( `${ strings.DIST  }`, `${ strings.COVERAGE }` ),
+  COVERAGEDIR:  path.posix.join( `${ strings.DIST  }`, `${ strings.COVERAGE }` ),
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
-  LIBDIR:       path.join( `${ strings.SRC   }`, `${ strings.LIB }`     ),
-  SCRITPSDIR:   path.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
+  LIBDIR:       path.posix.join( `${ strings.SRC   }`, `${ strings.LIB }`     ),
+  SCRITPSDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
-  TASKSDIR:     path.join( `${ strings.SRC   }`, `${ strings.TASKS }` ),
-  TEMPLATEDIR:  path.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TEMPLATE }` ),
-  TESTDIR:      path.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.LIB }` ),
-  TMPDIR:       path.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TMP }` )
+  TASKSDIR:     path.posix.join( `${ strings.SRC   }`, `${ strings.TASKS }` ),
+  TEMPLATEDIR:  path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TEMPLATE }` ),
+  TESTDIR:      path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.LIB }` ),
+  TMPDIR:       path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TMP }` )
 };
 
 const GRUNTCONFDIR = path.join( process.cwd(), env.CONFDIR, strings.GRUNT );

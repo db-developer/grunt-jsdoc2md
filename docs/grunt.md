@@ -24,6 +24,17 @@ The results of a code coverage run are located in the directory <code>dist/cover
 The tests run the task <code>jsdoc2md</code> of this plugin with the targets in <code>.config/grunt/jsdoc2md.js</code>; <code>target0</code> writes the API documentation of <code>src/lib</code> into the directory <code>docs/api</code>, with the index <code>docs/api.index.md</code>. Run <code>grunt test</code> after changing JSDoc comments and commit <code>docs</code> together with the code.
 <code>grunt docs</code> only lints the code with ESLint.
 
+## system-neutral paths
+
+The plugin is developed on Windows and tested in the CI on Linux. Paths are therefore kept system-neutral:
+
+- File system paths that come from outside (task options, the current working directory, Grunt) are built with `path.join`/`path.resolve`, never with a hand-written separator.
+- Paths that the plugin or its build composes from fixed relative segments, and that may become part of a glob pattern, are built with `path.posix.join`, for example the directories in `Gruntfile.js`.
+- Glob patterns and paths in generated output (Markdown links, the API index) always use `/`.
+- Code that splits input paths accepts `/` and `\`, and its tests cover both forms.
+
+Why `path.posix.join`: `path.join` joins with the separator of the platform it runs on, whatever separators it gets. On Windows, `path.join("src", "tasks") + "/*.js"` becomes `src\tasks/*.js`, on Linux `src/tasks/*.js`. In a glob pattern, `\` does not separate directories but escapes the next character. Grunt still matches such a pattern, because its glob library turns every `\` into `/` on Windows; newer glob libraries do not, and the CI on Linux never sees the difference. `path.posix.join` always joins with `/`, which Node.js accepts in file system paths on every platform, so the result works as a path and as the start of a glob pattern. It does not understand Windows paths with drive letters or backslashes, so it is used only for segments the project defines itself.
+
 ## building
 
 <code>grunt build</code> lints the code, bundles <code>src/lib</code> with Rollup and writes the package, including its <code>package.json</code>, into the directory <code>build</code>.
