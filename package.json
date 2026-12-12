@@ -4,7 +4,6 @@
   "description": "Generate markdown api documentation from jsdoc.",
   "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "license": "MIT",
-  "engineStrict": true,
   "engines": {
     "node": ">=24"
   },
