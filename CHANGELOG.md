@@ -41,6 +41,9 @@ All notable changes to this project will be documented in this file.
 - The doc comments in `src/lib/tasks/jsdoc2md.js` state the contract of
   each function without retelling the code, and `docs/grunt.md` states the
   rule for doc comments (#96)
+- `CHANGELOG.md` and `README.md` describe the markdownlint directive in
+  words instead of quoting it, because markdownlint evaluated the quote and
+  skipped both files; the bug report template is markdownlint-clean (#95)
 - `Gruntfile.js` joins the directories of the build with `/`
   (`path.posix.join`), so glob patterns built from them contain no `\` on
   Windows (#53)
@@ -139,8 +142,9 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Option `markdownlint` (default `true`): every written Markdown file ends with
-  `<!-- markdownlint-disable-file -->`, so markdownlint skips the generated
-  documentation; `false` writes the files without it (#26)
+  an HTML comment that holds the directive `markdownlint-disable-file`, so
+  markdownlint skips the generated documentation; `false` writes the files
+  without it (#26)
 
 ### Changed
 

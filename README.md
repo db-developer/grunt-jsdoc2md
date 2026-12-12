@@ -267,13 +267,9 @@ Any other value fails the task with an error that names the option.
 The Markdown that `jsdoc-to-markdown` and its templates render is not
 markdownlint-clean, and every run of the task overwrites manual fixes.
 Therefore every file the task writes (API pages and API index) ends
-with a blank line and the directive
-
-``` markdown
-<!-- markdownlint-disable-file -->
-```
-
-so markdownlint skips the generated files. Set `options.markdownlint`
+with a blank line and an HTML comment that holds the markdownlint
+directive `markdownlint-disable-file`, so markdownlint skips the
+generated files. Set `options.markdownlint`
 to `false` to write the files without the directive:
 
 ``` js
