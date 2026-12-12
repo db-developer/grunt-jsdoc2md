@@ -15,9 +15,9 @@
     * [.srcMissing(grunt, file)](#module_grunt-jsdoc2md/tasks/jsdoc2md.srcMissing) ⇒ <code>Boolean</code>
     * [.tree(sources)](#module_grunt-jsdoc2md/tasks/jsdoc2md.tree) ⇒ <code>Object</code>
     * [.unwrapLinearRoot(dsttree)](#module_grunt-jsdoc2md/tasks/jsdoc2md.unwrapLinearRoot) ⇒ <code>Object</code>
-    * [.filesToDirectory(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+    * [.filesToDirectory(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
-    * [.get(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+    * [.get(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
@@ -663,13 +663,14 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory"></a>
 
-### grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory(grunt, task, file, options) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+### grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory(grunt, task, file, options, [trees]) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
 > Render one or more source files into a structured destination directory.
 > 
 >  This function orchestrates the transformation of a flat list of source
->  files (`file.src`) into a normalized tree, delegates rendering to
->  [renderTree](renderTree), and optionally generates an aggregated API index
->  via [renderApiIndex](renderApiIndex).
+>  files (`file.src`) into a normalized tree and delegates rendering to
+>  [renderTree](renderTree). It does not render the API index: it adds the
+>  rendered tree to `trees`, and `runTask` renders one index per target
+>  over the trees of all `files` entries (#45).
 > 
 >  ------------------------------------------------------------------------
 >  Architectural Role
@@ -678,13 +679,12 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >    - Grunt's file configuration model (`file.src` / `file.dest`)
 >    - Internal tree representation (`tree()` + `unwrapLinearRoot()`)
 >    - Recursive renderer (`renderTree`)
->    - Optional API index generator (`renderApiIndex`)
 > 
 >  Responsibilities:
 >    1. Validate source presence
 >    2. Build and normalize a destination tree
 >    3. Compute relative link context for index generation
->    4. Delegate rendering and index creation
+>    4. Delegate rendering and collect the rendered tree
 > 
 >  ------------------------------------------------------------------------
 >  Processing Pipeline
@@ -701,10 +701,11 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  4. Render:
 >     - If `options.index !== false`:
 >         - Compute relative path from index destination to module root
->         - Call `renderTree`
->         - Then call `renderApiIndex`
+>         - Call `renderTree` with it as `treepath`
 >     - Otherwise:
->         - Call `renderTree` only
+>         - Call `renderTree` with `treepath` `[ "." ]`
+> 
+>  5. Add the rendered tree to `trees`, if `trees` is an Array.
 > 
 >  ------------------------------------------------------------------------
 >  Index Integration Semantics
@@ -713,13 +714,13 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >    - `options.index.dest` defines the index output file
 >    - Relative base path determines `treepath` for `renderTree`
 >    - Influences generated `meta.href` values in filesets
+>  The index itself is rendered by `runTask`, after all `files` entries.
 > 
 >  ------------------------------------------------------------------------
 >  Error and Warning Behavior
 >  ------------------------------------------------------------------------
->  - Missing sources → warning + resolved Promise
+>  - Missing sources → warning + resolved Promise, no tree is collected
 >  - Rendering failures → propagated rejection
->  - Index generation failure → warning + rethrow
 >  - Structural anomalies are handled by `renderTree`
 > 
 >  ------------------------------------------------------------------------
@@ -737,7 +738,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Relies on deterministic sequential rendering in `renderTree`
 >  - Tree reduction is structural only and does not mutate filesets
 
-**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves when rendering (and optional index generation) completes.
+**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves when rendering completes.
    Resolves `true` if skipped due to missing sources.  
 
 | Param | Type | Description |
@@ -746,6 +747,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 | task | <code>grunt.task</code> | The currently executing Grunt task context. |
 | file | <code>Object</code> | Grunt file descriptor containing:      - `src` → Array<string>      - `dest` → Destination directory path |
 | options | <code>Object</code> | Normalized jsdoc2md rendering options, including optional `index`    configuration. |
+| [trees] | <code>Array.&lt;Object&gt;</code> | Collects the rendered destination trees for the API index. Any    value that is not an Array is ignored. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile"></a>
@@ -830,7 +832,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.get"></a>
 
-### grunt-jsdoc2md/tasks/jsdoc2md.get(grunt, task, file, options) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+### grunt-jsdoc2md/tasks/jsdoc2md.get(grunt, task, file, options, [trees]) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
 > Determine rendering mode (directory or single file) and dispatch rendering.
 > 
 >  This function decides whether to render multiple source files into a
@@ -883,6 +885,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 | task | <code>grunt.task</code> | The currently executing Grunt task context. |
 | file | <code>Object</code> | Grunt file descriptor containing `src` and `dest`. |
 | options | <code>Object</code> | Normalized jsdoc2md rendering options. |
+| [trees] | <code>Array.&lt;Object&gt;</code> | Passed on to `filesToDirectory`, which adds the rendered destination    tree to it. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.runTask"></a>
@@ -901,11 +904,14 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  `runTask` coordinates task-level execution without performing
 >  rendering itself. It:
 >    1. Resolves normalized options via `optsmodule.get`.
->    2. Dispatches each file descriptor to `get`.
->    3. Aggregates all returned Promises using `Promise.all`.
+>    2. Dispatches each file descriptor to `get`, one after another.
+>    3. Renders one API index over the destination trees of all
+>       directory entries via `renderApiIndex`, unless
+>       `options.index === false` or no entry rendered to a directory.
 > 
->  Rendering for multiple file targets occurs in parallel, respecting
->  the concurrency semantics of Promises.
+>  All `files` entries of a target share one index (`options.index.dest`);
+>  rendering them one after another and writing the index once keeps the
+>  output deterministic (#45).
 > 
 >  ------------------------------------------------------------------------
 >  Grunt Integration Contract
@@ -917,11 +923,13 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Structural interpretation and rendering are delegated to `get`.
 > 
 >  ------------------------------------------------------------------------
->  Concurrency and Error Semantics
+>  Execution and Error Semantics
 >  ------------------------------------------------------------------------
->  - All file targets are processed concurrently.
+>  - The `files` entries are processed sequentially, in their order.
 >  - Fail-fast behavior is enforced: if any delegated Promise rejects,
->    the entire task rejects.
+>    the entire task rejects and the following entries are not processed.
+>  - If the index cannot be rendered, a warning is logged and the error
+>    is rethrown.
 >  - No internal error transformation or recovery is performed.
 > 
 >  ------------------------------------------------------------------------
@@ -937,8 +945,9 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Assumes `get` returns a Promise per file descriptor.
 >  - Maintains strict separation between orchestration and rendering.
 
-**Returns**: <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code> - Resolves when all file targets have completed, or rejects if any
-   target fails.  
+**Returns**: <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code> - Resolves to the results of `get`, in the order of the `files`
+   entries, when all entries and the index have completed; rejects if
+   any of them fails.  
 
 | Param | Type | Description |
 | --- | --- | --- |

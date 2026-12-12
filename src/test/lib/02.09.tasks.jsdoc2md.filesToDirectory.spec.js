@@ -8,9 +8,9 @@
  *  - Warns and resolves if src is missing
  *  - Builds tree and reduces it
  *  - Calls renderTree with correct parameters
- *  - Calls renderApiIndex when index !== false
- *  - Skips renderApiIndex when index === false
- *  - Propagates renderApiIndex errors
+ *  - Never calls renderApiIndex; runTask renders one index per target (#45)
+ *  - Adds the destination tree to 'trees'
+ *  - Propagates renderTree errors
  *  - Returns Promise
  */
 
@@ -163,17 +163,54 @@ const path = require("node:path");
       expect(args[5]).to.eql(["."]);         // treepath when index === false
     });
 
-    it("should call renderApiIndex when index !== false", async function () {
+    it("should not call renderApiIndex when index !== false (#45)", async function () {
       const file = { src: ["a.js"], dest: "out" };
       const options = {
         index: { dest: "api/index.md" }
       };
 
-      await jsdoc2mdTask.filesToDirectory(grunt, {}, file, options);
+      await jsdoc2mdTask.filesToDirectory(grunt, {}, file, options, []);
 
       expect(renderTreeSpy.calls.length).to.be(1);
-      expect(renderApiIndexSpy.calls.length).to.be(1);
+      expect(renderApiIndexSpy.calls.length).to.be(0);
     });
+
+    it("should add the destination tree to 'trees' (#45)", async function () {
+      const file = { src: ["a.js"], dest: "out" };
+      const options = {
+        index: { dest: "api/index.md" }
+      };
+      const trees = [];
+
+      await jsdoc2mdTask.filesToDirectory(grunt, {}, file, options, trees);
+
+      expect(trees.length).to.be(1);
+      expect(trees[0]).to.be(renderTreeSpy.calls[0][4]);
+    });
+
+    it("should add the destination tree to 'trees' when index === false (#45)", async function () {
+      const trees = [];
+
+      await jsdoc2mdTask.filesToDirectory(grunt, {}, { src: ["a.js"], dest: "out" }, { index: false }, trees);
+
+      expect(trees.length).to.be(1);
+    });
+
+    it("should not add a tree to 'trees' if src is missing (#45)", async function () {
+      const trees = [];
+
+      await jsdoc2mdTask.filesToDirectory(grunt, {}, { src: null, dest: "out" }, { index: false }, trees);
+
+      expect(trees.length).to.be(0);
+    });
+
+    for (const value of [null, undefined, {}]) {
+      it(`should render the tree without collecting it if 'trees' is ${ JSON.stringify(value) } (#45)`, async function () {
+        await jsdoc2mdTask.filesToDirectory(grunt, {}, { src: ["a.js"], dest: "out" }, { index: false }, value);
+
+        expect(renderTreeSpy.calls.length).to.be(1);
+      });
+    }
 
     it("should not call renderApiIndex when index === false", async function () {
       const file = { src: ["a.js"], dest: "out" };
@@ -204,13 +241,11 @@ const path = require("node:path");
       expect(treepath).to.eql([expectedRel]);
     });
 
-    it("should propagate renderApiIndex errors", async function () {
+    it("should propagate renderTree errors", async function () {
 
-      renderApiIndexSpy = function () {
-        return Promise.reject(new Error("index fail"));
+      jsdoc2mdTask.renderTree = function () {
+        return Promise.reject(new Error("tree fail"));
       };
-
-      jsdoc2mdTask.renderApiIndex = renderApiIndexSpy;
 
       const file = { src: ["a.js"], dest: "out" };
       const options = {
@@ -227,7 +262,7 @@ const path = require("node:path");
       }
 
       expect(error).to.be.an(Error);
-      expect(error.message).to.be("index fail");
+      expect(error.message).to.be("tree fail");
     });
 
   });

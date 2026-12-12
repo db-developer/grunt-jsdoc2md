@@ -208,6 +208,10 @@ options: {
 Behavior:
 
 - All rendered fileset data is aggregated
+- A target writes one index: if several `files` entries render to
+  directories, the index lists the modules of all of them, in the order
+  of the entries
+- Entries that render to a single file are not listed in the index
 - A template is applied
 - Default template: `{{>api}}`
 - Rendering is deterministic
@@ -245,6 +249,8 @@ Any other value, or no value, keeps the default (`true`).
 
 The plugin enforces:
 
+- Sequential processing of the `files` entries of a target, in their
+  order
 - Sequential file rendering within each node
 - Depth-first tree traversal
 - Stable aggregation order
