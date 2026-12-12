@@ -101,7 +101,8 @@
 >       - `destpath`     → directory of the output file
 >       - `relativepath` → logical tree path context
 >       - `href`         → link used for API index resolution
->  4. Render Markdown via `jsdoc2md.render`.
+>  4. Render Markdown via `jsdoc2md.render` from that template data
+>     (option `data`), so the sources are parsed only once.
 >  5. Log the rendering step.
 >  6. Write the generated Markdown to `fileset.file`.
 > 
@@ -127,7 +128,8 @@
 >  ------------------------------------------------------------------------
 >  - `jsdoc2md.getTemplateData` resolves to an Array.
 >  - Elements may contain a `meta` object.
->  - Only elements with a `meta` property are enriched.
+>  - Only elements with a `meta` property are enriched; elements without
+>    one are rendered unchanged.
 > 
 >  No structural validation of template data is performed here.
 > 

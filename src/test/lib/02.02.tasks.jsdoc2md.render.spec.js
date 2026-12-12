@@ -9,6 +9,7 @@
  *  - Handles undefined, null, and invalid options/fileset
  *  - Logs and fail.fatal behavior
  *  - Interacts correctly with grunt.file and grunt.log
+ *  - Renders from the template data, parsing the sources once (#46)
  */
 "use strict";
 
@@ -142,6 +143,111 @@ const jsdoc2mdTask = proxyquire("../../lib/tasks/jsdoc2md.js", {
           async () => jsdoc2md.render( grunt, fakeTask, undefined, fileset ),
           TypeError
         );
+    });
+
+    it( "02.02.tasks.jsdoc2md.render.nullOptions", async function () {
+        const fileset = { file: "src/test/tmp/02.02.null.md", dest: "02.02.null.md", path: "rel/path" };
+
+        await assert.rejects(
+          async () => jsdoc2mdTask.render( grunt, {}, null, fileset ),
+          TypeError
+        );
+    });
+
+    describe( "Rendering from the template data (#46)", function () {
+
+      /**
+       *  Load the module with a jsdoc-to-markdown fake that records its calls.
+       *
+       *  @param  {Array}  data
+       *          the template data `getTemplateData` resolves to
+       *  @return {Object} `{ module, calls }`
+       */
+      function load( data ) {
+        const calls = { getTemplateData: [ ], render: [ ] };
+        const fake  = {
+          getTemplateData: async ( options ) => { calls.getTemplateData.push( options ); return data; },
+          render:          async ( options ) => { calls.render.push( options ); return "rendered"; }
+        };
+        const module = proxyquire( "../../lib/tasks/jsdoc2md.js", {
+          "jsdoc-to-markdown": fake,
+          "node:fs": fs,
+          "node:path": path
+        });
+        return { module, calls };
+      }
+
+      const fileset = ( name ) => ({ file: `src/test/tmp/02.02.46.${ name }.md`, dest: `02.02.46.${ name }.md`, path: "rel/path" });
+
+      before( function () { fs.mkdirSync( "src/test/tmp", { recursive: true }); });
+
+      it( "should parse the sources only once", async function () {
+          const { module, calls } = load([{ meta: {} }]);
+
+          await module.render( grunt, {}, { files: ["src/file.js"] }, fileset( "once" ));
+
+          expect( calls.getTemplateData.length ).to.be( 1 );
+          expect( calls.render.length ).to.be( 1 );
+      });
+
+      it( "should pass the enriched template data to render", async function () {
+          const { module, calls } = load([{ meta: {} }]);
+          const fs46 = fileset( "data" );
+
+          await module.render( grunt, {}, { files: ["src/file.js"] }, fs46 );
+
+          expect( calls.render[ 0 ].data ).to.be( fs46.data );
+          expect( calls.render[ 0 ].data[ 0 ].meta.href ).to.be( "rel/path/02.02.46.data.md" );
+      });
+
+      it( "should pass all other options to render", async function () {
+          const { module, calls } = load([{ meta: {} }]);
+
+          await module.render( grunt, {}, { files: ["src/file.js"], template: "{{>api}}", "heading-depth": 2 }, fileset( "opts" ));
+
+          expect( calls.render[ 0 ].template ).to.be( "{{>api}}" );
+          expect( calls.render[ 0 ][ "heading-depth" ]).to.be( 2 );
+      });
+
+      it( "should not add data to the options of the caller", async function () {
+          const { module } = load([{ meta: {} }]);
+          const options    = { files: ["src/file.js"] };
+
+          await module.render( grunt, {}, options, fileset( "nomutation" ));
+
+          expect( options ).to.eql({ files: ["src/file.js"] });
+      });
+
+      it( "should keep template data elements without meta unchanged", async function () {
+          const { module, calls } = load([{ id: "nometa" }, { meta: {} }]);
+
+          await module.render( grunt, {}, { files: ["src/file.js"] }, fileset( "nometa" ));
+
+          expect( calls.render[ 0 ].data[ 0 ]).to.eql({ id: "nometa" });
+          expect( calls.render[ 0 ].data[ 1 ].meta.destfilename ).to.be( "02.02.46.nometa.md" );
+      });
+
+      it( "should render empty template data from the data, without parsing again", async function () {
+          const { module, calls } = load([ ]);
+
+          await module.render( grunt, {}, { files: ["src/file.js"] }, fileset( "empty" ));
+
+          expect( calls.getTemplateData.length ).to.be( 1 );
+          expect( calls.render[ 0 ].data ).to.eql([ ]);
+      });
+
+      it( "should write the same page as rendering from the sources", async function () {
+          this.timeout( 30000 );
+          const real    = require( "jsdoc-to-markdown" );
+          const module  = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
+          const options = { files: [ "src/lib/log.js" ], markdownlint: false };
+          const fs46    = fileset( "real" );
+
+          await module.render( grunt, {}, options, fs46 );
+
+          const expected = module.normalizeLineEndings( await real.render({ files: [ "src/lib/log.js" ] }));
+          expect( fs.readFileSync( fs46.file, "utf-8" )).to.be( expected );
+      });
     });
   });
 })();
