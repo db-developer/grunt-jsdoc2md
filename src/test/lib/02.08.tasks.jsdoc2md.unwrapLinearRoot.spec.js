@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.08.tasks.jsdoc2md.unwrapLinearRoot.spec.js
+ *  src/test/lib/02.08.tasks.jsdoc2md.unwrapLinearRoot.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.unwrapLinearRoot in lib/tasks/jsdoc2md.js
  *
@@ -10,6 +10,15 @@
  *  - Returns tree unchanged if multiple keys exist
  *  - Recursively reduces single-branch trees
  *  - Stops reduction once SYMBOL_FILES is found
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
 "use strict";

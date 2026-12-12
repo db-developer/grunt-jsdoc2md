@@ -1,13 +1,16 @@
 /**
- *  lib/index.js: grunt-jsdoc2md
- * 
- *	Package interface of grunt-jsdoc2md<br />
+ *  src/lib/index.js: grunt-jsdoc2md
+ *
+ *  Package interface of grunt-jsdoc2md<br />
  *  All static members of this module are available for 3rd party access.
  *
  *  @module grunt-jsdoc2md
  *
  *//*
- *  © 2020, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

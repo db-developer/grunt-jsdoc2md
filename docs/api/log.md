@@ -2,7 +2,9 @@
 <br><a name="module_grunt-jsdoc2md/log"></a>
 
 ## grunt-jsdoc2md/log
-> lib/log.js: logging utilities for grunt-jsdoc2md
+> src/lib/log.js: grunt-jsdoc2md
+> 
+>  Logging utilities for grunt-jsdoc2md.
 
 
 <br><a name="module_grunt-jsdoc2md/log.log"></a>

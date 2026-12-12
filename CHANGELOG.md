@@ -82,6 +82,9 @@ All notable changes to this project will be documented in this file.
 - Removed all coverage exclusions from the sources; tests now cover the
   branches of `log` without a usable log function and of `getOptions`
   without task options (#82)
+- The copyright in `LICENSE` covers 2019 - 2026; the file headers in
+  `src/` follow the header convention and take the years from `LICENSE`;
+  `src/lib/constants.js` ends its statements with semicolons (#84)
 
 ### Fixed
 

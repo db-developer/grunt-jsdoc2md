@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.07.tasks.jsdoc2md.tree.spec.js
+ *  src/test/lib/02.07.tasks.jsdoc2md.tree.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.tree in lib/tasks/jsdoc2md.js
  *
@@ -16,6 +16,15 @@
  *    outside of it (#48)
  *  - Names colliding pages after the full file name, rejects collisions
  *    that remain (#48)
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
 "use strict";

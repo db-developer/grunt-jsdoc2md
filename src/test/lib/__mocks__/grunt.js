@@ -1,5 +1,5 @@
 /**
- * src/test/lib/__mocks__/grunt.js
+ * src/test/lib/__mocks__/grunt.js: grunt-jsdoc2md
  *
  * Reversible Grunt mock for tests.
  *
@@ -16,6 +16,15 @@
  * - Diagnostic-friendly (logs and calls are collected)
  *
  * Node >= 18
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

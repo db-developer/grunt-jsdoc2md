@@ -1,10 +1,15 @@
 /**
- * tasks/tasks.js: grunt tasks
+ *  src/tasks/tasks.js: grunt-jsdoc2md
  *
- * @module tasks
+ *  Grunt entry point: registers the multi-task jsdoc2md.
+ *
+ *  @module tasks
  *
  *//*
- *  © 2020, db-developer.
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

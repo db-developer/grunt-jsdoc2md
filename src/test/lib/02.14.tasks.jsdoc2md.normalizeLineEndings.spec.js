@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.14.tasks.jsdoc2md.normalizeLineEndings.spec.js
+ *  src/test/lib/02.14.tasks.jsdoc2md.normalizeLineEndings.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.normalizeLineEndings in lib/tasks/jsdoc2md.js
  *  (#27)
@@ -8,6 +8,15 @@
  *  - Function exists
  *  - Parameter checks: output with null and undefined
  *  - CRLF and lone CR become LF; LF stays unchanged
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

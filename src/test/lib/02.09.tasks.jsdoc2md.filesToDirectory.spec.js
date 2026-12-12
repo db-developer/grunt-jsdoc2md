@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.09.tasks.jsdoc2md.filesToDirectory.spec.js
+ *  src/test/lib/02.09.tasks.jsdoc2md.filesToDirectory.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.filesToDirectory in lib/tasks/jsdoc2md.js
  *
@@ -13,6 +13,15 @@
  *  - Propagates renderTree errors
  *  - Returns Promise
  *  - Resolves `true` when it skips an entry, `undefined` after rendering (#80)
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
 "use strict";

@@ -2,7 +2,10 @@
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md"></a>
 
 ## grunt-jsdoc2md/tasks/jsdoc2md
-> lib/tasks/jsdoc2md.js: grunt-jsdoc2md
+> src/lib/tasks/jsdoc2md.js: grunt-jsdoc2md
+> 
+>  The multi-task jsdoc2md: renders the API documentation of its targets
+>  with jsdoc-to-markdown.
 
 
 * [grunt-jsdoc2md/tasks/jsdoc2md](#module_grunt-jsdoc2md/tasks/jsdoc2md)

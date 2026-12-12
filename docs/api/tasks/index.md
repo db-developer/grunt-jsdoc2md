@@ -2,7 +2,9 @@
 <br><a name="module_grunt-jsdoc2md/tasks"></a>
 
 ## grunt-jsdoc2md/tasks
-> lib/tasks/index.js: grunt-jsdoc2md/tasks
+> src/lib/tasks/index.js: grunt-jsdoc2md
+> 
+>  Interface of the task modules.
 
 
 <br><a name="module_grunt-jsdoc2md/tasks.registerMultiTask"></a>

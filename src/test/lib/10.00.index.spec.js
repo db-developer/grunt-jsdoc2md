@@ -1,5 +1,17 @@
 /**
- *  © 2020, slashlib.org.
+ *  src/test/lib/10.00.index.spec.js: grunt-jsdoc2md
+ *
+ *  Integration tests: runs the targets of .config/grunt/jsdoc2md.js and
+ *  checks the generated files.
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 const fs        = require( "node:fs"   );
 const expect    = require( "expect.js" );

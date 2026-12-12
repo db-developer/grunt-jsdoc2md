@@ -2,7 +2,9 @@
 <br><a name="module_grunt-jsdoc2md/constants"></a>
 
 ## grunt-jsdoc2md/constants
-> lib/constants.js:  grunt-jsdoc2md
+> src/lib/constants.js: grunt-jsdoc2md
+> 
+>  Constants of the task: its name and its description.
 
 
 * [grunt-jsdoc2md/constants](#module_grunt-jsdoc2md/constants)

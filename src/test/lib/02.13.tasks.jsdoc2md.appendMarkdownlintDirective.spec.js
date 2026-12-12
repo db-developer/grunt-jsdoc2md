@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.13.tasks.jsdoc2md.appendMarkdownlintDirective.spec.js
+ *  src/test/lib/02.13.tasks.jsdoc2md.appendMarkdownlintDirective.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.appendMarkdownlintDirective in
  *  lib/tasks/jsdoc2md.js (#26)
@@ -9,6 +9,15 @@
  *  - Parameter checks: options and output with null and undefined
  *  - Appends the markdownlint directive unless options.markdownlint is false
  *  - Separates the directive from the output by exactly one blank line
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 

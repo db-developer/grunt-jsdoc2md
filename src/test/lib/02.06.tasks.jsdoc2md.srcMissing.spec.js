@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.06.tasks.jsdoc2md.srcMissing.spec.js
+ *  src/test/lib/02.06.tasks.jsdoc2md.srcMissing.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.srcMissing in lib/tasks/jsdoc2md.js
  *
@@ -10,6 +10,15 @@
  *  - Returns true if file.src is an empty array
  *  - Returns false if file.src is a non-empty array
  *  - Returns false for non-array truthy values (contract behavior)
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
 "use strict";

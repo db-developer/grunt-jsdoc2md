@@ -1,8 +1,17 @@
 /**
- *  @file src/test/lib/00.00.constants.js
- *  @author slashlib.org
- *//**
- *  © 2020, slashlib.org.
+ *  src/test/lib/00.00.constants.js: grunt-jsdoc2md
+ *
+ *  Test environment: runs the task jsdoc2md once with the Gruntfile of this
+ *  repository and provides grunt and the task context (env).
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 const grunt     = require( "grunt" );
 const constants = require( "../../lib/constants" );

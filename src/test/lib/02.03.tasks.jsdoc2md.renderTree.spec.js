@@ -1,5 +1,5 @@
 /**
- *  src/test/lib/02.03.tasks.jsdoc2md.renderTree.spec.js
+ *  src/test/lib/02.03.tasks.jsdoc2md.renderTree.spec.js: grunt-jsdoc2md
  *
  *  Tests for module.exports.renderTree in lib/tasks/jsdoc2md.js
  *
@@ -12,6 +12,15 @@
  *  - Recurses into subtrees
  *  - Computes depth, path and file properties correctly
  *  - Returns a Promise
+ *
+ *//*
+ *  © 2019 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
 "use strict";
