@@ -74,6 +74,11 @@ All notable changes to this project will be documented in this file.
   as a bundle. The links from `README.md` lead to the repository.
   `copy:build` copies only what `files` in `package.json` lists, and a
   test checks it (#78)
+- The JSDoc of `filesToDirectory`, `filesToFile`, `get`, `runTask` and
+  `createTaskFunction` states exactly what they resolve: `true` for a
+  skipped `files` entry (missing sources, or no destination tree),
+  `undefined` for a rendered one, and that Grunt never sees these values;
+  tests check the values after rendering (#80)
 
 ### Fixed
 

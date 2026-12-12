@@ -20,7 +20,7 @@
     * [.filesToDirectory(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.get(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
-    * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
+    * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
 
@@ -772,6 +772,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 > 
 >  3. Remove leading linear wrapper levels:
 >        `unwrapLinearRoot(dsttree)`
+>     → No destination tree results in a warning and early resolution.
 > 
 >  4. Render:
 >     - If `options.index !== false`:
@@ -794,7 +795,9 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  ------------------------------------------------------------------------
 >  Error and Warning Behavior
 >  ------------------------------------------------------------------------
->  - Missing sources → warning + resolved Promise, no tree is collected
+>  - Missing sources → warning + resolves `true`, no tree is collected
+>  - No destination tree (`unwrapLinearRoot` returns none) → warning +
+>    resolves `true`, no tree is collected
 >  - Rendering failures → propagated rejection
 >  - Structural anomalies are handled by `renderTree`
 > 
@@ -813,8 +816,10 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Relies on deterministic sequential rendering in `renderTree`
 >  - Tree reduction is structural only and does not mutate filesets
 
-**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves when rendering completes.
-   Resolves `true` if skipped due to missing sources.  
+**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves `true` if the entry is skipped: its sources are missing, or
+   no destination tree results. Otherwise resolves `undefined` once
+   rendering completes; the value of `renderTree` is not passed on.
+   `runTask` describes what these values are for.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -877,7 +882,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  ------------------------------------------------------------------------
 >  Error Semantics
 >  ------------------------------------------------------------------------
->  - Missing sources → warning + resolved Promise(true)
+>  - Missing sources → warning + resolves `true`
 >  - Rendering failures → propagated rejection from `render`
 > 
 >  ------------------------------------------------------------------------
@@ -894,8 +899,10 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Assumes `file.dest` is a file path
 >  - Rendering is atomic: all sources are processed in a single `jsdoc-to-markdown` invocation
 
-**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves `true` if skipped due to missing sources.
-   Otherwise resolves when rendering and file writing complete.  
+**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves `true` if the entry is skipped because its sources are
+   missing. Otherwise resolves with the value of `render` once rendering
+   and file writing complete: `undefined`. `runTask` describes what
+   these values are for.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -951,8 +958,8 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - May create destination directories if implied by `file.dest`
 >  - Delegates rendering and file writing to lower-level functions
 
-**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves `true` if skipped due to missing sources.
-   Otherwise resolves when delegated rendering completes.  
+**Returns**: <code>Promise.&lt;(boolean\|void)&gt;</code> - Resolves with the value of `filesToDirectory` or `filesToFile`: `true`
+   if the entry is skipped, `undefined` once it is rendered.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -965,7 +972,7 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.runTask"></a>
 
-### grunt-jsdoc2md/tasks/jsdoc2md.runTask(grunt, task) ⇒ <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code>
+### grunt-jsdoc2md/tasks/jsdoc2md.runTask(grunt, task) ⇒ <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code>
 > Execute the jsdoc2md task for all configured file targets.
 > 
 >  This function is the execution entry point for a single Grunt
@@ -1019,9 +1026,19 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  - Assumes `optsmodule.get` produces fully normalized options.
 >  - Assumes `get` returns a Promise per file descriptor.
 >  - Maintains strict separation between orchestration and rendering.
+> 
+>  ------------------------------------------------------------------------
+>  Resolved Values
+>  ------------------------------------------------------------------------
+>  The values tell a caller which `files` entries were rendered and which
+>  were skipped; the skipped ones are also logged as warnings. Tests use
+>  them to check a skip without parsing the log. Grunt does not see them:
+>  the task function of `createTaskFunction` discards them, because
+>  Grunt does not use the value of a task.
 
-**Returns**: <code>Promise.&lt;Array.&lt;unknown&gt;&gt;</code> - Resolves to the results of `get`, in the order of the `files`
-   entries, when all entries and the index have completed; rejects if
+**Returns**: <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code> - Resolves to the values of `get`, one per `files` entry in their
+   order: `true` for a skipped entry, `undefined` for a rendered one.
+   Resolves once all entries and the index have completed; rejects if
    any of them fails.  
 
 | Param | Type | Description |
@@ -1039,6 +1056,8 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  function therefore marks itself as asynchronous with `this.async()`
 >  and finishes the task only after `run` has settled: with `done()` if
 >  it resolves, with `done( false )` after logging the error if it rejects.
+>  The value `run` resolves (see `runTask`) is discarded: Grunt does not
+>  use the value of a task.
 
 **Returns**: <code>function</code> - The task function; Grunt calls it with the task as `this`.  
 **Throws**:
