@@ -29,8 +29,7 @@ Grunt is a devDependency of this project. Run its tasks with
 | `docs` | `eslint` | Lints the code only; the tests generate the API documentation |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled `lib/index.js`, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies`; `docs/` and `AGENTS.md` address contributors and stay out of the package |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-jsdoc2md-<version>.tgz`; run `build` first |
-| `deploy` | `copy:deploy` | Copies the `.tgz` to `../../_packages_/`, outside the repository |
-| `all` | `test`, `docs`, `build`, `dist`, `deploy` | Everything above; also the default task (`npx grunt`) |
+| `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
 
 ## Testing
 
@@ -207,8 +206,8 @@ it is used only for segments the project defines itself.
 
 The npm scripts in `package.json` call the Grunt tasks of the same name:
 
-- `npm run all` runs `grunt all` (tests, API documentation, build, package
-  and deploy).
+- `npm run all` runs `grunt all` (tests, API documentation, build and
+  package).
 - `npm run build` builds the package into `build/`.
 - `npm run coverage` runs the tests with code coverage.
 - `npm run docs` lints the code (see [API documentation](#api-documentation)).
