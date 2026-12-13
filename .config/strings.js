@@ -17,7 +17,6 @@ module.exports = {
   COPY:         "copy",
   COVERAGE:     "coverage",
   DEFAULT:      "default",
-  DEPLOY:       "deploy",
   DIST:         "dist",
   DOCS:         "docs",
   DOT:          ".",

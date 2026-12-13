@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [3.0.1] - \<date\>
+
+### Changed
+
+- Removed the Grunt task `deploy`, which copied the tgz to a directory
+  outside the repository; `all` now runs `test`, `docs`, `build` and
+  `dist` (#105)
+
 ## [3.0.0] - 2026-12-13
 
 ### Added
