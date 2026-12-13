@@ -38,6 +38,9 @@ All notable changes to this project will be documented in this file.
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.0.0. Its helper `sort`
   throws an error instead of logging it when a comparison fails, so such a
   render now fails the task (#54)
+- Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.0. A type in the
+  member index of the API index links to the page of its identifier;
+  before, it linked to an anchor that the index does not contain (#102)
 - The doc comments in `src/lib/tasks/jsdoc2md.js` state the contract of
   each function without retelling the code, and `docs/grunt.md` states the
   rule for doc comments (#96)
