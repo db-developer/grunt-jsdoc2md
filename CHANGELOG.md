@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - Removed the Grunt task `deploy`, which copied the tgz to a directory
   outside the repository; `all` now runs `test`, `docs`, `build` and
   `dist` (#105)
+- Updated the devDependency `@rollup/plugin-commonjs` to ^29.1.2 (#111)
 
 ## [3.0.0] - 2026-12-13
 
