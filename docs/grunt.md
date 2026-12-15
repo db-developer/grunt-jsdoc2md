@@ -79,7 +79,7 @@ dependency is behind its latest version, before any test runs. This applies
 to the devDependencies and to the runtime dependencies (`jsdoc-to-markdown`,
 `dmd-readable`, `dmd-grunt-jsdoc2md`). This is intended.
 
-### Why a test run checks the dependencies
+### Why
 
 A test run must fail for every reason that makes a release questionable,
 not only for defects in the code. External reasons count as well:
@@ -92,7 +92,7 @@ version was built with outdated tools. The release workflow runs
 `npx grunt test` as well, so no version is published while a dependency is
 outdated.
 
-### What follows from the check
+### Consequences
 
 - CI can fail without a change to the code, when a dependency publishes a
   new version.
@@ -115,8 +115,9 @@ outdated.
    update changes the version of this plugin.
 4. Run `npx grunt test`, `npx grunt coverage` and `npx grunt build`, and fix
    what the new versions break.
-5. Commit `package.json` and `package-lock.json` together, add an entry to
-   `CHANGELOG.md` and merge the pull request.
+5. Commit `package.json` and `package-lock.json` together and merge the pull
+   request. Updates of devDependencies are not recorded in `CHANGELOG.md`;
+   updates of runtime dependencies are.
 
 ### When the latest version cannot be used
 
@@ -138,15 +139,15 @@ checkoutdated: {
 - Do not use `ignore.devdependencies`: it turns the check off for all
   devDependencies at once.
 
-## Building
+## The build bundles the entry module with Rollup
 
 `npx grunt build` bundles the entry module `src/lib/index.js` with Rollup
-into `build/lib/index.js` (CommonJS, minified, inline source map);
-`jsdoc-to-markdown` stays external. The Grunt entry point `src/tasks/` is
-copied into `build/tasks/`, together with `docs/` and the root documents.
+into `build/lib/index.js` (CommonJS, minified, inline source map). The
+Grunt entry point `src/tasks/` is copied into `build/tasks/`, together with
+the root documents `AI.md`, `CHANGELOG.md`, `LICENSE` and `README.md`.
 `build/` is the package root; `npx grunt dist` packs it into `dist/`.
 
-### Why the build bundles with Rollup
+### Why
 
 All Grunt packages of db-developer are built and packed by the same
 process:
@@ -166,7 +167,14 @@ for a reason.
 npm lists the packages:
 [Grunt packages of db-developer](https://www.npmjs.com/search?q=keywords%3Agrunt%20maintainer%3Adb-developer).
 
-### What follows from bundling
+### Deviations
+
+- `jsdoc-to-markdown` is not bundled. It stays external and is loaded
+  from `node_modules` at run time, because it runs jsdoc and loads its
+  templates and dmd plugins from its own installation, which a bundle
+  cannot provide.
+
+### Consequences
 
 - The published `lib/index.js` is minified. Read the documented source in
   `src/lib/` of the repository; the inline source map maps the bundle back
@@ -202,17 +210,6 @@ platform, so the result works as a path and as the start of a glob pattern.
 It does not understand Windows paths with drive letters or backslashes, so
 it is used only for segments the project defines itself.
 
-## npm integration
-
-The npm scripts in `package.json` call the Grunt tasks of the same name:
-
-- `npm run all` runs `grunt all` (tests, API documentation, build and
-  package).
-- `npm run build` builds the package into `build/`.
-- `npm run coverage` runs the tests with code coverage.
-- `npm run docs` lints the code (see [API documentation](#api-documentation)).
-- `npm run test` runs the tests and generates the API documentation.
-
 ## Supported Node.js versions
 
 `engines.node` in `package.json` sets the minimum Node.js version. It
@@ -239,3 +236,5 @@ Please file an issue on
 [GitHub](https://github.com/db-developer/grunt-jsdoc2md/issues).
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-15 22:21" } -->

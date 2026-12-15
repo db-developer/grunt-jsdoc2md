@@ -33,9 +33,10 @@ generation.
   - [Testing grunt-jsdoc2md](docs/grunt.md#testing)
   - [Code coverage of tests for
     grunt-jsdoc2md](docs/grunt.md#code-coverage)
-  - [Build grunt-jsdoc2md from scratch](docs/grunt.md#building)
-  - [NPM integration of
-    grunt-jsdoc2md](docs/grunt.md#npm-integration)
+  - [Build grunt-jsdoc2md from
+    scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
+  - [Grunt tasks and npm scripts of
+    grunt-jsdoc2md](docs/grunt.md#tasks)
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
