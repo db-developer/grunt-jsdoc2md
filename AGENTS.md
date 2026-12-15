@@ -70,7 +70,7 @@ the Environment section, never with file tools or direct file edits.
 - The project vault refines the knowledge-base vault. Where the two differ,
   the project vault wins.
 - Do not guess where files or directories belong. Before creating or moving
-  files or directories, read the note `5. strict project structure
+  files or directories, read the note `6. strict project structure
   conventions` in the knowledge-base vault, then the project structure and
   architecture notes in the project vault.
 - Only create files and directories that do not exist yet.
@@ -144,9 +144,9 @@ in `.config/grunt/*.js`.
 
 ## 5. Coding Standards & Conventions
 
-- General coding conventions are defined in the note `3. strict coding
+- General coding conventions are defined in the note `4. strict coding
   conventions`, file headers and API documentation comments in the note
-  `4. strict documentation conventions` (both in the knowledge-base vault).
+  `5. strict documentation conventions` (both in the knowledge-base vault).
   This section lists only what is specific to this project.
 - Write identifiers, comments and commit messages in English.
 - The sources are CommonJS: every file in `src/` starts, after its header,
@@ -198,7 +198,7 @@ in `.config/grunt/*.js`.
   values or the file system without controlling them.
 - Tests run in a fixed, staged order by design. The stages and the mocha
   mechanism (the file name sets the order) are defined in the note
-  `2. strict software development conventions`, sections "Fixed, staged
+  `3. strict software development conventions`, sections "Fixed, staged
   test order" and "Mechanism in JavaScript projects with mocha", in the
   knowledge-base vault. Give every new test file the number of the stage
   and module it belongs to. Never propose making the tests
@@ -212,7 +212,7 @@ in `.config/grunt/*.js`.
 
 - Planning, issues, sprints, branching and git hygiene (moving, renaming and
   deleting tracked files) follow the note
-  `2. strict software development conventions` in the knowledge-base vault.
+  `3. strict software development conventions` in the knowledge-base vault.
   Read it before any planning, issue, branch, commit or move work.
 - Issues live in the GitHub repository (remote `github`); use `gh` for them.
   There are no simulated issues and no `docs/agents/issues/` folder.
@@ -245,11 +245,11 @@ in `.config/grunt/*.js`.
   (read only, see section 2).
 - Files in `docs/agents/` (project plan, one note per multi-step task) are
   placed and maintained as described in the note
-  `5. strict project structure conventions` in the knowledge-base vault.
+  `6. strict project structure conventions` in the knowledge-base vault.
 - The lessons learned live in the knowledge-base vault:
   `99. project specific/grunt-jsdoc2md/lessons-learned.md` (alias
   `db-developer grunt-jsdoc2md lessons learned`), next to the folder note
-  `grunt-jsdoc2md.md`. The note `5. strict project structure conventions`,
+  `grunt-jsdoc2md.md`. The note `6. strict project structure conventions`,
   section "Project folder in the knowledge base", defines both and the
   exception to read only: you may append to the lessons-learned note,
   update `version` in the folder note after a release and maintain its
@@ -288,7 +288,7 @@ in `.config/grunt/*.js`.
 - Do not describe how security-relevant matters are handled (credentials,
   tokens, their checks, renewal and scope) in public project files, issues,
   pull requests or commit messages. This is documented only in the
-  knowledge-base vault (note `4. strict documentation conventions`,
+  knowledge-base vault (note `5. strict documentation conventions`,
   "General Principles"); refer to it instead.
 - Never run destructive commands: recursive or forced deletes
   (`Remove-Item -Recurse`, `Remove-Item -Force`, `rm -r`, `rmdir /s`),
