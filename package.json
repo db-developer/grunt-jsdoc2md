@@ -38,7 +38,7 @@
   "homepage": "https://www.slashlib.org/?page_id=512",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@rollup/plugin-commonjs": "^29.1.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-terser": "^1.1.0",
     "expect.js": "^0.3.1",
     "globals": "^17.15.0",
