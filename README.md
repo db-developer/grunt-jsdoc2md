@@ -117,6 +117,16 @@ writes the default API index `api.md` next to the `Gruntfile.js`. Set
 `index.dest` to place it elsewhere, or `index: false` to skip it (see
 [API index generation](#api-index-generation)).
 
+`grunt jsdoc2md` runs all targets of the task, `grunt jsdoc2md:api`
+only the target `api`. The example registers no `default` task, so a
+plain `grunt` stops with `Task "default" not found`. To run the task
+with a plain `grunt`, register it as the default task in the
+`Gruntfile.js`:
+
+``` js
+grunt.registerTask("default", ["jsdoc2md"]);
+```
+
 ------------------------------------------------------------------------
 
 ## usage

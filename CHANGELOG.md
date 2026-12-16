@@ -31,6 +31,9 @@ All notable changes to this project will be documented in this file.
   all sections: the index is written to `api.md` relative to the
   `Gruntfile.js` unless `index` is `false`, and only for targets that
   render to a directory (#107)
+- The getting-started section of `README.md` says how to run the task:
+  `grunt jsdoc2md` for all targets, `grunt jsdoc2md:<target>` for one,
+  or a plain `grunt` after registering a `default` task (#108)
 
 ## [3.0.0] - 2026-12-13
 
