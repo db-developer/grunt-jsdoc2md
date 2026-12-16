@@ -57,3 +57,5 @@ Please file an issue on
 [GitHub](https://github.com/db-developer/grunt-jsdoc2md/issues).
 
 [\[TOP\]](#obsidian) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-16 09:49 -->
