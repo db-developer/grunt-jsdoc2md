@@ -73,6 +73,8 @@ const MSG_INVALID_PLUGIN = "Invalid option 'plugin': expected a non-empty string
  *  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is
  *    created.
  *  - If `options` is an object, its properties override the defaults.
+ *  - Any other value (`undefined`, `null`, `true`, a string, a number)
+ *    returns the defaults: the index is written to `api.md`.
  *
  *  @param {Object|boolean} options
  *    Task-level index configuration read from Grunt. Can be `false` to disable

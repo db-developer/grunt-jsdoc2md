@@ -29,6 +29,8 @@
 >  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is
 >    created.
 >  - If `options` is an object, its properties override the defaults.
+>  - Any other value (`undefined`, `null`, `true`, a string, a number)
+>    returns the defaults: the index is written to `api.md`.
 
 **Returns**: <code>Object</code> \| <code>boolean</code> - Either `false` if index generation is disabled, or an object containing
    the effective index options with defaults merged and task-level overrides applied.  

@@ -112,7 +112,10 @@ module.exports = function (grunt) {
 ```
 
 Running `grunt jsdoc2md` generates Markdown documentation in
-`docs/api/`.
+`docs/api/`. As the example does not set the option `index`, it also
+writes the default API index `api.md` next to the `Gruntfile.js`. Set
+`index.dest` to place it elsewhere, or `index: false` to skip it (see
+[API index generation](#api-index-generation)).
 
 ------------------------------------------------------------------------
 
@@ -132,7 +135,7 @@ module.exports = function (grunt) {
       dest: "docs/api/",
       options: {
         index: {
-          dest: "docs/api.md"
+          dest: "docs/api.md"   // default: "api.md", next to the Gruntfile
           // template: "partials/api.hbs"
         }
       }
@@ -231,16 +234,34 @@ No directory tree is created.
 
 ## API index generation
 
-If `options.index !== false`, an aggregated API index file is generated.
+In directory mode the task writes an API index that links the pages of
+all modules. It is enabled by default: unless `options.index` is
+`false`, every target with at least one `files` entry that renders to
+a directory writes an index. A target that renders only in file mode
+writes no index, whatever `options.index` says.
 
 ``` js
 options: {
   index: {
-    dest: "docs/api.md",
-    template: "partials/api.hbs" // optional
+    dest: "docs/api.md",            // default: "api.md"
+    template: "partials/api.hbs"    // optional, default: "{{>api}}"
   }
 }
 ```
+
+| `options.index` | Result |
+| --- | --- |
+| not set | index written to `api.md` |
+| `false` | no index |
+| an object | index; `dest` and `template` not set in the object keep their defaults |
+
+Any other value (`true`, `null`, a string, a number) is treated as not
+set, so the index is written to `api.md`.
+
+`index.dest` is a file path relative to the working directory of Grunt
+(the directory of the `Gruntfile.js`), not to the `dest` of the target.
+Missing directories of `index.dest` are created. The links in the
+index are relative to the directory of `index.dest`.
 
 Behavior:
 
@@ -253,8 +274,6 @@ Behavior:
 - Default template: `{{>api}}`
 - Rendering is deterministic
 - Fail-fast on error
-
-If `options.index === false`, no index file is created.
 
 ------------------------------------------------------------------------
 
