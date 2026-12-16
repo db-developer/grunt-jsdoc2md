@@ -26,6 +26,7 @@ All notable changes to this project will be documented in this file.
   outside the repository; `all` now runs `test`, `docs`, `build` and
   `dist` (#105)
 - Updated the devDependency `@rollup/plugin-commonjs` to ^29.1.2 (#111)
+- Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.1 (#119)
 
 ## [3.0.0] - 2026-12-13
 
