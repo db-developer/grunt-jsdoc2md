@@ -45,6 +45,8 @@ This file records every change that affects users of the package. Changes to fil
 - `CHANGELOG.md` says what it records and which conventions it follows,
   and the section `[Unreleased]` lists all six kinds of change of Keep a
   Changelog (#114)
+- `AI.md` follows the current template: it lists GitHub Copilot and Ollama
+  among the AI tools and plugins used (#117)
 
 ## [3.0.0] - 2026-12-13
 

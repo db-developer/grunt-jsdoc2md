@@ -1,42 +1,83 @@
-[Back to README.md](../README.md)
+# Frameworks
 
-# frameworks
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-## [grunt](https://gruntjs.com "Homepage of grunt")
+This page lists the frameworks and tools that `grunt-jsdoc2md` uses.
+`jsdoc-to-markdown`, `dmd-readable` and `dmd-grunt-jsdoc2md` are runtime
+dependencies. Grunt is provided by the project that loads the plugin with
+`grunt.loadNpmTasks()`; it is not a peer dependency, and this repository
+lists it as a devDependency. All other tools are devDependencies.
 
-A framework for getting tasks done. Tasks can be testing, building, packaging, whatever.
+## Runtime
 
-## [eslint](https://eslint.org/)
+### [jsdoc-to-markdown](https://github.com/jsdoc2md/jsdoc-to-markdown)
 
-Find Problems  
-ESLint statically analyzes your code to quickly find problems. ESLint is built into most text editors and you can run ESLint as part of your continuous integration pipeline.  
+Reads the JSDoc comments of the sources with jsdoc and renders them to
+Markdown with dmd. It is not bundled and is loaded from `node_modules` at
+run time.
 
-Fix Automatically  
-Many problems ESLint finds can be automatically fixed. ESLint fixes are syntax-aware so you won't experience errors introduced by traditional find-and-replace algorithms.  
+### [dmd-readable](https://github.com/DarrenPaulWright/dmd-readable)
 
-Customize  
-Preprocess code, use custom parsers, and write your own rules that work alongside ESLint's built-in rules. You can customize ESLint to work exactly the way you need it for your project.
+A dmd plugin that the task always adds to the option `plugin`. Its
+templates make the generated pages easier to read.
 
-## [jsdoc](https://jsdoc.app/)
+### [dmd-grunt-jsdoc2md](https://github.com/db-developer/dmd-grunt-jsdoc2md)
 
-Documenting the javascript sources
+A dmd plugin that the task always adds to the option `plugin`. It renders
+the API index across the generated pages (the partial `api`).
 
-## [mocha](https://mochajs.org/)
+## Build and test
 
-Testing framework.
+### [Grunt](https://gruntjs.com/)
 
-## [expect.js](https://github.com/Automattic/expect.js)
+The task runner of this repository. It runs linting, tests, coverage,
+build and packaging. The tasks and their order are described in
+[Grunt tasks](grunt.md).
 
-Assertion framework for unit testing.
+### [ESLint](https://eslint.org/)
 
-## [nyc (was:istanbul)](https://istanbul.js.org/)
+Statically analyzes the sources and finds problems before the tests run.
+This project uses the recommended rules only
+(`.config/eslint/eslint.config.js`).
 
-Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutorials/mocha/)
+### [mocha](https://mochajs.org/)
 
-## [rollup.js](https://rollupjs.org/)
+The test framework. The tests in `src/test/lib/` run in a fixed order,
+set by their file names.
 
-Part of the plugins build process, used for code bundling.
+### [expect.js](https://github.com/Automattic/expect.js)
 
-## [source-map-support](https://www.npmjs.com/package/source-map-support)
+The assertion library of the unit tests.
 
-This module provides source map support for stack traces in node via the V8 stack trace API.
+### [proxyquire](https://github.com/thlorenz/proxyquire)
+
+Replaces modules that a module under test requires, for tests at the
+system boundaries (Grunt, file I/O).
+
+### [nyc](https://istanbul.js.org/)
+
+Measures code coverage while mocha runs. The thresholds are 100 % for
+lines, statements, functions and branches, per file.
+
+### [rollup.js](https://rollupjs.org/)
+
+Bundles the entry module `src/lib/index.js` into `build/lib/index.js`
+(CommonJS, with an inline source map).
+
+### [@rollup/plugin-commonjs](https://github.com/rollup/plugins/tree/master/packages/commonjs)
+
+Lets Rollup bundle the CommonJS sources.
+
+### [@rollup/plugin-terser](https://github.com/rollup/plugins/tree/master/packages/terser)
+
+Minifies the bundle.
+
+## Feedback
+
+Do you feel this page is missing essential information? Found a typo?
+Please file an issue on
+[GitHub](https://github.com/db-developer/grunt-jsdoc2md/issues).
+
+[\[TOP\]](#frameworks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-16 09:49 -->
