@@ -1,0 +1,143 @@
+# Design decisions
+
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+## One developer, many projects
+
+This project is developed and maintained by one developer, together
+with a number of other projects. Many conventions and best practices
+assume a team: a second person who reviews, a division of roles,
+process steps that coordinate several people.
+
+One person can keep many projects maintainable only if they all work
+the same way. Where a common practice only coordinates people, or costs
+a single maintainer more than it brings, the projects deviate from it on
+purpose, and they all deviate in the same way.
+
+- The decisions below apply to all projects. This file comes from a
+  shared template and is the same in every project, except for the
+  section
+  [Addendum: decisions of this project](#addendum-decisions-of-this-project).
+
+## Decisions for all projects
+
+### This file is not part of the published package
+
+**Context:** These decisions explain the project to reviewers of the
+repository. Users of the package do not benefit from the explanations.
+
+**Decision:** `docs/design-decisions.md` is not part of the published
+package (e.g. not listed in `files` in `package.json`).
+
+**Consequences:** This file resides in the repository only.
+
+### The CHANGELOG section [Unreleased] is a template
+
+**Context:** `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). There,
+upcoming changes are collected in the section `[Unreleased]`, which is
+renamed to the new version on release.
+
+**Decision:** `[Unreleased]` is never filled. It always holds one
+placeholder entry for each of the categories Added, Changed, Deprecated,
+Removed, Fixed and Security. As soon as work on the next version starts,
+a section `## [<next version>] - \<date\>` is created directly below it,
+and every change is recorded there. On release, `\<date\>` becomes the
+release date and subsections without real entries are dropped.
+
+**Reason:** The block at the top is a template for quick manual copy and
+paste: copy it, set the next version, fill in the entries. The version
+in progress is visible in its heading at all times, and the version of
+the next release is chosen from its entries.
+
+**Consequences:** Reviewers always see `[Unreleased]` with placeholders
+only; this is intended.
+
+### Grunt packages: the build bundles and minifies the entry module
+
+**Context:** A Grunt plugin could be published from its sources as they
+are. Bundling the entry module with Rollup and minifying it with Terser
+looks like more build effort than such a package needs.
+
+**Decision:** All Grunt packages are built and packed by the same
+process, which bundles and minifies the entry module. A package deviates
+from it only for a reason.
+
+**Reason:** One process for all packages is easier to maintain than a
+simpler process per package. The process and its steps:
+[docs/grunt.md](grunt.md#the-build-bundles-the-entry-module-with-rollup).
+
+### Grunt packages: tests fail on outdated dependencies
+
+**Context:** The Grunt task `test` starts with `check_outdated`. It fails
+as soon as one dependency is behind its latest version, before any test
+runs, also without a change to the code.
+
+**Decision:** `check_outdated` is a gate of the test run, and therefore
+of CI and of the release workflow.
+
+**Reason:** A test run fails for every reason that makes a release
+questionable, outdated tools and libraries included. Details and how to
+resolve it:
+[docs/grunt.md](grunt.md#tests-fail-on-outdated-dependencies).
+
+### The repository contains `.obsidian/` and `AGENTS.md`
+
+**Context:** The repository contains the folder `.obsidian/`, with the
+vault configuration and the code of its community plugins, and the file
+`AGENTS.md`. Neither is needed to build or to use the package.
+
+**Decision:** Both stay in the repository. Neither is part of the npm
+package.
+
+**Reason:** The repository is an Obsidian vault, the common interface
+for people and coding agents (see
+[docs/obsidian.md](obsidian.md#why-obsidian)). `.obsidian/` makes it
+work the same for all contributors; `AGENTS.md` holds the instructions
+for the agents.
+
+## Addendum: decisions of this project
+
+<!-- addendum begin -->
+
+### The test run writes the API documentation of this package
+
+**Context:** `docs/api/` and `docs/api.index.md` are generated files, but
+they are committed. They are not written by a documentation task: the
+Grunt task `docs` only lints the code.
+
+**Decision:** The tests run the task `jsdoc2md` of this plugin with the
+targets in `.config/grunt/jsdoc2md.js`; `target0` writes the API
+documentation of `src/lib/` into `docs/` (see
+[docs/grunt.md](grunt.md#api-documentation)). After a change of a doc
+comment, `docs/` is committed together with the code.
+
+**Reason:** The plugin documents itself. Every test run proves that the
+task renders a real code base, and the diff of `docs/api/` shows how a
+change of the task or of a doc comment reads.
+
+**Consequences:** A test run changes files in the repository. A diff in
+`docs/` after the tests is expected, not a side effect to be avoided.
+
+### Internal functions resolve values that the Grunt task discards
+
+**Context:** `runTask` and the functions it calls for each `files` entry
+(`get`, `filesToDirectory`, `filesToFile`) resolve `true` for a skipped
+entry and `undefined` for a rendered one. The task function that Grunt
+runs discards these values, so they look unused.
+
+**Decision:** The values stay. They are documented in the doc comments of
+these functions.
+
+**Reason:** Tests use them to check that an entry was skipped without
+parsing the log of Grunt.
+
+<!-- addendum end -->
+
+## Feedback
+
+Do you feel this page is missing essential information? Found a typo?
+Please file an issue in the repository of this project.
+
+[\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-16 09:33 -->
