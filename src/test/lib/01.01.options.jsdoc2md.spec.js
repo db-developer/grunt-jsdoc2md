@@ -105,6 +105,22 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
         expect( options ).not.to.be( undefined );
         expect( options === false ).to.be.ok(  );
     });
+    it( "should return the defaults for argument 'options' {undefined} and {null}", () => {
+        // the default template is undefined, so the copy has no key 'template'
+        expect( jsdoc2md.getIndexOptions( undefined )).to.eql({ dest: "api.md" });
+        expect( jsdoc2md.getIndexOptions( null      )).to.eql({ dest: "api.md" });
+    });
+    it( "should keep the default 'dest' for argument 'options' { template: 'x.hbs' }", () => {
+        expect( jsdoc2md.getIndexOptions({ template: "x.hbs" })).to.eql({ dest: "api.md", template: "x.hbs" });
+    });
+    it( "should override the default 'dest' for argument 'options' { dest: 'docs/api.md' }", () => {
+        expect( jsdoc2md.getIndexOptions({ dest: "docs/api.md" })).to.eql({ dest: "docs/api.md" });
+    });
+    it( "should return a copy, so changing the result does not change the defaults", () => {
+        const options = jsdoc2md.getIndexOptions( undefined );
+        options.dest  = "changed.md";
+        expect( jsdoc2md.getIndexOptions( undefined ).dest ).to.be( "api.md" );
+    });
   });
   describe( "Testing function 'getPlugins' of module 'options/jsdoc2md'", () => {
     it( "should be callable without arguments", () => {

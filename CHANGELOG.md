@@ -27,6 +27,10 @@ All notable changes to this project will be documented in this file.
   `dist` (#105)
 - Updated the devDependency `@rollup/plugin-commonjs` to ^29.1.2 (#111)
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.1 (#119)
+- `README.md` states the default of the option `index` the same way in
+  all sections: the index is written to `api.md` relative to the
+  `Gruntfile.js` unless `index` is `false`, and only for targets that
+  render to a directory (#107)
 
 ## [3.0.0] - 2026-12-13
 
