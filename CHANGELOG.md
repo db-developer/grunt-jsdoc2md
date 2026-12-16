@@ -2,7 +2,7 @@
 
 [\[BOTTOM\]](#100---2021-07-28) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
-All notable changes to this project will be documented in this file.
+This file records every change that affects users of the package. Changes to files that only concern the repository, updates of devDependencies and pure revisions of the documentation (typos, style, rewording) are not recorded. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with the deviations listed in [docs/design-decisions.md](docs/design-decisions.md); versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased] - \<date\>
 
@@ -14,18 +14,26 @@ All notable changes to this project will be documented in this file.
 
 - No changes yet
 
+### Deprecated
+
+- No deprecations yet
+
+### Removed
+
+- No removals yet
+
 ### Fixed
 
 - No fixes yet
+
+### Security
+
+- No security fixes yet
 
 ## [3.0.1] - \<date\>
 
 ### Changed
 
-- Removed the Grunt task `deploy`, which copied the tgz to a directory
-  outside the repository; `all` now runs `test`, `docs`, `build` and
-  `dist` (#105)
-- Updated the devDependency `@rollup/plugin-commonjs` to ^29.1.2 (#111)
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.1 (#119)
 - `README.md` states the default of the option `index` the same way in
   all sections: the index is written to `api.md` relative to the
@@ -34,6 +42,9 @@ All notable changes to this project will be documented in this file.
 - The getting-started section of `README.md` says how to run the task:
   `grunt jsdoc2md` for all targets, `grunt jsdoc2md:<target>` for one,
   or a plain `grunt` after registering a `default` task (#108)
+- `CHANGELOG.md` says what it records and which conventions it follows,
+  and the section `[Unreleased]` lists all six kinds of change of Keep a
+  Changelog (#114)
 
 ## [3.0.0] - 2026-12-13
 
@@ -309,4 +320,4 @@ Switched to a stable major release number. No breaking changes.
 
 [\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-15 20:15" } -->
