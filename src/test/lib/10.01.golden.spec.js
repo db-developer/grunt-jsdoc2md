@@ -56,7 +56,7 @@ function firstDifference( file, actual, expected ) {
   return undefined;
 }
 
-describe( "10.01.golden.spec.js", () => {
+describe( "10.01.golden.spec.js", function () {
 
   before( async function () {
     this.timeout( 60000 ); // renders with jsdoc-to-markdown
@@ -74,12 +74,12 @@ describe( "10.01.golden.spec.js", () => {
     await jsdoc2mdTask.runTask( env.grunt, task );
   });
 
-  it( "should write exactly the files of the expected output", () => {
+  it( "should write exactly the files of the expected output", function () {
       expect( listFiles( ACTUAL )).to.eql( listFiles( EXPECTED ));
   });
 
   for ( const file of listFiles( EXPECTED )) {
-        it( `should write '${ file }' as expected`, () => {
+        it( `should write '${ file }' as expected`, function () {
             const expected = fs.readFileSync( `${ EXPECTED }/${ file }`, "utf-8" );
             const actual   = fs.readFileSync( `${ ACTUAL   }/${ file }`, "utf-8" );
             expect( firstDifference( file, actual, expected )).to.be( undefined );

@@ -14,11 +14,11 @@
  */
 const expect    = require( "expect.js" );
 
-describe( "00.10.constants.spec.js", () => {
+describe( "00.10.constants.spec.js", function () {
   const constants = require( "../../lib/constants" );
 
-  describe( "Testing exports of module 'constants'", () => {
-    it( "String 'TASKNAME' should exist", () => {
+  describe( "Testing exports of module 'constants'", function () {
+    it( "String 'TASKNAME' should exist", function () {
         expect( constants.TASKNAME ).not.to.be( undefined  );
         expect( constants.TASKNAME ).not.to.be( null       );
         expect( constants.TASKNAME ).to.be.a(   "string"   );
@@ -26,8 +26,8 @@ describe( "00.10.constants.spec.js", () => {
     });
   });
 
-  describe( "Testing exports of module 'constants'", () => {
-    it( "String 'TASKDESCRIPTION' should exist", () => {
+  describe( "Testing exports of module 'constants'", function () {
+    it( "String 'TASKDESCRIPTION' should exist", function () {
         expect( constants.TASKDESCRIPTION ).not.to.be( undefined  );
         expect( constants.TASKDESCRIPTION ).not.to.be( null       );
         expect( constants.TASKDESCRIPTION ).to.be.a(   "string"   );

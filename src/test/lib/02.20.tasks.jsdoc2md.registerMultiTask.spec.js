@@ -17,7 +17,7 @@
 const expect       = require( "expect.js" );
 const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 
-describe( "02.20.tasks.jsdoc2md.registerMultiTask", function () {
+describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
 
   // grunt stub: records every call of grunt.log.error
   function gruntstub() {

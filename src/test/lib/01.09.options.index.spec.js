@@ -14,11 +14,11 @@
  */
 const expect    = require( "expect.js" );
 
-describe( "01.09.options.index.spec.js", () => {
+describe( "01.09.options.index.spec.js", function () {
   const options = require( "../../lib/options" );
 
-  describe( "Testing exports of module 'options'", () => {
-    it( "Function 'get' should exist", () => {
+  describe( "Testing exports of module 'options'", function () {
+    it( "Function 'get' should exist", function () {
         expect( options.get ).not.to.be( undefined  );
         expect( options.get ).not.to.be( null       );
         expect( options.get ).to.be.a(   "function" );

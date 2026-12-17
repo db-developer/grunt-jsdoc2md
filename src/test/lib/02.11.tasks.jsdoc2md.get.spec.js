@@ -18,9 +18,9 @@ const expect       = require( "expect.js"  );
 const proxyquire   = require( "proxyquire" );
 const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 
-describe( "02.11.tasks.jsdoc2md.get", function () {
+describe( "02.11.tasks.jsdoc2md.get.spec.js", function () {
 
-  function createGruntMock(overrides = {}) {
+  function createGruntMock( overrides = { }) {
     return Object.assign({
       file: {
         exists: () => true,
@@ -36,7 +36,7 @@ describe( "02.11.tasks.jsdoc2md.get", function () {
   it( "should throw if grunt is null", async function () {
       let error;
 
-      try   { await jsdoc2mdTask.get(null, {}, "file.js", {})}
+      try   { await jsdoc2mdTask.get( null, { }, "file.js", { })}
       catch ( e ) { error = e }
 
       expect( error ).to.be.a( TypeError );
@@ -47,7 +47,7 @@ describe( "02.11.tasks.jsdoc2md.get", function () {
 
       let error;
 
-      try   { await jsdoc2mdTask.get(grunt, {}, null, {})}
+      try   { await jsdoc2mdTask.get( grunt, { }, null, { })}
       catch ( e ) { error = e }
 
       expect( error ).to.be.a( TypeError );

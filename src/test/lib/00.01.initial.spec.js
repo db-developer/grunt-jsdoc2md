@@ -14,36 +14,36 @@
  */ // use nodes default assertions
 const assert = require( "assert" );
 
-describe( "00.01.initial.spec.js", () => {
-  describe( "Testing for prerequisites.", () => {
-    it( "Check for availability of assertion library 'expect.js'", () => {
+describe( "00.01.initial.spec.js", function () {
+  describe( "Testing for prerequisites.", function () {
+    it( "Check for availability of assertion library 'expect.js'", function () {
         assert.doesNotThrow(() => {
            require( "expect.js" );
         }, undefined, "Missing assertion framework 'expect.js'" );
     });
-    it( "Check for availability of jsdoc to markdown library 'jsdoc-to-markdown'", () => {
+    it( "Check for availability of jsdoc to markdown library 'jsdoc-to-markdown'", function () {
         assert.doesNotThrow(() => {
            require( "jsdoc-to-markdown" );
         }, undefined, "Missing jsdoc to markdown framework 'jsdoc-to-markdown'" );
     });
-    it( "Check for availability of library 'dmd-grunt-jsdoc2md'", () => {
+    it( "Check for availability of library 'dmd-grunt-jsdoc2md'", function () {
         assert.doesNotThrow(() => {
            require( "dmd-grunt-jsdoc2md" );
         }, undefined, "Missing library 'dmd-grunt-jsdoc2md'" );
     });
-    it( "Check for availability of library 'dmd-readable'", () => {
+    it( "Check for availability of library 'dmd-readable'", function () {
         assert.doesNotThrow(() => {
            require( "dmd-readable" );
         }, undefined, "Missing library 'dmd-readable'" );
     });
-    it( "Check for availability of library 'handlebars'", () => {
+    it( "Check for availability of library 'handlebars'", function () {
         assert.doesNotThrow(() => {
            require( "handlebars" );
         }, undefined, "Missing library 'handlebars'" );
     });
   });
-  describe( "Testing the Rollup configuration (#74).", () => {
-    it( "Every module that src/lib requires by name is external in the Rollup configuration", () => {
+  describe( "Testing the Rollup configuration (#74).", function () {
+    it( "Every module that src/lib requires by name is external in the Rollup configuration", function () {
         const fs       = require( "node:fs"   );
         const path     = require( "node:path" );
         const libdir   = path.resolve( "src", "lib" );
@@ -63,7 +63,7 @@ describe( "00.01.initial.spec.js", () => {
         assert.deepStrictEqual( missing, [ ], `Not external in .config/grunt/rollup.js: ${ missing.join( ", " )}` );
     });
   });
-  describe( "Testing the package contents (#78).", () => {
+  describe( "Testing the package contents (#78).", function () {
     const path     = require( "node:path" );
     const grunt    = require( "grunt" );
     const pkg      = require( "../../../package.json" );
@@ -91,11 +91,11 @@ describe( "00.01.initial.spec.js", () => {
       return paths;
     }
 
-    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/)", () => {
+    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/)", function () {
         const listed = pkg.files.filter( internal );
         assert.deepStrictEqual( listed, [ ], `Listed in 'files' of package.json: ${ listed.join( ", " )}` );
     });
-    it( "copy:build copies only what 'files' in package.json lists", () => {
+    it( "copy:build copies only what 'files' in package.json lists", function () {
         const copied   = copiedPaths( );
         assert.ok( copied.length > 0, "copy:build copies nothing" );
         const unlisted = copied.filter(( file ) => {
@@ -104,7 +104,7 @@ describe( "00.01.initial.spec.js", () => {
         });
         assert.deepStrictEqual( unlisted, [ ], `Copied into build/ but not listed in 'files': ${ unlisted.join( ", " )}` );
     });
-    it( "copy:build copies no contributor material (AGENTS.md, docs/)", () => {
+    it( "copy:build copies no contributor material (AGENTS.md, docs/)", function () {
         const copied = copiedPaths( ).filter( internal );
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });

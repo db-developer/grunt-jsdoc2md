@@ -22,25 +22,25 @@
 
 const expect    = require( "expect.js" );
 
-describe( "02.14.tasks.jsdoc2md.normalizeLineEndings.spec.js", () => {
+describe( "02.14.tasks.jsdoc2md.normalizeLineEndings.spec.js", function () {
   const jsdoc2md = require( "../../lib/tasks/jsdoc2md" );
 
-  describe( "Testing exports of module 'tasks/jsdoc2md'", () => {
-    it( "Function 'normalizeLineEndings' should exist", () => {
+  describe( "Testing exports of module 'tasks/jsdoc2md'", function () {
+    it( "Function 'normalizeLineEndings' should exist", function () {
         expect( jsdoc2md.normalizeLineEndings ).not.to.be( undefined  );
         expect( jsdoc2md.normalizeLineEndings ).not.to.be( null       );
         expect( jsdoc2md.normalizeLineEndings ).to.be.a(   "function" );
     });
   });
-  describe( "Testing parameters of function 'normalizeLineEndings'", () => {
-    it( "should throw a TypeError with output undefined", () => {
+  describe( "Testing parameters of function 'normalizeLineEndings'", function () {
+    it( "should throw a TypeError with output undefined", function () {
         expect(() => { jsdoc2md.normalizeLineEndings( undefined ); })
           .to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
             expect( error.message ).to.match( /output/ );
           });
     });
-    it( "should throw a TypeError with output null", () => {
+    it( "should throw a TypeError with output null", function () {
         expect(() => { jsdoc2md.normalizeLineEndings( null ); })
           .to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
@@ -48,20 +48,20 @@ describe( "02.14.tasks.jsdoc2md.normalizeLineEndings.spec.js", () => {
           });
     });
   });
-  describe( "Testing function 'normalizeLineEndings'", () => {
-    it( "should return an empty output unchanged", () => {
+  describe( "Testing function 'normalizeLineEndings'", function () {
+    it( "should return an empty output unchanged", function () {
         expect( jsdoc2md.normalizeLineEndings( "" )).to.be( "" );
     });
-    it( "should keep LF line endings", () => {
+    it( "should keep LF line endings", function () {
         expect( jsdoc2md.normalizeLineEndings( "a\nb\n" )).to.be( "a\nb\n" );
     });
-    it( "should replace CRLF by LF", () => {
+    it( "should replace CRLF by LF", function () {
         expect( jsdoc2md.normalizeLineEndings( "a\r\nb\r\n" )).to.be( "a\nb\n" );
     });
-    it( "should replace lone CR by LF", () => {
+    it( "should replace lone CR by LF", function () {
         expect( jsdoc2md.normalizeLineEndings( "> a\r> b\r" )).to.be( "> a\n> b\n" );
     });
-    it( "should normalize mixed line endings", () => {
+    it( "should normalize mixed line endings", function () {
         expect( jsdoc2md.normalizeLineEndings( "a\r\nb\rc\nd\r\r\ne" )).to.be( "a\nb\nc\nd\n\ne" );
     });
   });
