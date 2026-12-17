@@ -145,8 +145,9 @@
 >  another, then its subtrees in the order of `Object.keys`. For a node
 >  with filesets, `destination` is created first. Every fileset gets
 >  `depth` (the length of `treepath`), `path` (`treepath` joined by `/`,
->  the link path of its page) and `file` (`destination` and `dest`, joined
->  to the current working directory), and is rendered with `render`. A
+>  the link path of its page) and `file` (`dest` resolved against
+>  `destination`, the absolute path of its page; #135), and is rendered
+>  with `render`. A
 >  subtree renders into the subdirectory of its name.
 > 
 >  A node whose filesets are not an Array, and a fileset without a string

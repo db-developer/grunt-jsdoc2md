@@ -139,6 +139,31 @@ describe("02.03.tasks.jsdoc2md.renderTree", function () {
       expect(call.opts.foo).to.be("bar");
   });
 
+  it( "should resolve a relative destination against the working directory", async function () {
+      const tree = {
+        [SYMBOL_FILES]: [
+          { src: "a.js", dest: "a.md" }
+        ]
+      };
+
+      await jsdoc2mdTask.renderTree(grunt, {}, {}, "dest", tree, []);
+
+      expect(renderCalls[0].fileset.file).to.be(path.join(process.cwd(), "dest", "a.md"));
+  });
+
+  it( "should keep an absolute destination (#135)", async function () {
+      const destination = path.resolve("src/test/tmp/02.03/absolute");
+      const tree = {
+        [SYMBOL_FILES]: [
+          { src: "a.js", dest: "a.md" }
+        ]
+      };
+
+      await jsdoc2mdTask.renderTree(grunt, {}, {}, destination, tree, []);
+
+      expect(renderCalls[0].fileset.file).to.be(path.join(destination, "a.md"));
+  });
+
   it( "should process multiple filesets sequentially", async function () {
       const order = [];
 

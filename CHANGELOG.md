@@ -59,6 +59,12 @@ This file records every change that affects users of the package. Changes to fil
 - `AI.md` follows the current template: it lists GitHub Copilot and Ollama
   among the AI tools and plugins used (#117)
 
+### Fixed
+
+- A target that renders to an absolute directory writes its pages there;
+  before, the task failed because the directory was appended to the
+  working directory (#135)
+
 ## [3.0.0] - 2026-12-13
 
 ### Added
