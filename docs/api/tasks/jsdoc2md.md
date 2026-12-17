@@ -88,10 +88,11 @@
 ### grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions(options) ⇒ <code>Object</code>
 > Select the options that are passed on to jsdoc-to-markdown.
 > 
->  jsdoc-to-markdown hands its options on to jsdoc-api, which turns every
->  option into a command line argument of jsdoc. The options of the task
->  itself, `index` and `markdownlint`, therefore stay with the task; every
->  other option, `plugin` included, is passed on unchanged (#88).
+>  jsdoc-to-markdown hands all its options on to dmd; jsdoc-api takes only
+>  the jsdoc options it knows. The options of the task itself, `index` and
+>  `markdownlint`, therefore stay with the task (#88); every other option is
+>  passed on unchanged. `plugin` is already the plugin list of
+>  `options.getPlugins` (#139).
 
 **Returns**: <code>Object</code> - A shallow copy of `options` without `index` and `markdownlint`.
    `options` stays unchanged.  
