@@ -47,7 +47,7 @@ function createTree() {
   return { [ SYMBOL_FILES ]: [ a, b ]};
 }
 
-describe( "02.19.tasks.jsdoc2md.linkTrees", function () {
+describe( "02.19.tasks.jsdoc2md.linkTrees.spec.js", function () {
 
   it( "should export function", function () {
       expect( jsdoc2mdTask.linkTrees ).to.be.a( "function" );

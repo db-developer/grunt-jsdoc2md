@@ -22,7 +22,7 @@
 const expect       = require( "expect.js" );
 const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 
-describe( "02.16.tasks.jsdoc2md.anchorName", function () {
+describe( "02.16.tasks.jsdoc2md.anchorName.spec.js", function () {
 
   it( "should export function", function () {
       expect( jsdoc2mdTask.anchorName ).to.be.a( "function" );

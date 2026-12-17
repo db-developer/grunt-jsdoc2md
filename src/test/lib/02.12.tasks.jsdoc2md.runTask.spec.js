@@ -20,11 +20,11 @@ const proxyquire   = require( "proxyquire" );
 const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 const constants    = require( "./00.00.constants" );
 
-describe( "02.12.tasks.jsdoc2md.runTask", function () {
+describe( "02.12.tasks.jsdoc2md.runTask.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before env is resolved (#90)
-  before( async () => { env = await constants.env; });
+  before( async function () { env = await constants.env; });
 
   it( "should throw if grunt is undefined", async function () {
       let error;
@@ -49,7 +49,7 @@ describe( "02.12.tasks.jsdoc2md.runTask", function () {
             jsdoc2mdTask.get = () => { return Promise.resolve( "mocked content" )};
 
       const result = await jsdoc2mdTask.runTask( env.grunt, env.task );
-      expect(result).to.eql(["mocked content"]);
+      expect( result ).to.eql([ "mocked content" ]);
   });
 
   describe( "Testing 'files' entries that share one API index (#45)", function () {

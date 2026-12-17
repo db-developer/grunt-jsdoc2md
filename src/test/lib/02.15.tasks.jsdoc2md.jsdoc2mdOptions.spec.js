@@ -26,7 +26,7 @@ const expect        = require( "expect.js" );
 const optionsModule = require( "../../lib/options/jsdoc2md" );
 const jsdoc2mdTask  = require( "../../lib/tasks/jsdoc2md" );
 
-describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions", function () {
+describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions.spec.js", function () {
 
   it( "should export function", function () {
       expect( jsdoc2mdTask.jsdoc2mdOptions ).to.be.a( "function" );

@@ -37,7 +37,7 @@ function treeOf( pages ) {
   return tree;
 }
 
-describe( "02.17.tasks.jsdoc2md.linkTargets", function () {
+describe( "02.17.tasks.jsdoc2md.linkTargets.spec.js", function () {
 
   it( "should export function", function () {
       expect( jsdoc2mdTask.linkTargets ).to.be.a( "function" );

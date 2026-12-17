@@ -35,7 +35,7 @@ const TARGETS = new Map([
   [ "module:x/i",       { file: pathmodule.join( ROOT, "index.md"       ), anchor: "module_x/i",          name: "x/i"    }]
 ]);
 
-describe( "02.18.tasks.jsdoc2md.resolveLinks", function () {
+describe( "02.18.tasks.jsdoc2md.resolveLinks.spec.js", function () {
 
   it( "should export function", function () {
       expect( jsdoc2mdTask.resolveLinks ).to.be.a( "function" );
