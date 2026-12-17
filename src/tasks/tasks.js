@@ -1,7 +1,8 @@
 /**
  *  src/tasks/tasks.js: grunt-jsdoc2md
  *
- *  Grunt entry point: registers the multi-task jsdoc2md.
+ *  Public interface: the Grunt entry point, loaded by
+ *  `grunt.loadNpmTasks()`. Registers the multi-task jsdoc2md.
  *
  *  @module tasks
  *

@@ -178,6 +178,31 @@ the same comments.
 **Consequences:** Line counts may overstate the size of the code.
 Modules are not split because of long comments.
 
+### "Public" has two meanings
+
+**Context:** The projects are open source. Statements such as "not
+part of the public interface" or "available for 3rd party access" can
+read as if parts of the package were hidden, or as if they contradicted
+each other.
+
+**Decision:** "Public" is used in two meanings:
+
+- **Published:** everything in the package is public. Every change to a
+  file of the package that affects its users is recorded in
+  `CHANGELOG.md`, whether or not the file offers a public interface.
+- **Public interface:** the interfaces that developers are recommended
+  to use. A source file that offers a public interface says so in its
+  header. A file whose interfaces are not public may say so. A file
+  without such a statement does not offer a public interface.
+
+**Reason:** Any interface may change, as long as the change is
+documented. The statement tells developers which interfaces are meant
+for them; it is needed only in the few files that offer them, not in
+every internal module.
+
+**Consequences:** A header without a statement is no defect. Using an
+interface that is not public works, but it is not recommended.
+
 ## Addendum: decisions of this project
 
 <!-- addendum begin -->
@@ -250,4 +275,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 19:26 -->
+<!-- template version: 2026-12-17 21:44 -->
