@@ -8,7 +8,7 @@
 
 
 * [grunt-jsdoc2md/options/jsdoc2md](#module_grunt-jsdoc2md/options/jsdoc2md)
-    * [.getIndexOptions(options)](#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
+    * [.getIndexOptions([options])](#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
     * [.getPlugins(options)](#module_grunt-jsdoc2md/options/jsdoc2md.getPlugins) ⇒ <code>Array.&lt;string&gt;</code>
     * [.getMarkdownlint(value)](#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
     * [.getOptions(grunt, task)](#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
@@ -16,7 +16,7 @@
 
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions"></a>
 
-### grunt-jsdoc2md/options/jsdoc2md.getIndexOptions(options) ⇒ <code>Object</code> \| <code>boolean</code>
+### grunt-jsdoc2md/options/jsdoc2md.getIndexOptions([options]) ⇒ <code>Object</code> \| <code>boolean</code>
 > Compute effective API index options for documentation generation.
 > 
 >  This function produces the configuration used when multiple Markdown files
@@ -26,18 +26,28 @@
 >  Behavior
 >  ------------------------------------------------------------------------
 >  - If `options` is `false`, index generation is disabled and `false` is returned.
->  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is
->    created.
->  - If `options` is an object, its properties override the defaults.
->  - Any other value (`undefined`, `null`, `true`, a string, a number)
->    returns the defaults: the index is written to `api.md`.
+>  - If `options` is `undefined`, `null` or `true`, the defaults are returned:
+>    the index is written to `api.md` with the built-in template.
+>  - If `options` is a plain object, its properties `dest` and `template`
+>    override the defaults; `undefined` or `null` keep the default, other
+>    keys are ignored.
+>  - Any other value of `options`, `dest` or `template` is rejected (#118).
+>  - Returns a new object; `options` and the defaults are not changed.
 
 **Returns**: <code>Object</code> \| <code>boolean</code> - Either `false` if index generation is disabled, or an object containing
    the effective index options with defaults merged and task-level overrides applied.  
+**Throws**:
+
+- <code>TypeError</code> If `options` is neither `false`, `true`, `null`, `undefined` nor a plain
+   object, or if `options.dest` or `options.template` is neither `null`,
+   `undefined` nor a non-empty string.
+
 
 | Param | Type | Description |
 | --- | --- | --- |
-| options | <code>Object</code>, <code>boolean</code> | Task-level index configuration read from Grunt. Can be `false` to disable    index generation, or an object to override default options. |
+| [options] | <code>Object</code>, <code>boolean</code>, <code>null</code> | Task-level index configuration read from Grunt. `false` disables index    generation, an object overrides the default options. |
+| [options.dest] | <code>string</code>, <code>null</code> | Path of the API index file. |
+| [options.template] | <code>string</code>, <code>null</code> | Path of a Handlebars template for the API index. |
 
 
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getPlugins"></a>
