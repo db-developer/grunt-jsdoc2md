@@ -980,7 +980,7 @@ module.exports.get = async function get( grunt, task, file, options, trees ) {
  *    entries and the index are rendered; rejects with the first error.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
-  const options = optsmodule.get( grunt, task );
+  const options = optsmodule.get( task );
   const trees   = [ ];
   const results = [ ];
 

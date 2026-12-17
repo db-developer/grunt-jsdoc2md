@@ -25,7 +25,6 @@ const jsdoc2md = require( "./jsdoc2md" );
  *          published by module jsdoc2md for a detailed function description.
  *
  *  @function module:grunt-jsdoc2md/options.get
- *  @param    {grunt}       grunt       - Grunt module
  *  @param    {grunt.task}  task        - The task which currently is run
  *  @returns  {Object}      a superposition of default options and those read
  *                          from grunts configuration.
