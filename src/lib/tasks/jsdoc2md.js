@@ -357,8 +357,6 @@ module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file
   // Handlebars caches compiled templates in the system temp directory (on
   // Windows C:\Users\<username>\AppData\Local\Temp). If a changed template
   // has no effect while debugging, clear that directory before rerunning.
-  // debug: write json data to file for analysis
-  // fsmodule.promises.writeFile( `${ file.dest }/api.md.json`, JSON.stringify( options.data ), FILEENCODING );
   const data        = await module.exports.flattenTree( grunt, task, dsttree, Promise.resolve([ ]));
 
   let   template;
@@ -529,14 +527,16 @@ module.exports.resolveLinks = function resolveLinks( output, file, targets ) {
     const text = ( caption === reference ) ? target.name : caption;
     return `[${ code }${ text }${ code }](${ href( target ) })`;
   }).replace( /(?<!\[)<code>([^<\n]*?module:[^<\n]*?)<\/code>/g, ( type, escaped ) => {
-    // a type expression links to the type in angle brackets, as in dmd's _link
+    // a type expression links to the type in angle brackets, as in dmd's _link;
+    // like there, a nested expression (Map.<string, Array.<...>>) stays unlinked
     const expression = unescapeHtml( escaped );
     const inner      = expression.match( /.*?<(.*?)>/ );
     const reference  = inner ? inner[ 1 ] : expression;
     const target     = targets.get( reference );
     if ( ! target ) { return type; }
 
-    const name = escapeHtml( expression.replace( reference, target.name ));
+    // a function, because a string replacement reads "$" patterns in the name
+    const name = escapeHtml( expression.replace( reference, () => target.name ));
     return `[<code>${ name }</code>](${ href( target ) })`;
   });
 }
@@ -932,7 +932,6 @@ module.exports.filesToFile = async function filesToFile( grunt, task, file, opti
  *    is skipped, `undefined` once it is rendered. Rejects with their error.
  */
 module.exports.get = async function get( grunt, task, file, options, trees ) {
-  // console.log( `${ task.name }:${ task.target }` );
   if ( grunt.file.isDir( file.dest )) {
        // write one or more files to an existing directory
        return module.exports.filesToDirectory( grunt, task, file, options, trees );
@@ -1000,6 +999,7 @@ module.exports.runTask = async function runTask( grunt, task ) {
          await module.exports.renderApiIndex( grunt, task, undefined, options, dsttree );
        } catch( error ) {
          log( grunt, "warn", "runTask", "rendering", "Cannot render API Index due to error", `${ error }` );
+         // Grunt fails the task on the rethrown error; the warning is ours, so we decide what the log shows
          throw error;
        }
   }

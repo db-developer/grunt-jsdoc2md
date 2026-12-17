@@ -132,6 +132,20 @@ describe( "02.18.tasks.jsdoc2md.resolveLinks", function () {
         expect( jsdoc2mdTask.resolveLinks( output, PAGE, targets )).to.be( "[<code>a&lt;b&gt;&amp;&quot;&#x27;&#x60;&#x3D;</code>](q.md#module_x/q)" );
     });
 
+    it( "should write a name with '$' unchanged (#137)", function () {
+        const targets = new Map([[ "module:x/d", { file: pathmodule.join( ROOT, "d.md" ), anchor: "module_x/d", name: "$$a$&$'" }]]);
+        const output  = "<code>module:x/d</code> <code>Array.&lt;module:x/d&gt;</code>";
+        expect( jsdoc2mdTask.resolveLinks( output, PAGE, targets )).to.be( "[<code>$$a$&amp;$&#x27;</code>](d.md#module_x/d) [<code>Array.&lt;$$a$&amp;$&#x27;&gt;</code>](d.md#module_x/d)" );
+    });
+
+    for ( const output of [ "<code>Map.&lt;string, Array.&lt;module:x/s~Shape&gt;&gt;</code>",
+                            "<code>Object.&lt;string, module:x/s~Shape&gt;</code>",
+                            "<code>Array.&lt;Array.&lt;module:x/s~Shape&gt;&gt;</code>" ]) {
+          it( `should leave the nested type expression ${ output } unchanged, as dmd does (#137)`, function () {
+              expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( output );
+          });
+    }
+
     it( "should leave the type of an unknown module, resolved types and other code unchanged", function () {
         const output = "<code>module:x/nope~Gone</code> [<code>Shape</code>](#module_x/s..Shape) <code>string</code> <code>Array.&lt;module:x/nope&gt;</code>";
         expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( output );
