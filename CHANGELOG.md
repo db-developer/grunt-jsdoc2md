@@ -64,6 +64,8 @@ This file records every change that affects users of the package. Changes to fil
 - A target that renders to an absolute directory writes its pages there;
   before, the task failed because the directory was appended to the
   working directory (#135)
+- In directory mode, a linked type of another page shows a name with `$$`
+  unchanged; before, `$$` was written as `$` (#137)
 
 ## [3.0.0] - 2026-12-13
 

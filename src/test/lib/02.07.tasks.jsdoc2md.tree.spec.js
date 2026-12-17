@@ -256,6 +256,12 @@ describe("02.07.tasks.jsdoc2md.tree", function () {
       expect(dests).to.eql(["A.js.md", "a.cjs.md"]);
     });
 
+    it("should name pages after the full file name if names differ in case and extension (#137)", function () {
+      const result = jsdoc2mdTask.tree(["src/foo.js", "src/Foo.cjs", "src/foo.mjs"], base);
+      const dests  = result.src[SYMBOL_FILES].map((f) => f.dest);
+      expect(dests).to.eql(["foo.js.md", "Foo.cjs.md", "foo.mjs.md"]);
+    });
+
     it("should throw an Error if the full file names collide as well", function () {
       expect(() => { jsdoc2mdTask.tree(["src/a.js", "src/A.js"], base); }).to.throwException((error) => {
         expect(error).to.be.an(Error);
