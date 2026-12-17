@@ -164,7 +164,8 @@ module.exports = function (grunt) {
 The options `index` (see [API index generation](#api-index-generation))
 and `markdownlint` (see [markdownlint directive](#markdownlint-directive))
 belong to the task; it does not pass them on to `jsdoc-to-markdown`. All
-other options, `plugin` included, are passed on unchanged.
+other options are passed on unchanged, except `plugin`: the task adds its
+own dmd plugins to it (see [dmd plugins](#dmd-plugins)).
 
 ------------------------------------------------------------------------
 

@@ -8,6 +8,7 @@
  *  - Parameter checks: options with null, undefined and other non-objects
  *  - Removes the task options index and markdownlint
  *  - Keeps every other option, plugin included
+ *  - Passes on the plugin list of getOptions unchanged (#139)
  *  - Returns a new object and leaves the input unchanged
  *
  *//*
@@ -21,8 +22,9 @@
  */
 "use strict";
 
-const expect       = require( "expect.js" );
-const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
+const expect        = require( "expect.js" );
+const optionsModule = require( "../../lib/options/jsdoc2md" );
+const jsdoc2mdTask  = require( "../../lib/tasks/jsdoc2md" );
 
 describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions", function () {
 
@@ -76,6 +78,14 @@ describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions", function () {
         "heading-depth": 2
       });
       expect( result.data ).to.be( data );
+  });
+
+  it( "should pass on the plugin list of 'getOptions' unchanged (#139)", function () {
+      const task    = { options: () => ({ plugin: "dmd-foo" }) };
+      const options = optionsModule.getOptions( null, task );
+      const result  = jsdoc2mdTask.jsdoc2mdOptions( options );
+      expect( result.plugin ).to.be( options.plugin );
+      expect( result.plugin ).to.eql([ "dmd-foo", "dmd-readable", "dmd-grunt-jsdoc2md" ]);
   });
 
   it( "should return a new object and leave 'options' unchanged", function () {
