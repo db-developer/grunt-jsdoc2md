@@ -73,6 +73,12 @@ const MSG_INVALID_INDEX = "Invalid option 'index': expected false, true, null, u
 const MSG_INVALID_INDEX_VALUE = "expected a non-empty string, got";
 
 /**
+ *  Error message for an invalid task option `markdownlint` (#127).
+ *  @ignore
+ */
+const MSG_INVALID_MARKDOWNLINT = "Invalid option 'markdownlint': expected false, true, null or undefined, got";
+
+/**
  *  Compute effective API index options for documentation generation.
  *
  *  This function produces the configuration used when multiple Markdown files
@@ -182,14 +188,22 @@ module.exports.getPlugins = function getPlugins( options ) {
  *  templates (dmd, dmd-readable) and is not markdownlint-clean; the
  *  directive marks it as generated (#26).
  *
- *  @param {*} value
+ *  @param {boolean|null} [value]
  *    The task option `markdownlint`.
  *
  *  @returns {boolean}
  *    `false` if `value` is `false`, otherwise `true` (default).
+ *
+ *  @throws {TypeError}
+ *    If `value` is neither `false`, `true`, `null` nor `undefined` (#127).
+ *    Strings are not interpreted: `"false"` is rejected.
  */
 module.exports.getMarkdownlint = function getMarkdownlint( value ) {
-  return ( value !== false );
+  if (( value === undefined ) || ( value === null )) { return true; }
+  if ( typeof value !== "boolean" ) {
+       throw new TypeError( `${ MSG_INVALID_MARKDOWNLINT } ${ utilmodule.inspect( value ) }` );
+  }
+  return value;
 }
 
 /**

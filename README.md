@@ -328,7 +328,25 @@ options: {
 }
 ```
 
-Any other value, or no value, keeps the default (`true`).
+| `options.markdownlint` | Result |
+| --- | --- |
+| not set, `undefined`, `null`, `true` | directive appended |
+| `false` | no directive |
+| any other value | the task fails |
+
+The task does not interpret strings. A value that comes from outside,
+for example from the environment, where every value is a string, has to
+be converted to a boolean in the `Gruntfile.js`:
+
+``` js
+options: {
+  markdownlint: process.env.MD_LINT !== "false"   // only "false" switches it off
+}
+```
+
+`Boolean( process.env.MD_LINT )` does not work: `Boolean( "false" )` is
+`true`. A string such as `"false"` fails the task with an error that
+names the option and the value.
 
 ------------------------------------------------------------------------
 

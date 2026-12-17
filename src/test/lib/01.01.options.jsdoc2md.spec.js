@@ -89,9 +89,38 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
     it( "should return false with argument 'value' false", () => {
         expect( jsdoc2md.getMarkdownlint( false )).to.be( false );
     });
-    it( "should return true for any other value, e.g. 'false' or 0", () => {
-        expect( jsdoc2md.getMarkdownlint( "false" )).to.be( true );
-        expect( jsdoc2md.getMarkdownlint( 0       )).to.be( true );
+    it( "should return true without argument 'value' (#127)", () => {
+        expect( jsdoc2md.getMarkdownlint()).to.be( true );
+    });
+    const invalidMarkdownlint = [
+      [ "the string 'false'",   "false"            ],
+      [ "the string 'true'",    "true"             ],
+      [ "an empty string",      ""                 ],
+      [ "0",                    0                  ],
+      [ "1",                    1                  ],
+      [ "an object",            { }                ],
+      [ "an array",             [ ]                ],
+      [ "a function",           () => false        ]
+    ];
+    for ( const [ name, value ] of invalidMarkdownlint ) {
+          it( `should throw a TypeError if 'value' is ${ name } (#127)`, () => {
+              expect(() => { jsdoc2md.getMarkdownlint( value ); }).to.throwException(( error ) => {
+                expect( error ).to.be.a( TypeError );
+                expect( error.message ).to.match( /^Invalid option 'markdownlint': expected false, true, null or undefined, got / );
+              });
+          });
+    }
+    it( "should name the invalid value in the error message (#127)", () => {
+        expect(() => { jsdoc2md.getMarkdownlint( "false" ); }).to.throwException(( error ) => {
+          expect( error.message ).to.be( "Invalid option 'markdownlint': expected false, true, null or undefined, got 'false'" );
+        });
+    });
+    it( "should pass the error on through 'getOptions' (#127)", () => {
+        const task = { options: () => ({ markdownlint: "false" }) };
+        expect(() => { jsdoc2md.getOptions( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+          expect( error.message ).to.match( /^Invalid option 'markdownlint'/ );
+        });
     });
   });
   describe( "Testing function 'getIndexOptions' of module 'options/jsdoc2md'", () => {

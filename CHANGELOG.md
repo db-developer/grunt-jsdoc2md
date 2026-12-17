@@ -40,6 +40,11 @@ This file records every change that affects users of the package. Changes to fil
   an error that names the option; before, the task silently wrote the
   index to `api.md` or failed with an unrelated message. Unknown keys of
   `index` are no longer passed on (#118)
+- An invalid value of the option `markdownlint` (neither `undefined`,
+  `null` nor a boolean, e.g. the string `"false"`) fails the task with an
+  error that names the option; before, the task silently appended the
+  directive. The README shows how to convert a value from the
+  environment (#127)
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.1 (#119)
 - `README.md` states the default of the option `index` the same way in
   all sections: the index is written to `api.md` relative to the

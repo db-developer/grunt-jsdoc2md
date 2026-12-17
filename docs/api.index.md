@@ -13,7 +13,7 @@
 * [grunt-jsdoc2md/options/jsdoc2md](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md)
     * [.getIndexOptions([options])](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
     * [.getPlugins(options)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getPlugins) ⇒ <code>Array.&lt;string&gt;</code>
-    * [.getMarkdownlint(value)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
+    * [.getMarkdownlint([value])](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
     * [.getOptions(grunt, task)](api/options/jsdoc2md.md#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
 * [grunt-jsdoc2md/tasks](api/tasks/index.md#module_grunt-jsdoc2md/tasks)
     * [.registerMultiTask(grunt)](api/tasks/index.md#module_grunt-jsdoc2md/tasks.registerMultiTask)
