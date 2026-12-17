@@ -30,10 +30,9 @@ source file or one aggregated file, plus an optional API index).
   (`src/`) and the build runner of this repository (`Gruntfile.js`, task
   configuration in `.config/grunt/*.js`, loaded with `load-grunt-config`).
 - Sources live in `src/`:
-  - `src/tasks/tasks.js`: the Grunt entry point and the only public
-    interface. It delegates to `src/lib/`.
+  - `src/tasks/tasks.js`: the Grunt entry point. It delegates to `src/lib/`.
   - `src/lib/`: the internal implementation (task registration, options,
-    logging). Its modules are not part of the public API.
+    logging).
 - Tests live in `src/test/lib/`, the Grunt mock in
   `src/test/lib/__mocks__/`. `src/test/templates/` holds input files for
   the tests (sources and a handlebars template); they are read in place,
@@ -156,8 +155,9 @@ in `.config/grunt/*.js`.
   `case` branches, arguments); keep the alignment. `require` calls come in
   the order Node.js built-ins, third-party packages, project modules.
 - Every module, function and constant has a JSDoc comment; `npx grunt docs`
-  generates the API documentation from them (see section 3). Modules in
-  `src/lib/` state in their header that they are not part of the public API.
+  generates the API documentation from them (see section 3). A file that
+  offers a public interface states so in its header; a file whose
+  interfaces are not public may state so.
 - ESLint (`.config/eslint/eslint.config.js`) uses the recommended rules
   only. Prettier is not used.
 - Catch errors explicitly and pass them on with context (what failed, with
