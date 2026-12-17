@@ -32,6 +32,11 @@ This file records every change that affects users of the package, including chan
 
 ## [4.0.0] - \<date\>
 
+### Added
+
+- `docs/grunt.md` states the tested platforms and why the CI has no
+  Windows job (#168)
+
 ### Changed
 
 - **Breaking:** an invalid value of the option `index` (neither `undefined`, `null`, a
