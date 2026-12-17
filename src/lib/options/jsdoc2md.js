@@ -61,6 +61,18 @@ const _PLUGINS = [ "dmd-readable", "dmd-grunt-jsdoc2md" ];
 const MSG_INVALID_PLUGIN = "Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got";
 
 /**
+ *  Error message for an invalid task option `index` (#118).
+ *  @ignore
+ */
+const MSG_INVALID_INDEX = "Invalid option 'index': expected false, true, null, undefined or an object, got";
+
+/**
+ *  Error message for an invalid property of the task option `index` (#118).
+ *  @ignore
+ */
+const MSG_INVALID_INDEX_VALUE = "expected a non-empty string, got";
+
+/**
  *  Compute effective API index options for documentation generation.
  *
  *  This function produces the configuration used when multiple Markdown files
@@ -70,29 +82,52 @@ const MSG_INVALID_PLUGIN = "Invalid option 'plugin': expected a non-empty string
  *  Behavior
  *  ------------------------------------------------------------------------
  *  - If `options` is `false`, index generation is disabled and `false` is returned.
- *  - Otherwise, a deep copy of the default index options (`_INDEXOPTIONS`) is
- *    created.
- *  - If `options` is an object, its properties override the defaults.
- *  - Any other value (`undefined`, `null`, `true`, a string, a number)
- *    returns the defaults: the index is written to `api.md`.
+ *  - If `options` is `undefined`, `null` or `true`, the defaults are returned:
+ *    the index is written to `api.md` with the built-in template.
+ *  - If `options` is a plain object, its properties `dest` and `template`
+ *    override the defaults; `undefined` or `null` keep the default, other
+ *    keys are ignored.
+ *  - Any other value of `options`, `dest` or `template` is rejected (#118).
+ *  - Returns a new object; `options` and the defaults are not changed.
  *
- *  @param {Object|boolean} options
- *    Task-level index configuration read from Grunt. Can be `false` to disable
- *    index generation, or an object to override default options.
+ *  @param {Object|boolean|null} [options]
+ *    Task-level index configuration read from Grunt. `false` disables index
+ *    generation, an object overrides the default options.
+ *  @param {string|null} [options.dest]
+ *    Path of the API index file.
+ *  @param {string|null} [options.template]
+ *    Path of a Handlebars template for the API index.
  *
  *  @returns {Object|boolean}
  *    Either `false` if index generation is disabled, or an object containing
  *    the effective index options with defaults merged and task-level overrides applied.
+ *
+ *  @throws {TypeError}
+ *    If `options` is neither `false`, `true`, `null`, `undefined` nor a plain
+ *    object, or if `options.dest` or `options.template` is neither `null`,
+ *    `undefined` nor a non-empty string.
  */
 module.exports.getIndexOptions = function getIndexOptions( options ) {
-  let retval;
   if ( options === false ) { return false; }
-  else retval = JSON.parse( JSON.stringify( _INDEXOPTIONS ));
 
-  if ( typeof( options ) === "object" ) {
-       return Object.assign( retval, options );
+  const retval = JSON.parse( JSON.stringify( _INDEXOPTIONS ));
+  if (( options === undefined ) || ( options === null ) || ( options === true )) { return retval; }
+
+  const isPlainObject = ( typeof options === "object" ) &&
+                        [ Object.prototype, null ].includes( Object.getPrototypeOf( options ));
+  if ( !isPlainObject ) {
+       throw new TypeError( `${ MSG_INVALID_INDEX } ${ utilmodule.inspect( options ) }` );
   }
-  else return retval;
+
+  for ( const key of Object.keys( _INDEXOPTIONS )) {
+        const value = options[ key ];
+        if (( value === undefined ) || ( value === null )) { continue; }
+        if (( typeof value !== "string" ) || ( value.length === 0 )) {
+             throw new TypeError( `Invalid option 'index.${ key }': ${ MSG_INVALID_INDEX_VALUE } ${ utilmodule.inspect( value ) }` );
+        }
+        retval[ key ] = value;
+  }
+  return retval;
 }
 
 /**

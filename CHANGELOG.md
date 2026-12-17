@@ -30,10 +30,16 @@ This file records every change that affects users of the package. Changes to fil
 
 - No security fixes yet
 
-## [3.0.1] - \<date\>
+## [4.0.0] - \<date\>
 
 ### Changed
 
+- An invalid value of the option `index` (neither `undefined`, `null`, a
+  boolean nor a plain object) or of `index.dest` / `index.template`
+  (neither `undefined`, `null` nor a non-empty string) fails the task with
+  an error that names the option; before, the task silently wrote the
+  index to `api.md` or failed with an unrelated message. Unknown keys of
+  `index` are no longer passed on (#118)
 - Updated the dependency `dmd-grunt-jsdoc2md` to ^3.1.1 (#119)
 - `README.md` states the default of the option `index` the same way in
   all sections: the index is written to `api.md` relative to the

@@ -263,12 +263,16 @@ options: {
 
 | `options.index` | Result |
 | --- | --- |
-| not set | index written to `api.md` |
-| `false` | no index |
-| an object | index; `dest` and `template` not set in the object keep their defaults |
+| not set, `undefined`, `null`, `true` | index written to `api.md` |
+| `false` | no index; the pages are still written |
+| a plain object | index; `dest` and `template` not set in the object keep their defaults |
+| any other value | the task fails |
 
-Any other value (`true`, `null`, a string, a number) is treated as not
-set, so the index is written to `api.md`.
+In the object, `dest` and `template` are non-empty strings; `undefined`
+or `null` keep the default. Any other value of them (an empty string, a
+number, an object, an array, a boolean) fails the task. Other keys of
+the object are ignored. The error names the option (`index`,
+`index.dest` or `index.template`) and the value it got.
 
 `index.dest` is a file path relative to the working directory of Grunt
 (the directory of the `Gruntfile.js`), not to the `dest` of the target.

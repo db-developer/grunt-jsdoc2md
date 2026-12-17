@@ -121,6 +121,80 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
         options.dest  = "changed.md";
         expect( jsdoc2md.getIndexOptions( undefined ).dest ).to.be( "api.md" );
     });
+    it( "should return the defaults for argument 'options' {true} (#118)", () => {
+        expect( jsdoc2md.getIndexOptions( true )).to.eql({ dest: "api.md" });
+    });
+    it( "should return the defaults for argument 'options' { } (#118)", () => {
+        expect( jsdoc2md.getIndexOptions({ })).to.eql({ dest: "api.md" });
+    });
+    it( "should override 'dest' and 'template' for argument 'options' { dest, template } (#118)", () => {
+        expect( jsdoc2md.getIndexOptions({ dest: "docs/api.md", template: "x.hbs" }))
+          .to.eql({ dest: "docs/api.md", template: "x.hbs" });
+    });
+    it( "should ignore unknown keys of argument 'options', e.g. { dset: 'x.md' } (#118)", () => {
+        expect( jsdoc2md.getIndexOptions({ dset: "x.md" })).to.eql({ dest: "api.md" });
+    });
+    it( "should treat 'dest' and 'template' null or undefined as not set (#118)", () => {
+        expect( jsdoc2md.getIndexOptions({ dest: null,      template: null      })).to.eql({ dest: "api.md" });
+        expect( jsdoc2md.getIndexOptions({ dest: undefined, template: undefined })).to.eql({ dest: "api.md" });
+    });
+    it( "should not change argument 'options' (#118)", () => {
+        const options = { dest: "docs/api.md", template: null, dset: "x.md" };
+        jsdoc2md.getIndexOptions( options );
+        expect( options ).to.eql({ dest: "docs/api.md", template: null, dset: "x.md" });
+    });
+    const invalidIndex = [
+      [ "a string",             "docs/api.md"      ],
+      [ "an empty string",      ""                 ],
+      [ "0",                    0                  ],
+      [ "a number",             42                 ],
+      [ "an empty array",       [ ]                ],
+      [ "an array",             [ "docs/api.md" ]  ],
+      [ "a function",           () => "api.md"     ],
+      [ "a Date",               new Date( 0 )      ]
+    ];
+    for ( const [ name, value ] of invalidIndex ) {
+          it( `should throw a TypeError if 'options' is ${ name } (#118)`, () => {
+              expect(() => { jsdoc2md.getIndexOptions( value ); }).to.throwException(( error ) => {
+                expect( error ).to.be.a( TypeError );
+                expect( error.message ).to.match( /^Invalid option 'index': expected false, true, null, undefined or an object, got / );
+              });
+          });
+    }
+    const invalidValue = [
+      [ "an empty string",         ""                         ],
+      [ "a number",                42                         ],
+      [ "an object",               { }                        ],
+      [ "an object with toString", { toString: () => "x.md" } ],
+      [ "an array",                [ "x.md" ]                 ],
+      [ "true",                    true                       ],
+      [ "false",                   false                      ]
+    ];
+    for ( const key of [ "dest", "template" ]) {
+          for ( const [ name, value ] of invalidValue ) {
+                it( `should throw a TypeError if 'options.${ key }' is ${ name } (#118)`, () => {
+                    expect(() => { jsdoc2md.getIndexOptions({ [ key ]: value }); }).to.throwException(( error ) => {
+                      expect( error ).to.be.a( TypeError );
+                      expect( error.message ).to.match( new RegExp( `^Invalid option 'index\\.${ key }': expected a non-empty string, got ` ));
+                    });
+                });
+          }
+    }
+    it( "should name the invalid value in the error message (#118)", () => {
+        expect(() => { jsdoc2md.getIndexOptions( "docs/api.md" ); }).to.throwException(( error ) => {
+          expect( error.message ).to.be( "Invalid option 'index': expected false, true, null, undefined or an object, got 'docs/api.md'" );
+        });
+        expect(() => { jsdoc2md.getIndexOptions({ dest: 42 }); }).to.throwException(( error ) => {
+          expect( error.message ).to.be( "Invalid option 'index.dest': expected a non-empty string, got 42" );
+        });
+    });
+    it( "should pass the error on through 'getOptions' (#118)", () => {
+        const task = { options: () => ({ index: "docs/api.md" }) };
+        expect(() => { jsdoc2md.getOptions( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+          expect( error.message ).to.match( /^Invalid option 'index'/ );
+        });
+    });
   });
   describe( "Testing function 'getPlugins' of module 'options/jsdoc2md'", () => {
     it( "should be callable without arguments", () => {
