@@ -27,7 +27,7 @@ Grunt is a devDependency of this project. Run its tasks with
 | `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/`; regenerates the API documentation in `docs/` |
 | `coverage` | `eslint`, `clean`, `mkdir`, `nyc_mocha` | Like `test`, without `check_outdated`; `clean` removes `build/`, `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz` |
 | `docs` | `eslint` | Lints the code only; the tests generate the API documentation |
-| `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled `lib/index.js`, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies`; `docs/` and `AGENTS.md` address contributors and stay out of the package |
+| `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies`; `docs/` and `AGENTS.md` address contributors and stay out of the package |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-jsdoc2md-<version>.tgz`; run `build` first |
 | `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
 
@@ -157,8 +157,8 @@ process:
 3. `copy` copies the files of the package into `build/`.
 4. A `package.json` without `scripts` and `devDependencies` is written
    into `build/`.
-5. Rollup bundles the entry module `lib/index.js` (CommonJS, minified,
-   inline source map).
+5. Rollup bundles the entry module `src/lib/index.js` into
+   `build/lib/index.js` (CommonJS, minified, inline source map).
 6. `dist` packs `build/` with `npm pack`.
 
 The process is kept simple and general; a package deviates from it only
