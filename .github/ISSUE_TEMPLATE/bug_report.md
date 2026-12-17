@@ -1,41 +1,40 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Report a problem with this Grunt plugin
 title: ''
-labels: ''
+labels: bug
 assignees: ''
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## What happened
 
-**To Reproduce**
-Steps to reproduce the behavior:
+What went wrong, and what did you expect instead?
 
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+## Steps to reproduce
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+1.
+2.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+## Task configuration
 
-**Desktop (please complete the following information):**
+The target from your Gruntfile (leave out anything private):
 
-- OS: [e.g. iOS]
-- Browser [e.g. chrome, safari]
-- Version [e.g. 22]
+```js
+```
 
-**Smartphone (please complete the following information):**
+## Log
 
-- Device: [e.g. iPhone6]
-- OS: [e.g. iOS8.1]
-- Browser [e.g. stock browser, safari]
-- Version [e.g. 22]
+Output of `npx grunt <task>:<target> --verbose`:
 
-**Additional context**
-Add any other context about the problem here.
+```text
+```
+
+## Environment
+
+- Plugin version:
+- Grunt version (`npx grunt --version`):
+- Node.js version (`node --version`):
+- Operating system:
+
+## Additional context
