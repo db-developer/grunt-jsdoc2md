@@ -66,6 +66,11 @@ from it only for a reason.
 simpler process per package. The process and its steps:
 [docs/grunt.md](grunt.md#the-build-bundles-the-entry-module-with-rollup).
 
+**Planned change:** Minifying and the source map will be dropped; Rollup
+keeps bundling. The inline map already carries the full sources, Node.js
+ignores it without `--enable-source-maps`, and the code stays unreadable
+in `node_modules`. Planned for all Grunt packages.
+
 ### Grunt packages: tests fail on outdated dependencies
 
 **Context:** The Grunt task `test` starts with `check_outdated`. It fails
@@ -201,4 +206,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 18:12 -->
+<!-- template version: 2026-12-17 18:35 -->
