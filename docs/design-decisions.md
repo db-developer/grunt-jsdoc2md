@@ -80,6 +80,28 @@ questionable, outdated tools and libraries included. Details and how to
 resolve it:
 [docs/grunt.md](grunt.md#tests-fail-on-outdated-dependencies).
 
+### Grunt packages: functions of a module call each other through `module.exports`
+
+**Context:** Inside a module in `src/lib/`, a function calls another
+function of the same module as `module.exports.<name>(...)`, not by its
+local name.
+
+**Decision:** Every function of a module in `src/lib/` is exported, and
+functions of the same module call each other through `module.exports`.
+
+**Reason:** A test can replace a single function on its own copy of the
+module (loaded with proxyquire) and check the caller in isolation, without
+a file system or a child process behind it. A replacement that throws
+reaches the error branches of the caller, so 100 % coverage needs no
+`istanbul ignore`.
+
+**Consequences:** Functions that only serve their own module are exported
+as well. They are not reachable from outside the package: the bundled
+entry module exports only what the package offers. A test that replaces a
+function loads its own copy of the module and never changes the module it
+got from `require`, or the replacement leaks into later tests. A function
+that another module copied at load time is not affected by a replacement.
+
 ### The repository contains `.obsidian/` and `AGENTS.md`
 
 **Context:** The repository contains the folder `.obsidian/`, with the
@@ -140,4 +162,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-16 09:33 -->
+<!-- template version: 2026-12-17 15:47 -->
