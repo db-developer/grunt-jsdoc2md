@@ -21,7 +21,7 @@ const jsdoc2md = require( "./jsdoc2md" );
 /**
  *  Register a multitask for 'jsdoc2md'.
  *
- *  @see    Function [registerMultiTask]{@link jsdoc2md.md#.registerMultiTask}
+ *  @see    Function [registerMultiTask]{@link module:grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask}
  *          published by module jsdoc2md for a detailed function description.
  *
  *  @function module:grunt-jsdoc2md/tasks.registerMultiTask

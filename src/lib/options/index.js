@@ -21,7 +21,7 @@ const jsdoc2md = require( "./jsdoc2md" );
 /**
  *  Get task/target options
  *
- *  @see    Function [getOptions]{@link jsdoc2md.md#~getOptions}
+ *  @see    Function [getOptions]{@link module:grunt-jsdoc2md/options/jsdoc2md.getOptions}
  *          published by module jsdoc2md for a detailed function description.
  *
  *  @function module:grunt-jsdoc2md/options.get
