@@ -46,12 +46,11 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
   });
   describe( "Testing function 'getOptions' of module 'options/jsdoc2md'", () => {
     it( "should not be callable without arguments", () => {
-        const errmsg      = "Cannot read property 'options' of undefined";
-        const errmsg_v_16 = "Cannot read properties of undefined (reading 'options')";
+        const errmsg = "Cannot read properties of undefined (reading 'options')";
         expect(() => { jsdoc2md.getOptions(); }).to.throwException(( error ) => {
-          console.log( error );
+          // console.log( error );
           expect( error ).to.be.an( TypeError );
-          expect(( error.message === errmsg ) || ( error.message === errmsg_v_16 )).to.be.ok();
+          expect( error.message ).to.be( errmsg );
         });
     });
     it( "should throw a TypeError with argument 'task' null (#141)", () => {
