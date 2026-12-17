@@ -161,6 +161,23 @@ for people and coding agents (see
 work the same for all contributors; `AGENTS.md` holds the instructions
 for the agents.
 
+### Complete doc comments come at the cost of long modules
+
+**Context:** Every module, function and constant has a doc comment
+(JSDoc or TSDoc), internal ones included. The comments may take more
+lines than the code.
+
+**Decision:** The doc comments stay complete: parameters, return values,
+errors, edge cases and the issue behind a behavior.
+
+**Reason:** There is no second developer to ask. Whoever maintains the
+code, the developer months later or a coding agent in a new session,
+has only what the code says. The API documentation is generated from
+the same comments.
+
+**Consequences:** Line counts may overstate the size of the code.
+Modules are not split because of long comments.
+
 ## Addendum: decisions of this project
 
 <!-- addendum begin -->
@@ -233,4 +250,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 18:35 -->
+<!-- template version: 2026-12-17 19:26 -->
