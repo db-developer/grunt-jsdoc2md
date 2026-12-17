@@ -122,6 +122,25 @@ is changed later.
 **Consequences:** The assertions overlap on purpose. They are not merged
 into the type check.
 
+### Grunt packages: a plugin does not run itself in its own build
+
+**Context:** The grunt plugins use each other in their builds, e.g.
+`jsdoc2md` for `docs`, `nyc_mocha` for `test`, `jsonfile` for `build`,
+`call_npm` for `dist` and `check_outdated` for `test`.
+
+**Decision:** A plugin is not a devDependency of itself and does not run
+itself as a Grunt task in its own repository. Where the other plugins
+use it, its repository takes another route: its own tests, a shell call
+or a task in `Gruntfile.js`.
+
+**Reason:** A plugin that builds itself with a published version of
+itself depends on its own previous release; a broken release could no
+longer build its fix.
+
+**Consequences:** The task chains of these plugins differ from those of
+the others at that point. In grunt-jsdoc2md, `grunt docs` only runs
+ESLint; the API documentation is written by the tests.
+
 ### The repository contains `.obsidian/` and `AGENTS.md`
 
 **Context:** The repository contains the folder `.obsidian/`, with the
@@ -182,4 +201,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 17:44 -->
+<!-- template version: 2026-12-17 18:12 -->
