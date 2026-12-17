@@ -116,6 +116,9 @@ const MSG_INVALID_MARKDOWNLINT = "Invalid option 'markdownlint': expected false,
 module.exports.getIndexOptions = function getIndexOptions( options ) {
   if ( options === false ) { return false; }
 
+  // the JSON copy drops keys whose default is undefined, so the result holds
+  // only values that are set; _INDEXOPTIONS still lists every key for the
+  // check below (#141)
   const retval = JSON.parse( JSON.stringify( _INDEXOPTIONS ));
   if (( options === undefined ) || ( options === null ) || ( options === true )) { return retval; }
 
@@ -217,9 +220,6 @@ module.exports.getMarkdownlint = function getMarkdownlint( value ) {
  *    - The resulting object is a fresh copy to prevent mutation of the original
  *      Grunt task configuration.
  *
- *  @param {grunt} grunt
- *    The Grunt module instance, used to access task utilities and logging.
- *
  *  @param {grunt.task} task
  *    The currently executing Grunt task or target context.
  *
@@ -229,7 +229,7 @@ module.exports.getMarkdownlint = function getMarkdownlint( value ) {
  *      - Internal defaults (index and plugins)
  *      - Derived properties necessary for rendering and index generation
  */
-module.exports.getOptions = function getOptions( grunt, task ) {
+module.exports.getOptions = function getOptions( task ) {
   let    options              = task.options() || { };
          options              = structuredClone( options );
          options.index        = module.exports.getIndexOptions( options.index );

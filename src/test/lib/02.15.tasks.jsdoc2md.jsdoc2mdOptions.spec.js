@@ -82,7 +82,7 @@ describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions", function () {
 
   it( "should pass on the plugin list of 'getOptions' unchanged (#139)", function () {
       const task    = { options: () => ({ plugin: "dmd-foo" }) };
-      const options = optionsModule.getOptions( null, task );
+      const options = optionsModule.getOptions( task );
       const result  = jsdoc2mdTask.jsdoc2mdOptions( options );
       expect( result.plugin ).to.be( options.plugin );
       expect( result.plugin ).to.eql([ "dmd-foo", "dmd-readable", "dmd-grunt-jsdoc2md" ]);

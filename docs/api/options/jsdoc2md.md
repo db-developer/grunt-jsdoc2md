@@ -11,7 +11,7 @@
     * [.getIndexOptions([options])](#module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions) ⇒ <code>Object</code> \| <code>boolean</code>
     * [.getPlugins(options)](#module_grunt-jsdoc2md/options/jsdoc2md.getPlugins) ⇒ <code>Array.&lt;string&gt;</code>
     * [.getMarkdownlint([value])](#module_grunt-jsdoc2md/options/jsdoc2md.getMarkdownlint) ⇒ <code>boolean</code>
-    * [.getOptions(grunt, task)](#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
+    * [.getOptions(task)](#module_grunt-jsdoc2md/options/jsdoc2md.getOptions) ⇒ <code>Object</code>
 
 
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions"></a>
@@ -108,7 +108,7 @@
 
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getOptions"></a>
 
-### grunt-jsdoc2md/options/jsdoc2md.getOptions(grunt, task) ⇒ <code>Object</code>
+### grunt-jsdoc2md/options/jsdoc2md.getOptions(task) ⇒ <code>Object</code>
 > Compute the effective options for the currently executing Grunt task/target.
 > 
 >  This function merges the task-level options provided via Grunt with
@@ -126,7 +126,6 @@
 
 | Param | Type | Description |
 | --- | --- | --- |
-| grunt | <code>grunt</code> | The Grunt module instance, used to access task utilities and logging. |
 | task | <code>grunt.task</code> | The currently executing Grunt task or target context. |
 
 

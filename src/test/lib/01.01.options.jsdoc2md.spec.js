@@ -54,20 +54,25 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
           expect(( error.message === errmsg ) || ( error.message === errmsg_v_16 )).to.be.ok();
         });
     });
-    it( "should be callable with arguments 'grunt' and 'task'", () => {
-        expect(() => { jsdoc2md.getOptions( env.grunt, env.task ); }).not.to.throwException();
-        const options = jsdoc2md.getOptions( env.grunt, env.task );
+    it( "should throw a TypeError with argument 'task' null (#141)", () => {
+        expect(() => { jsdoc2md.getOptions( null ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
+    });
+    it( "should be callable with argument 'task' (#141)", () => {
+        expect(() => { jsdoc2md.getOptions( env.task ); }).not.to.throwException();
+        const options = jsdoc2md.getOptions( env.task );
         expect( options ).not.to.be( null      );
         expect( options ).not.to.be( undefined );
         expect( options ).to.be.an(  "object"  );
     });
     it( "should enable the markdownlint directive by default (#26)", () => {
-        const options = jsdoc2md.getOptions( env.grunt, env.task );
+        const options = jsdoc2md.getOptions( env.task );
         expect( options.markdownlint ).to.be( true );
     });
     for ( const value of [ null, undefined ]) {
           it( `should return the defaults if 'task.options()' returns ${ value } (#82)`, () => {
-              const options = jsdoc2md.getOptions( env.grunt, { options: () => value });
+              const options = jsdoc2md.getOptions({ options: () => value });
               expect( options ).to.eql({
                 index:        jsdoc2md.getIndexOptions( undefined ),
                 plugin:       [ "dmd-readable", "dmd-grunt-jsdoc2md" ],
@@ -75,6 +80,16 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
               });
           });
     }
+    // Pinned on purpose (#141): the options go to jsdoc-to-markdown and dmd as
+    // data, and none of their options is a function. A function among the
+    // options is a mistake in the Gruntfile, and structuredClone stops the
+    // task on it instead of dropping it silently, as a JSON copy would.
+    it( "should throw a DataCloneError if an option is a function (#141)", () => {
+        const task = { options: () => ({ helper() { return ""; } }) };
+        expect(() => { jsdoc2md.getOptions( task ); }).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
+    });
   });
   describe( "Testing function 'getMarkdownlint' of module 'options/jsdoc2md'", () => {
     it( "should return true with argument 'value' undefined", () => {
@@ -117,7 +132,7 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
     });
     it( "should pass the error on through 'getOptions' (#127)", () => {
         const task = { options: () => ({ markdownlint: "false" }) };
-        expect(() => { jsdoc2md.getOptions( env.grunt, task ); }).to.throwException(( error ) => {
+        expect(() => { jsdoc2md.getOptions( task ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
           expect( error.message ).to.match( /^Invalid option 'markdownlint'/ );
         });
@@ -145,6 +160,15 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
     it( "should override the default 'dest' for argument 'options' { dest: 'docs/api.md' }", () => {
         expect( jsdoc2md.getIndexOptions({ dest: "docs/api.md" })).to.eql({ dest: "docs/api.md" });
     });
+    // the JSON copy drops the default 'template: undefined'; the result holds
+    // only values that are set (#141)
+    for ( const [ name, value ] of [[ "undefined", undefined ], [ "true", true ],
+                                    [ "{ template: undefined }", { template: undefined }],
+                                    [ "{ template: null }",      { template: null      }]]) {
+          it( `should return no key 'template' for argument 'options' ${ name } (#141)`, () => {
+              expect( jsdoc2md.getIndexOptions( value )).not.to.have.property( "template" );
+          });
+    }
     it( "should return a copy, so changing the result does not change the defaults", () => {
         const options = jsdoc2md.getIndexOptions( undefined );
         options.dest  = "changed.md";
@@ -219,7 +243,7 @@ describe( "01.01.options.jsdoc2md.spec.js", () => {
     });
     it( "should pass the error on through 'getOptions' (#118)", () => {
         const task = { options: () => ({ index: "docs/api.md" }) };
-        expect(() => { jsdoc2md.getOptions( env.grunt, task ); }).to.throwException(( error ) => {
+        expect(() => { jsdoc2md.getOptions( task ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
           expect( error.message ).to.match( /^Invalid option 'index'/ );
         });
