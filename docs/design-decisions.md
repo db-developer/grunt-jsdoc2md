@@ -197,6 +197,33 @@ these functions.
 **Reason:** Tests use them to check that an entry was skipped without
 parsing the log of Grunt.
 
+### Links between pages follow dmd's file mode with code of their own
+
+**Context:** In directory mode every page is rendered on its own, so dmd
+cannot link to identifiers of other pages. After rendering,
+`resolveLinks` rewrites these links: `anchorName` repeats the anchor
+formula of dmd (`anchorName` in `dmd/helpers/ddata.js`), and the link
+text of a type follows dmd's `_link`. Repeating the internals of a
+dependency looks fragile.
+
+**Decision:** The task resolves the links with code of its own and
+follows dmd's file mode, with one deliberate deviation: it inserts the
+name of the target with a function, not as a replacement string.
+
+**Reason:** dmd's helpers cannot do the job. `_link` looks up
+identifiers only in the template data of the page being rendered, which
+in directory mode holds that page only. `_link` also inserts the name
+with `input.replace( namepath, linked.name )`, which reads `$$`, `$&`
+and `$'` in the name as replacement patterns, so an identifier `$$` is
+written as `$` (#137). Besides, dmd is no direct dependency of this
+package; it comes with `jsdoc-to-markdown`.
+
+**Consequences:** If an update of dmd changes the anchors or the link
+format, the golden-file test (10.01) fails. On such an update, compare
+`anchorName` and `resolveLinks` with `dmd/helpers/ddata.js`. Once dmd
+fixes the replacement, file mode and directory mode write the same
+names again.
+
 <!-- addendum end -->
 
 ## Feedback
