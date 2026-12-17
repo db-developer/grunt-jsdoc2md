@@ -102,6 +102,26 @@ function loads its own copy of the module and never changes the module it
 got from `require`, or the replacement leaks into later tests. A function
 that another module copied at load time is not affected by a replacement.
 
+### Grunt packages: tests rule out `undefined` and `null` explicitly
+
+**Context:** Tests check the exports of a module and the values it
+returns with a chain of assertions, e.g.
+`expect( x ).not.to.be( undefined )`, `expect( x ).not.to.be( null )`,
+`expect( x ).to.be.a( "function" )`. The type check alone fails for
+`undefined` and `null` as well, so the first two look redundant.
+
+**Decision:** Where a test checks the contract of a module (an export,
+the type of a returned value), it rules out `undefined` and `null` in
+assertions of their own before it checks the type.
+
+**Reason:** The test states which values the contract excludes, not only
+which type it expects. A missing or nulled export reads as a broken
+contract at first sight, and the exclusions still hold if the type check
+is changed later.
+
+**Consequences:** The assertions overlap on purpose. They are not merged
+into the type check.
+
 ### The repository contains `.obsidian/` and `AGENTS.md`
 
 **Context:** The repository contains the folder `.obsidian/`, with the
@@ -162,4 +182,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 15:47 -->
+<!-- template version: 2026-12-17 17:44 -->
