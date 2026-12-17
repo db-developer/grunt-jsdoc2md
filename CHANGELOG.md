@@ -30,7 +30,13 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [4.0.0] - \<date\>
+## [4.0.0] - 2026-12-17
+
+4.0.0 follows 3.0.0 after only a few days. The version is chosen by the
+versioning policy in [README.md](README.md#versioning): the changes marked
+**Breaking:** below make the task fail for option values it accepted
+before, so this release has to be a major one, although the extensive
+changes of 3.0.0 are so recent.
 
 ### Added
 
