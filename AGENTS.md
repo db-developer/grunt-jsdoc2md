@@ -8,12 +8,11 @@
   tool call or skill invocation, check that it exists. Never guess tool names.
 - If a tool or skill you need is missing, say so and ask instead of trying a
   substitute.
-- GitHub Copilot (only):
-  - Read source files with the `view` tool. There is no `read_file` tool.
-  - Notes in Obsidian vaults are accessed only with the `obsidian-vault` skill (see section 2).
-- Claude Code (only):
-  - Read source files with the `Read` tool.
-  - Notes in Obsidian vaults are accessed only with the Obsidian CLI (see section 2).
+- All agents: notes in Obsidian vaults are accessed only with the
+  `obsidian-vault` skill (see section 2).
+- GitHub Copilot (only): read source files with the `view` tool. There is no
+  `read_file` tool.
+- Claude Code (only): read source files with the `Read` tool.
 
 ---
 
