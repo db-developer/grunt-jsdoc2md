@@ -1,8 +1,8 @@
 /**
  *  src/lib/index.js: grunt-jsdoc2md
  *
- *  Package interface of grunt-jsdoc2md<br />
- *  All static members of this module are available for 3rd party access.
+ *  Entry module of the bundle, loaded by `tasks/tasks.js`.
+ *  It is not part of the public interface.
  *
  *  @module grunt-jsdoc2md
  *
