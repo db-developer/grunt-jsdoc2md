@@ -1,13 +1,14 @@
 # Dependabot version updates.
 # Once a week, Dependabot opens pull requests for new versions of the npm
-# dependencies and of the GitHub Actions used in the workflows. Minor and
-# patch updates of the devDependencies come in one grouped pull request,
-# major updates one by one. Updates of the runtime dependencies
-# (jsdoc-to-markdown, dmd-readable, dmd-grunt-jsdoc2md) are not grouped:
-# they reach the users of this plugin, so each one comes in its own pull
-# request, and its changelog is checked for breaking changes before the
-# merge. Dependabot pull requests need no issue; they are merged by hand
-# after the CI passes. Nothing is merged automatically.
+# dependencies and of the GitHub Actions used in the workflows. All npm
+# updates, major updates included, come in one grouped pull request: the CI
+# fails as long as a single dependency is outdated, so separate pull requests
+# would block each other. Check the changelogs of major updates before the
+# merge. Dependabot pull requests need no issue. Nothing is merged by GitHub
+# automatically.
+# Dependabot alerts and security updates are off: development tools do not
+# reach the users of the package, and the CI keeps direct runtime
+# dependencies at their latest version.
 
 version: 2
 updates:
@@ -16,9 +17,8 @@ updates:
     schedule:
       interval: weekly
     groups:
-      dev-dependencies:
-        dependency-type: development
-        update-types: [ minor, patch ]
+      npm-dependencies:
+        patterns: [ "*" ]
     commit-message:
       prefix: chore(deps)
 
