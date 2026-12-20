@@ -229,8 +229,10 @@ follows two rules:
   this plugin always loads. A lower minimum would not reach any
   additional user.
 
-Newer Node.js versions are allowed, but the CI does not test them. It runs
-on the minimum version only, on purpose.
+Newer Node.js versions are allowed, but not tested by the CI: for packages
+of this size, maintaining further versions costs
+[one developer](design-decisions.md#one-developer-many-projects) more than
+it brings.
 
 As with outdated dependencies, the project does not build on outdated
 tools: when a Node.js version reaches its end of life, the minimum may
@@ -248,4 +250,4 @@ Please file an issue on
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-20 18:43" } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-20 18:53" } -->
