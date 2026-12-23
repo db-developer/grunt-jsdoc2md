@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [golden](api/index.md#module_golden)

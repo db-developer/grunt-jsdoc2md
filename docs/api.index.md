@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [grunt-jsdoc2md](api/index.md#module_grunt-jsdoc2md)

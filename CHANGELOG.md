@@ -30,6 +30,15 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.1] - \<date\>
+
+### Changed
+
+- The task renders with `dmd-grunt-jsdoc2md` 3.3.0 instead of 3.1.1: the
+  API index lists global symbols, inline links in module descriptions
+  lead to the page of their target, and the index is markdownlint-clean
+  (#203)
+
 ## [4.0.0] - 2026-12-17
 
 4.0.0 follows 3.0.0 after only a few days. The version is chosen by the
