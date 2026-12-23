@@ -94,18 +94,18 @@ local name.
 **Decision:** Every function of a module in `src/lib/` is exported, and
 functions of the same module call each other through `module.exports`.
 
-**Reason:** A test can replace a single function on its own copy of the
-module (loaded with proxyquire) and check the caller in isolation, without
-a file system or a child process behind it. A replacement that throws
-reaches the error branches of the caller, so 100 % coverage needs no
-`istanbul ignore`.
+**Reason:** A test can replace a single function and check the caller in
+isolation, without a file system or a child process behind it. A
+replacement that throws reaches the error branches of the caller, so
+100 % coverage needs no `istanbul ignore`.
 
 **Consequences:** Functions that only serve their own module are exported
 as well. They are not reachable from outside the package: the bundled
 entry module exports only what the package offers. A test that replaces a
-function loads its own copy of the module and never changes the module it
-got from `require`, or the replacement leaks into later tests. A function
-that another module copied at load time is not affected by a replacement.
+function on the module it got from `require` restores the original
+afterwards, or the replacement leaks into later tests. A project that has
+proxyquire may load its own copy of the module instead. A function that
+another module copied at load time is not affected by a replacement.
 
 ### Grunt packages: tests rule out `undefined` and `null` explicitly
 
