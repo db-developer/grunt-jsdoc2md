@@ -31,8 +31,9 @@ the API index across the generated pages (the partial `api`).
 ### [Grunt](https://gruntjs.com/)
 
 The task runner of this repository. It runs linting, tests, coverage,
-build and packaging. The tasks and their order are described in
-[Grunt tasks](grunt.md).
+build and packaging. This entry includes the Grunt plugins in the
+`devDependencies` of `package.json`. The tasks and their order are
+described in [Grunt tasks](grunt.md).
 
 ### [ESLint](https://eslint.org/)
 
