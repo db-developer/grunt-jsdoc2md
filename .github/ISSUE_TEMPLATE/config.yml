@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/db-developer/grunt-jsdoc2md#readme
+    about: The README describes the options and the use of the plugin.
+# template version: 2026-12-23 14:05
