@@ -4,7 +4,7 @@
 # already on npm. It then runs the tests (including check_outdated,
 # ESLint and the coverage thresholds of 100 %; they also generate the API
 # documentation) and the build, packs build/ into dist/ and publishes
-# exactly this package to npm with npm trusted publishing.
+# exactly this package to npm.
 
 name: Release
 
