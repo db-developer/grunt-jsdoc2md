@@ -40,8 +40,8 @@ before making a change.
 1. Open an issue that describes the change, or comment on an existing
    one.
 2. Create a branch for the issue and base your pull request on `master`.
-3. Make sure that `npx grunt test` and `npx grunt coverage` pass (see
-   [Grunt tasks](grunt.md)). Coverage must stay at 100 %.
+3. Make sure that `npx grunt test` passes fully (with linting and coverage
+   included, see [Grunt tasks](grunt.md#one-test-run-with-lint-and-coverage)).
 4. If the issue says so (section "Changelog"), add an entry to `CHANGELOG.md` that references the issue.
 5. Update `README.md` if the change affects the public interface of the
    plugin: the task `jsdoc2md` and its options (see section
