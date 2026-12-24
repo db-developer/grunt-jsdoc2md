@@ -47,16 +47,15 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`, then
-  `nyc_mocha` on `src/test/**/*.spec.js`. Tests and coverage run in one
-  pass.
-- `npx grunt coverage`: the same chain without `check_outdated`; ESLint
-  runs. The thresholds apply per file.
+  `nyc_mocha` on `src/test/**/*.spec.js`; the thresholds apply per file. It
+  is the one test run, with lint and coverage (see `docs/grunt.md`, "One
+  test run with lint and coverage").
 - `npx grunt build`: ESLint, cleans `build/`, copies, writes
   `build/package.json`, Rollup.
 - Instead of the base rule: `npx grunt docs` runs only ESLint; the plugin
-  does not run itself as a Grunt task here. `npx grunt test` (or `coverage`)
-  regenerates `docs/api/` and `docs/api.index.md` from `src/lib/`. Run it
-  whenever JSDoc comments change.
+  does not run itself as a Grunt task here. `npx grunt test` regenerates
+  `docs/api/` and `docs/api.index.md` from `src/lib/`. Run it whenever JSDoc
+  comments change.
 - `npx grunt dist`: removes `dist/*.tgz`, then `npm pack ./build` into
   `dist/`.
 
