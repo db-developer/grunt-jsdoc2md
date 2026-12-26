@@ -17,6 +17,7 @@
  *  - #92 test: add a golden-file test that compares the complete output with checked-in files
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #255 chore: force LF line endings only for the obsidian configuration
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -85,7 +86,8 @@ describe( "10.01.golden.spec.js", function () {
 
   for ( const file of listFiles( EXPECTED )) {
         it( `should write '${ file }' as expected (#92)`, function () {
-            const expected = fs.readFileSync( `${ EXPECTED }/${ file }`, "utf-8" );
+            // a checkout on Windows may have CRLF, the task always writes LF (#255)
+            const expected = fs.readFileSync( `${ EXPECTED }/${ file }`, "utf-8" ).replace( /\r\n/g, "\n" );
             const actual   = fs.readFileSync( `${ ACTUAL   }/${ file }`, "utf-8" );
             expect( firstDifference( file, actual, expected )).to.be( undefined );
         });

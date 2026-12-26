@@ -1,1 +1,2 @@
-* text=auto eol=lf
+* text=auto
+.obsidian/** text=auto eol=lf
