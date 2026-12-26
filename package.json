@@ -47,7 +47,7 @@
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-copy": "^1.0.0",
     "grunt-eslint": "^27.0.0",
-    "grunt-jsonfile": "^3.0.0",
+    "grunt-jsonfile": "^4.0.0",
     "grunt-mkdir": "^1.1.0",
     "grunt-nyc-mocha": "^2.0.2",
     "grunt-rollup": "^12.0.0",
