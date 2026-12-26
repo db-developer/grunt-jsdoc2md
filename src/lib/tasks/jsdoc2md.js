@@ -1100,14 +1100,20 @@ module.exports.dropPages = function dropPages( tree, destination, trees ) {
 }
 
 /**
- *  Check that all outputs of a target have different paths (#259).
+ *  Check that all outputs of a target have different paths (#259) and that
+ *  none of them overwrites a source of the target (#286).
  *
  *  The outputs are the pages of the directory entries, the files of the
  *  file entries and, if an entry renders to a directory and
  *  `options.index` is not `false`, the API index. Two outputs with the
  *  same path would overwrite each other. Paths are compared ignoring case,
  *  like the page names in `namePages`. Entries without sources write
- *  nothing and are ignored. Nothing is written.
+ *  nothing and are ignored, but their `dest` has to be a string as well.
+ *  Nothing is written.
+ *
+ *  An output has the path of a source for example if Grunt expands an entry
+ *  with `expand: true` and without `dest`: it uses the path of the source
+ *  as `dest`.
  *
  *  A page that several entries render from the same source is one output;
  *  `dropPages` makes sure that it is rendered once (#284).
@@ -1124,20 +1130,31 @@ module.exports.dropPages = function dropPages( tree, destination, trees ) {
  *    The effective task options.
  *
  *  @throws {TypeError}
- *    If `files` is not an Array.
+ *    If `files` is not an Array, or if the `dest` of an entry is not a
+ *    string.
  *
  *  @throws {Error}
  *    If two outputs have the same path; the message names the path and
- *    both origins. Also the errors of `tree`.
+ *    both origins. If an output has the path of a source; the message names
+ *    both. Also the errors of `tree`.
  */
 module.exports.checkOutputs = function checkOutputs( grunt, files, options ) {
   if ( ! Array.isArray( files )) {
        throw new TypeError( `Invalid files: expected an Array, got ${ files }` );
   }
+  for ( const { src, dest } of files ) {
+        if ( typeof dest === "string" ) { continue; }
+        const entry = ( src && src.length ) ? `the files entry with the source "${ src[ 0 ] }"` : "a files entry without sources";
+        throw new TypeError( `Invalid dest of ${ entry }: expected a string, got ${ dest }` );
+  }
   const outputs = new Map();  // origin of every output (and source of a page) by its path in lower case
   const keyOf   = ( file ) => pathmodule.resolve( file ).toLowerCase();
+  const sources = new Map( files.flatMap(({ src }) => src || [ ]).map(( src ) => [ keyOf( src ), src ]));
   const add     = ( file, origin, source ) => {
     const key   = keyOf( file );
+    if ( sources.has( key )) {
+         throw new Error( `Invalid output: ${ origin } would overwrite the source "${ sources.get( key ) }"` );
+    }
     const first = outputs.get( key );
     if ( first ) {
          if ( source && ( first.source === source )) { return; }  // the same page once more (#284)
@@ -1171,8 +1188,8 @@ module.exports.checkOutputs = function checkOutputs( grunt, files, options ) {
  *  Run the task for all `files` entries of a target.
  *
  *  Reads the effective options (`optsmodule.get`) and checks with
- *  `checkOutputs` that no output overwrites another one (#259); if one
- *  does, nothing is rendered. Then it renders the `files` entries (Grunt
+ *  `checkOutputs` that no output overwrites another one (#259) or a source
+ *  (#286); if one does, nothing is rendered. Then it renders the `files` entries (Grunt
  *  files array format,
  *  https://gruntjs.com/configuring-tasks#files-array-format) one after
  *  another, in their order, with `get`. Then it resolves the references

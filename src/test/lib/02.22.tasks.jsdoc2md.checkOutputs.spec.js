@@ -10,11 +10,14 @@
  *    the same path, and names the path and both origins
  *  - Accepts targets whose outputs have different paths, and a source that
  *    several entries render to the same page (#284)
+ *  - Throws if 'dest' is not a string, or if an output has the path of a
+ *    source of the target (#286)
  *
  *//*
  *  Issues:
  *  - #259 fix: outputs of a target with the same path overwrite each other silently
  *  - #284 fix: a source in two files entries with the same page fails the task
+ *  - #286 fix: a files entry without dest fails unclearly or overwrites its source
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -74,6 +77,58 @@ describe( "02.22.tasks.jsdoc2md.checkOutputs.spec.js", function () {
               });
           });
     }
+  });
+
+  describe( "Missing or invalid 'dest'", function () {
+    for ( const value of [ null, undefined, 5, [ "out/" ]]) {
+          it( `should throw a TypeError if 'dest' is ${ JSON.stringify( value ) } (#286)`, function () {
+              expect(() => { jsdoc2mdTask.checkOutputs( createGrunt(), [{ src: [ "src/a.js", "src/b.js" ], dest: value }], { index: false }); }).to.throwException(( error ) => {
+                expect( error ).to.be.a( TypeError );
+                expect( error.message ).to.be( `Invalid dest of the files entry with the source "src/a.js": expected a string, got ${ value }` );
+              });
+          });
+          it( `should throw a TypeError if 'dest' of an entry without sources is ${ JSON.stringify( value ) } (#286)`, function () {
+              for ( const src of [[ ], null, undefined ]) {
+                    expect(() => { jsdoc2mdTask.checkOutputs( createGrunt(), [{ src, dest: value }], { index: false }); }).to.throwException(( error ) => {
+                      expect( error ).to.be.a( TypeError );
+                      expect( error.message ).to.be( `Invalid dest of a files entry without sources: expected a string, got ${ value }` );
+                    });
+              }
+          });
+    }
+
+    it( "should check the 'dest' of every entry (#286)", function () {
+        expect(() => { jsdoc2mdTask.checkOutputs( createGrunt(), [{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "src/b.js" ]}], { index: false }); }).to.throwException(( error ) => {
+          expect( error.message ).to.contain( '"src/b.js"' );
+        });
+    });
+  });
+
+  describe( "Outputs with the path of a source", function () {
+    it( "should throw if a single file has the path of its source (#286)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "src/a.js" }], false,
+          'Invalid output: the file of "src/a.js" would overwrite the source "src/a.js"' );
+    });
+
+    it( "should throw if a single file has the path of a source of a later entry (#286)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "src/b.js" }, { src: [ "src/b.js" ], dest: "out/" }], false,
+          'Invalid output: the file of "src/a.js" would overwrite the source "src/b.js"' );
+    });
+
+    it( "should throw if a page has the path of its source (#286)", function () {
+        expectCollision([{ src: [ "docs/a.md" ], dest: "docs/" }], false,
+          'Invalid output: the page of "docs/a.md" would overwrite the source "docs/a.md"' );
+    });
+
+    it( "should throw if the API index has the path of a source (#286)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "out/" }], { dest: "src/a.js" },
+          'Invalid output: the API index would overwrite the source "src/a.js"' );
+    });
+
+    it( "should ignore case and the spelling of the paths (#286)", function () {
+        expectCollision([{ src: [ "./src/lib/../a.js" ], dest: "SRC/A.js" }], false,
+          'Invalid output: the file of "./src/lib/../a.js" would overwrite the source "./src/lib/../a.js"' );
+    });
   });
 
   describe( "Colliding outputs", function () {
