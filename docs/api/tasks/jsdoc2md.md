@@ -704,7 +704,10 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  Grunt ignores a Promise returned by a task function. The created
 >  function therefore marks itself as asynchronous with `this.async()`
 >  and finishes the task only after `run` has settled: with `done()` if
->  it resolves, with `done( false )` after logging the error if it rejects.
+>  it resolves, with `done( error )` if it rejects. Grunt then reports the
+>  message of the error and, with `--stack`, its stack trace (#288). A
+>  value that is no Error is wrapped in one, because Grunt would take e.g.
+>  `done( undefined )` for a success.
 >  The value `run` resolves (see `runTask`) is discarded: Grunt does not
 >  use the value of a task.
 
@@ -728,8 +731,8 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  This function sets up a multitask under the configured task name and description.
 >  The task function comes from `createTaskFunction`: it delegates to
 >  `runTask`, which handles all file targets configured in the Grunt task,
->  and lets Grunt wait until the run has finished. A failed run is logged
->  and fails the task.
+>  and lets Grunt wait until the run has finished. A failed run fails the
+>  task with its error.
 
 
 | Param | Type | Description |

@@ -10,6 +10,7 @@
  *  - #84 chore: align file headers, copyright years and semicolons
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
+ *  - #288 fix: the stack trace of a failed task is lost, also with --stack
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -158,7 +159,7 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
            })
           .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects (#6)", function ( done ) {
+    it( "should pass the error to 'done' without logging it if 'run' rejects (#288)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -167,11 +168,28 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
         deferred.reject( failure );
         t.finished
           .then(( args ) => {
-                  expect( args         ).to.eql( [ false   ] );
-                  expect( grunt.errors ).to.eql( [ failure ] );
+                  expect( args.length  ).to.be( 1       );
+                  expect( args[ 0 ]    ).to.be( failure );
+                  expect( grunt.errors ).to.eql( [ ]    ); // Grunt reports the error
                   done();
            })
           .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null, "render failed" ].forEach(( value ) => {
+      it( `should pass an Error to 'done' if 'run' rejects with ${ JSON.stringify( value ) } (#288)`, function ( done ) {
+          const deferred = deferredrun();
+          const t        = taskstub();
+          jsdoc2mdTask.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
+          deferred.reject( value );
+          t.finished
+            .then(( args ) => {
+                    expect( args.length       ).to.be( 1 );
+                    expect( args[ 0 ]         ).to.be.an( Error );
+                    expect( args[ 0 ].message ).to.be( String( value ));
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
     });
   });
 
@@ -190,7 +208,8 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
         // the task stub has neither options nor files, so the real 'runTask' rejects
         t.finished
           .then(( args ) => {
-                  expect( args ).to.eql( [ false ] );
+                  expect( args.length ).to.be( 1 );
+                  expect( args[ 0 ]   ).to.be.an( Error );
                   done();
            })
           .catch(( error ) => { done( error ); });
