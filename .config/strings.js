@@ -11,6 +11,7 @@ module.exports = {
   BUILDRO:      "rollup_build",
   CHKOUTDATED:  "check_outdated",
   CALL_NPM:     "call_npm",
+  CALL_ROLLUP:  "call_rollup",
   CLEAN:        "clean",
   CONF:         "conf",
   CONFIG:       "config",

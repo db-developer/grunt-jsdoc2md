@@ -12,7 +12,7 @@ module.exports = function ( grunt, options ) {
     },
     target: [
       GRUNTFILE,
-      `${ options.CONFDIR }/**/*.js`,
+      `${ options.CONFDIR }/**/*.{js,cjs}`,
       `${ options.SRCDIR  }/**/*.js`,
       `!${ options.SRCDIR }/**/*.xxxx.js`
     ]

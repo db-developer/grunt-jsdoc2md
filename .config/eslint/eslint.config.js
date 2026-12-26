@@ -42,7 +42,7 @@ module.exports = [
   // tool and grunt configuration: run in Node.js; load-grunt-config calls
   // every task configuration with ( grunt, options ), used or not
   {
-    files: [ "Gruntfile.js", ".config/**/*.js" ],
+    files: [ "Gruntfile.js", ".config/**/*.{js,cjs}" ],
     languageOptions: {
       globals: { ...globals.node }
     },
