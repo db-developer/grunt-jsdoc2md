@@ -355,9 +355,6 @@ module.exports.flattenTree = async function flattenTree( grunt, task, tree, data
  *    `flattenTree`, jsdoc-to-markdown or of writing the file.
  */
 module.exports.renderApiIndex = async function renderApiIndex( grunt, task, file, options, dsttree ) {
-  // Handlebars caches compiled templates in the system temp directory (on
-  // Windows C:\Users\<username>\AppData\Local\Temp). If a changed template
-  // has no effect while debugging, clear that directory before rerunning.
   const data        = await module.exports.flattenTree( grunt, task, dsttree, Promise.resolve([ ]));
 
   let   template;
