@@ -14,6 +14,21 @@
  *  - Passes neither `index` nor `markdownlint` to jsdoc-to-markdown (#88)
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #26 Generated Markdown is not markdownlint-clean
+ *  - #27 Normalize the line endings of the generated Markdown
+ *  - #60 test: 00.11 checks run outside of it, 02.02 writes test.md into the project root
+ *  - #46 render parses the sources twice
+ *  - #52 chore: fix outdated test headers, SCRITPSDIR typo and release step name
+ *  - #80 docs: document the values that filesToDirectory, filesToFile, get and runTask resolve
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #88 fix: keep the task options index and markdownlint away from jsdoc-to-markdown
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #194 test: use explicit Promise chains instead of async tests
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -24,7 +39,6 @@
  */
 "use strict";
 
-const assert          = require( "node:assert" );
 const fs              = require( "node:fs" );
 const path            = require( "node:path" );
 const expect          = require( "expect.js" );
@@ -59,54 +73,66 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
     gruntMockModule.restore();
   });
 
-  it( "02.02.tasks.jsdoc2md.render.shouldExportFunction", function () {
+  it( "02.02.tasks.jsdoc2md.render.shouldExportFunction (initial implementation)", function () {
       expect( jsdoc2mdTask.render ).to.be.a( "function" );
   });
 
-  it( "02.02.tasks.jsdoc2md.render.validFileset", async function () {
+  it( "02.02.tasks.jsdoc2md.render.validFileset (initial implementation)", function ( done ) {
       const fileset  = { file: "src/test/tmp/02.02.valid.md", dest: "02.02.valid.md", path: "rel/path" };
       const options  = { files: [ "src/file.js" ], template: "{{>api}}" };
       const fakeTask = { };
 
       fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
-      await jsdoc2mdTask.render( grunt, fakeTask, options, fileset );
-
-      expect( gruntMockModule.state.logs.ok.length ).to.be.greaterThan( 0 );
-      expect( gruntMockModule.state.logs.ok[ 0 ]).to.match( /writing/ );
-      expect( fs.existsSync( fileset.file )).to.be( true );
+      jsdoc2mdTask.render( grunt, fakeTask, options, fileset )
+        .then(() => {
+                expect( gruntMockModule.state.logs.ok.length ).to.be.greaterThan( 0 );
+                expect( gruntMockModule.state.logs.ok[ 0 ]).to.match( /writing/ );
+                expect( fs.existsSync( fileset.file )).to.be( true );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.appendsMarkdownlintDirective (#26)", async function () {
+  it( "02.02.tasks.jsdoc2md.render.appendsMarkdownlintDirective (#26)", function ( done ) {
       const fileset = { file: "src/test/tmp/02.02.directive.md", dest: "02.02.directive.md", path: "rel/path" };
       const options = { files: [ "src/file.js" ], markdownlint: true };
 
       fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
-      await jsdoc2mdTask.render( grunt, { }, options, fileset );
-
-      expect( fs.readFileSync( fileset.file, "utf-8" ))
-        .to.be( "rendered content\n\n<!-- markdownlint-disable-file -->\n" );
+      jsdoc2mdTask.render( grunt, { }, options, fileset )
+        .then(() => {
+                expect( fs.readFileSync( fileset.file, "utf-8" ))
+                  .to.be( "rendered content\n\n<!-- markdownlint-disable-file -->\n" );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.withoutMarkdownlintDirective (#26)", async function () {
+  it( "02.02.tasks.jsdoc2md.render.withoutMarkdownlintDirective (#26)", function ( done ) {
       const fileset = { file: "src/test/tmp/02.02.nodirective.md", dest: "02.02.nodirective.md", path: "rel/path" };
       const options = { files: [ "src/file.js" ], markdownlint: false };
 
       fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
-      await jsdoc2mdTask.render( grunt, { }, options, fileset );
-
-      expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "rendered content" );
+      jsdoc2mdTask.render( grunt, { }, options, fileset )
+        .then(() => {
+                expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "rendered content" );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.resolvesUndefined (#80)", async function () {
+  it( "02.02.tasks.jsdoc2md.render.resolvesUndefined (#80)", function ( done ) {
       const fileset = { file: "src/test/tmp/02.02.80.resolved.md", dest: "02.02.80.resolved.md", path: "rel/path" };
 
       fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
-      const result = await jsdoc2mdTask.render( grunt, { }, { files: [ "src/file.js" ]}, fileset );
-
-      expect( result ).to.be( undefined );
+      jsdoc2mdTask.render( grunt, { }, { files: [ "src/file.js" ]}, fileset )
+        .then(( result ) => {
+                expect( result ).to.be( undefined );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.normalizesLineEndings (#27)", async function () {
+  it( "02.02.tasks.jsdoc2md.render.normalizesLineEndings (#27)", function ( done ) {
       const crlfJsdoc = {
         getTemplateData: async () => [{ meta: { }}],
         render:          async () => "line 1\r\n> line 2\r> line 3\r\n"
@@ -121,25 +147,28 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
       const fileset = { file: "src/test/tmp/02.02.eol.md", dest: "02.02.eol.md", path: "rel/path" };
 
       fs.mkdirSync( path.dirname( fileset.file ), { recursive: true });
-      await jsdoc2md.render( grunt, { }, { files: [ "src/file.js" ], markdownlint: false }, fileset );
-
-      expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "line 1\n> line 2\n> line 3\n" );
+      jsdoc2md.render( grunt, { }, { files: [ "src/file.js" ], markdownlint: false }, fileset )
+        .then(() => {
+                expect( fs.readFileSync( fileset.file, "utf-8" )).to.be( "line 1\n> line 2\n> line 3\n" );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.invalidFileset", async function () {
+  it( "02.02.tasks.jsdoc2md.render.invalidFileset (initial implementation)", function ( done ) {
       const fakeTask  = { };
       const badValues = [ undefined, null, "Bullshit" ];
 
-      for ( const val of badValues ) {
-            await assert.rejects(
-              async () => jsdoc2mdTask.render( grunt, fakeTask, { files: [ ]}, val ),
-              /./,
-              `Should reject for fileset=${ val }`
-            );
-      }
+      Promise.all( badValues.map(( val ) => {
+        return jsdoc2mdTask.render( grunt, fakeTask, { files: [ ]}, val )
+                 .then(() => { throw new Error( `Should be rejected for fileset=${ val }!` ); },
+                       ( error ) => { expect( error ).to.be.a( TypeError ); });
+      }))
+        .then(() => { done(); })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.undefinedOptions", async function () {
+  it( "02.02.tasks.jsdoc2md.render.undefinedOptions (initial implementation)", function ( done ) {
       const errorJsdoc = {
         getTemplateData: async () => [{ meta: { }}],
         render:          async () => "rendered"
@@ -154,19 +183,25 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
       const fileset  = { file: "test2.md", dest: "test2.md", path: "rel/path2" };
       const fakeTask = { };
 
-      await assert.rejects(
-        async () => jsdoc2md.render( grunt, fakeTask, undefined, fileset ),
-        TypeError
-      );
+      jsdoc2md.render( grunt, fakeTask, undefined, fileset )
+        .then(() => { done( new Error( "Should be rejected!" )); },
+              ( error ) => {
+                expect( error ).to.be.a( TypeError );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "02.02.tasks.jsdoc2md.render.nullOptions", async function () {
+  it( "02.02.tasks.jsdoc2md.render.nullOptions (#46)", function ( done ) {
       const fileset = { file: "src/test/tmp/02.02.null.md", dest: "02.02.null.md", path: "rel/path" };
 
-      await assert.rejects(
-        async () => jsdoc2mdTask.render( grunt, { }, null, fileset ),
-        TypeError
-      );
+      jsdoc2mdTask.render( grunt, { }, null, fileset )
+        .then(() => { done( new Error( "Should be rejected!" )); },
+              ( error ) => {
+                expect( error ).to.be.a( TypeError );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
   describe( "Rendering from the template data (#46)", function () {
@@ -196,72 +231,93 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
 
     before( function () { fs.mkdirSync( "src/test/tmp", { recursive: true }); });
 
-    it( "should parse the sources only once", async function () {
+    it( "should parse the sources only once (#46)", function ( done ) {
         const { module, calls } = load([{ meta: { }}]);
 
-        await module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "once" ));
-
-        expect( calls.getTemplateData.length ).to.be( 1 );
-        expect( calls.render.length ).to.be( 1 );
+        module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "once" ))
+          .then(() => {
+                  expect( calls.getTemplateData.length ).to.be( 1 );
+                  expect( calls.render.length ).to.be( 1 );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should pass the enriched template data to render", async function () {
+    it( "should pass the enriched template data to render (#46)", function ( done ) {
         const { module, calls } = load([{ meta: { }}]);
         const fs46 = fileset( "data" );
 
-        await module.render( grunt, { }, { files: [ "src/file.js" ]}, fs46 );
-
-        expect( calls.render[ 0 ].data ).to.be( fs46.data );
-        expect( calls.render[ 0 ].data[ 0 ].meta.href ).to.be( "rel/path/02.02.46.data.md" );
+        module.render( grunt, { }, { files: [ "src/file.js" ]}, fs46 )
+          .then(() => {
+                  expect( calls.render[ 0 ].data ).to.be( fs46.data );
+                  expect( calls.render[ 0 ].data[ 0 ].meta.href ).to.be( "rel/path/02.02.46.data.md" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should pass all other options to render", async function () {
+    it( "should pass all other options to render (#46)", function ( done ) {
         const { module, calls } = load([{ meta: { }}]);
 
-        await module.render( grunt, { }, { files: [ "src/file.js" ], template: "{{>api}}", "heading-depth": 2 }, fileset( "opts" ));
-
-        expect( calls.render[ 0 ].template ).to.be( "{{>api}}" );
-        expect( calls.render[ 0 ][ "heading-depth" ]).to.be( 2 );
+        module.render( grunt, { }, { files: [ "src/file.js" ], template: "{{>api}}", "heading-depth": 2 }, fileset( "opts" ))
+          .then(() => {
+                  expect( calls.render[ 0 ].template ).to.be( "{{>api}}" );
+                  expect( calls.render[ 0 ][ "heading-depth" ]).to.be( 2 );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should not add data to the options of the caller", async function () {
+    it( "should not add data to the options of the caller (#46)", function ( done ) {
         const { module } = load([{ meta: { }}]);
         const options    = { files: [ "src/file.js" ]};
 
-        await module.render( grunt, { }, options, fileset( "nomutation" ));
-
-        expect( options ).to.eql({ files: [ "src/file.js" ]});
+        module.render( grunt, { }, options, fileset( "nomutation" ))
+          .then(() => {
+                  expect( options ).to.eql({ files: [ "src/file.js" ]});
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should keep template data elements without meta unchanged", async function () {
+    it( "should keep template data elements without meta unchanged (#46)", function ( done ) {
         const { module, calls } = load([{ id: "nometa" }, { meta: { }}]);
 
-        await module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "nometa" ));
-
-        expect( calls.render[ 0 ].data[ 0 ]).to.eql({ id: "nometa" });
-        expect( calls.render[ 0 ].data[ 1 ].meta.destfilename ).to.be( "02.02.46.nometa.md" );
+        module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "nometa" ))
+          .then(() => {
+                  expect( calls.render[ 0 ].data[ 0 ]).to.eql({ id: "nometa" });
+                  expect( calls.render[ 0 ].data[ 1 ].meta.destfilename ).to.be( "02.02.46.nometa.md" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should render empty template data from the data, without parsing again", async function () {
+    it( "should render empty template data from the data, without parsing again (#46)", function ( done ) {
         const { module, calls } = load([ ]);
 
-        await module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "empty" ));
-
-        expect( calls.getTemplateData.length ).to.be( 1 );
-        expect( calls.render[ 0 ].data ).to.eql([ ]);
+        module.render( grunt, { }, { files: [ "src/file.js" ]}, fileset( "empty" ))
+          .then(() => {
+                  expect( calls.getTemplateData.length ).to.be( 1 );
+                  expect( calls.render[ 0 ].data ).to.eql([ ]);
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should write the same page as rendering from the sources", async function () {
+    it( "should write the same page as rendering from the sources (#46)", function ( done ) {
         this.timeout( 30000 );
         const real    = require( "jsdoc-to-markdown" );
         const module  = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
         const options = { files: [ "src/lib/log.js" ], markdownlint: false };
         const fs46    = fileset( "real" );
 
-        await module.render( grunt, { }, options, fs46 );
-
-        const expected = module.normalizeLineEndings( await real.render({ files: [ "src/lib/log.js" ]}));
-        expect( fs.readFileSync( fs46.file, "utf-8" )).to.be( expected );
+        module.render( grunt, { }, options, fs46 )
+          .then(() => real.render({ files: [ "src/lib/log.js" ]}))
+          .then(( rendered ) => {
+                  expect( fs.readFileSync( fs46.file, "utf-8" )).to.be( module.normalizeLineEndings( rendered ));
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 
@@ -291,35 +347,44 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
 
     before( function () { fs.mkdirSync( "src/test/tmp", { recursive: true }); });
 
-    it( "should pass neither 'index' nor 'markdownlint' to getTemplateData and render", async function () {
+    it( "should pass neither 'index' nor 'markdownlint' to getTemplateData and render (#88)", function ( done ) {
         const { module, calls } = load();
 
-        await module.render( grunt, { }, options( true ), fileset( "passed" ));
-
-        for ( const passed of [ calls.getTemplateData[ 0 ], calls.render[ 0 ]]) {
-              expect( passed ).not.to.have.property( "index" );
-              expect( passed ).not.to.have.property( "markdownlint" );
-              expect( passed.files  ).to.eql([ "src/file.js" ]);
-              expect( passed.plugin ).to.eql([ "dmd-readable" ]);
-        }
+        module.render( grunt, { }, options( true ), fileset( "passed" ))
+          .then(() => {
+                  for ( const passed of [ calls.getTemplateData[ 0 ], calls.render[ 0 ]]) {
+                        expect( passed ).not.to.have.property( "index" );
+                        expect( passed ).not.to.have.property( "markdownlint" );
+                        expect( passed.files  ).to.eql([ "src/file.js" ]);
+                        expect( passed.plugin ).to.eql([ "dmd-readable" ]);
+                  }
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should append the markdownlint directive if 'markdownlint' is true", async function () {
+    it( "should append the markdownlint directive if 'markdownlint' is true (#88)", function ( done ) {
         const { module } = load();
         const fs88       = fileset( "lint" );
 
-        await module.render( grunt, { }, options( true ), fs88 );
-
-        expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered\n\n<!-- markdownlint-disable-file -->\n" );
+        module.render( grunt, { }, options( true ), fs88 )
+          .then(() => {
+                  expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered\n\n<!-- markdownlint-disable-file -->\n" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
 
-    it( "should not append the markdownlint directive if 'markdownlint' is false", async function () {
+    it( "should not append the markdownlint directive if 'markdownlint' is false (#88)", function ( done ) {
         const { module } = load();
         const fs88       = fileset( "nolint" );
 
-        await module.render( grunt, { }, options( false ), fs88 );
-
-        expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered" );
+        module.render( grunt, { }, options( false ), fs88 )
+          .then(() => {
+                  expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 });
