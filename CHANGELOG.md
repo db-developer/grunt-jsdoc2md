@@ -30,24 +30,12 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [5.0.2] - \<date\>
-
-### Added
-
-- No additions yet
+## [5.0.2] - 2026-12-26
 
 ### Changed
 
 - The README describes which leading directories of the sources are left out
   of the output, and that pages of moved or deleted sources stay (#267)
-
-### Deprecated
-
-- No deprecations yet
-
-### Removed
-
-- No removals yet
 
 ### Fixed
 
@@ -67,10 +55,6 @@ This file records every change that affects users of the package, including chan
 - The README says that the example in the section "usage" is a configuration
   file for `load-grunt-config`, and how to use it without; copied into a
   `Gruntfile.js`, it configures no task (#268)
-
-### Security
-
-- No security fixes yet
 
 ## [5.0.1] - 2026-12-26
 
