@@ -21,9 +21,10 @@
   "keywords": [
     "grunt",
     "gruntplugin",
-    "git",
     "jsdoc",
-    "markdown"
+    "jsdoc2md",
+    "markdown",
+    "documentation"
   ],
   "files": [
     "AI.md",
