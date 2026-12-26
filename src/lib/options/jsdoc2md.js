@@ -58,13 +58,13 @@ const _PLUGINS = [ "dmd-readable", "dmd-grunt-jsdoc2md" ];
  *  Error message for an invalid task option `plugin` (#47).
  *  @ignore
  */
-const MSG_INVALID_PLUGIN = "Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got";
+const MSG_INVALID_PLUGIN = "Invalid value for option 'plugin': expected a non-empty string or an array of non-empty strings, got";
 
 /**
  *  Error message for an invalid task option `index` (#118).
  *  @ignore
  */
-const MSG_INVALID_INDEX = "Invalid option 'index': expected false, true, null, undefined or an object, got";
+const MSG_INVALID_INDEX = "Invalid value for option 'index': expected false, true, null, undefined or an object, got";
 
 /**
  *  Error message for an invalid property of the task option `index` (#118).
@@ -76,7 +76,7 @@ const MSG_INVALID_INDEX_VALUE = "expected a non-empty string, got";
  *  Error message for an invalid task option `markdownlint` (#127).
  *  @ignore
  */
-const MSG_INVALID_MARKDOWNLINT = "Invalid option 'markdownlint': expected false, true, null or undefined, got";
+const MSG_INVALID_MARKDOWNLINT = "Invalid value for option 'markdownlint': expected false, true, null or undefined, got";
 
 /**
  *  Compute effective API index options for documentation generation.
@@ -132,7 +132,7 @@ module.exports.getIndexOptions = function getIndexOptions( options ) {
         const value = options[ key ];
         if (( value === undefined ) || ( value === null )) { continue; }
         if (( typeof value !== "string" ) || ( value.length === 0 )) {
-             throw new TypeError( `Invalid option 'index.${ key }': ${ MSG_INVALID_INDEX_VALUE } ${ utilmodule.inspect( value ) }` );
+             throw new TypeError( `Invalid value for option 'index.${ key }': ${ MSG_INVALID_INDEX_VALUE } ${ utilmodule.inspect( value ) }` );
         }
         retval[ key ] = value;
   }

@@ -42,6 +42,9 @@ This file records every change that affects users of the package, including chan
   instead of `git`, which did not describe the plugin (#201)
 - The homepage of the package is <https://www.slashlib.org/grunt-jsdoc2md>
   (#183)
+- The error message for an invalid value of the options `index`,
+  `markdownlint` and `plugin` begins with `Invalid value for option`
+  instead of `Invalid option`: the value is invalid, not the option (#191)
 
 ## [4.0.0] - 2026-12-17
 
