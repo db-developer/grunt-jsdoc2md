@@ -34,6 +34,8 @@ Output of `npx grunt <task>:<target> --verbose`:
 
 - Plugin version:
 - Grunt version (`npx grunt --version`):
+- Versions of the packages that generate the documentation
+  (`npm ls jsdoc-to-markdown dmd-grunt-jsdoc2md dmd-readable`):
 - Node.js version (`node --version`):
 - Operating system:
 
