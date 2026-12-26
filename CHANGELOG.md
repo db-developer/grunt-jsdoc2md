@@ -30,24 +30,12 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [5.0.1] - \<date\>
-
-### Added
-
-- No additions yet
+## [5.0.1] - 2026-12-26
 
 ### Changed
 
 - The README no longer advises to clear the system temp directory if a
   changed template has no effect: the task never renders from a cache (#246)
-
-### Deprecated
-
-- No deprecations yet
-
-### Removed
-
-- No removals yet
 
 ### Fixed
 
@@ -57,10 +45,6 @@ This file records every change that affects users of the package, including chan
 - If the API index is written to the directory of the pages (e.g. `dest: "./"`
   with the default `index.dest`), its links lead to the pages: they start
   with `./` instead of `/` (#249)
-
-### Security
-
-- No security fixes yet
 
 ## [5.0.0] - 2026-12-26
 
