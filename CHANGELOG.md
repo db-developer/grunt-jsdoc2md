@@ -51,7 +51,9 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
-- No fixes yet
+- If a target renders to a single file and its option `template` contains the
+  API index (`{{>api}}`), the links of the index lead to the anchors of the
+  page instead of `undefined/undefined` (#248)
 
 ### Security
 

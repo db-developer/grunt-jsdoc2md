@@ -12,6 +12,7 @@
  *  - Calls render with correct parameters
  *  - Returns Promise
  *  - Resolves `true` when it skips an entry, the value of render after rendering (#80)
+ *  - Links of an API index in the template lead to the anchors of the page (#248)
  *
  *//*
  *  Issues:
@@ -23,6 +24,7 @@
  *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
+ *  - #248 fix: the API index links to "undefined/undefined" in file mode
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -34,6 +36,7 @@
  */
 "use strict";
 
+const fs         = require( "node:fs" );
 const path       = require( "node:path" );
 const expect     = require( "expect.js" );
 const proxyquire = require( "proxyquire" );
@@ -167,6 +170,29 @@ describe( "02.10.tasks.jsdoc2md.filesToFile.spec.js", function () {
                 expect( args[ 0 ]).to.be( grunt );
                 expect( args[ 1 ]).to.have.property( "name", "task" );
                 expect( args[ 3 ]).to.eql({ file: file.dest });
+                done();
+         })
+        .catch(( error ) => { done( error ); });
+  });
+
+  it( "should link an API index in the template to the anchors of the page (#248)", function ( done ) {
+      this.timeout( 30000 );
+      const module  = proxyquire( "../../lib/tasks/jsdoc2md.js", { });  // with the real render
+      const file    = {
+        src:  [ "src/test/templates/golden/src/shapes/circle.js", "src/test/templates/golden/src/util/math.js" ],
+        dest: "src/test/tmp/02.10.248.md"
+      };
+      const options = { plugin: [ "dmd-readable", "dmd-grunt-jsdoc2md" ], template: "{{>api}}\n{{>main}}" };
+
+      fs.mkdirSync( path.dirname( file.dest ), { recursive: true });
+      module.filesToFile( grunt, { }, file, options )
+        .then(() => {
+                const page    = fs.readFileSync( file.dest, "utf-8" );
+                const anchors = [ ...page.matchAll( /<a name="([^"]+)"/g )].map(( match ) => `#${ match[ 1 ]}` );
+                const links   = [ ...page.matchAll( /(?:\]\(|href=")([^)"]*#module_[^)"]*)/g )].map(( match ) => match[ 1 ]);
+
+                expect( links ).not.to.be.empty();
+                expect( links.filter(( link ) => !anchors.includes( link ))).to.eql([ ]);
                 done();
          })
         .catch(( error ) => { done( error ); });
