@@ -13,6 +13,11 @@
  *  committing it.
  *
  *//*
+ *  Issues:
+ *  - #92 test: add a golden-file test that compares the complete output with checked-in files
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -74,12 +79,12 @@ describe( "10.01.golden.spec.js", function () {
     await jsdoc2mdTask.runTask( env.grunt, task );
   });
 
-  it( "should write exactly the files of the expected output", function () {
+  it( "should write exactly the files of the expected output (#92)", function () {
       expect( listFiles( ACTUAL )).to.eql( listFiles( EXPECTED ));
   });
 
   for ( const file of listFiles( EXPECTED )) {
-        it( `should write '${ file }' as expected`, function () {
+        it( `should write '${ file }' as expected (#92)`, function () {
             const expected = fs.readFileSync( `${ EXPECTED }/${ file }`, "utf-8" );
             const actual   = fs.readFileSync( `${ ACTUAL   }/${ file }`, "utf-8" );
             expect( firstDifference( file, actual, expected )).to.be( undefined );

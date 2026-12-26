@@ -4,6 +4,17 @@
  *  Tests for module.exports.log in lib/log.js
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #60 test: 00.11 checks run outside of it, 02.02 writes test.md into the project root
+ *  - #52 chore: fix outdated test headers, SCRITPSDIR typo and release step name
+ *  - #82 test: remove the coverage exclusions
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -17,13 +28,13 @@ const log       = require( "../../lib/log" );
 
 describe( "00.11.log.spec.js", function () {
   describe( "Testing function 'log' of module 'log'", function () {
-    it( "should log the message without context", function () {
+    it( "should log the message without context (#60)", function () {
         let value;
         const grunt = { log: { error: function( text ) { value = text }}};
         log.log( grunt, "error", "test", "test", "test message" );
         expect( value ).to.be( "[jsdoc2md] test: test — test message" );
     });
-    it( "should log the message with context", function () {
+    it( "should log the message with context (#60)", function () {
         let value;
         const grunt = { log: { error: function( text ) { value = text }}};
         log.log( grunt, "error", "test", "test", "test message", "test context" );

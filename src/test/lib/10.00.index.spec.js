@@ -5,6 +5,17 @@
  *  checks the generated files.
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #19 Test run writes api.md into the project root
+ *  - #26 Generated Markdown is not markdownlint-clean
+ *  - #27 Normalize the line endings of the generated Markdown
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -26,17 +37,17 @@ describe( "10.00.index.spec.js", function () {
   before( async function () { env = await constants.env; });
 
   describe( "Testing exports of module 'index'", function () {
-    it( "Function 'registerMultiTask' should exist", function () {
+    it( "Function 'registerMultiTask' should exist (initial implementation)", function () {
         expect( index.registerMultiTask ).not.to.be( undefined  );
         expect( index.registerMultiTask ).not.to.be( null       );
         expect( index.registerMultiTask ).to.be.a(   "function" );
     });
   });
   describe( "Testing function 'registerMultiTask' of module 'index'", function () {
-    it( "should be callable without arguments", function () {
+    it( "should be callable without arguments (initial implementation)", function () {
         expect(() => { index.registerMultiTask( env.grunt ); }).not.to.throwException();
     });
-    it( "should be runnable.", function( done ) {
+    it( "should be runnable. (initial implementation)", function( done ) {
         this.timeout( 60000 ); // runs all targets of .config/grunt/jsdoc2md.js
         expect(() => { env.grunt.tasks([ values.TASKNAME ], undefined, done ); }).not.to.throwException(( error ) => { console.log( error )});
     });

@@ -12,6 +12,13 @@
  *  - Returns a new object and leaves the input unchanged
  *
  *//*
+ *  Issues:
+ *  - #88 fix: keep the task options index and markdownlint away from jsdoc-to-markdown
+ *  - #139 docs: describe how the option plugin is passed on
+ *  - #141 refactor: drop the unused grunt parameter of getOptions; explain the JSON copy of the index defaults
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -28,7 +35,7 @@ const jsdoc2mdTask  = require( "../../lib/tasks/jsdoc2md" );
 
 describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions.spec.js", function () {
 
-  it( "should export function", function () {
+  it( "should export function (#88)", function () {
       expect( jsdoc2mdTask.jsdoc2mdOptions ).to.be.a( "function" );
   });
 
@@ -39,7 +46,7 @@ describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions.spec.js", function () {
     [ "a number",  42        ]
   ];
   for ( const [ name, value ] of invalid ) {
-        it( `should throw a TypeError if 'options' is ${ name }`, function () {
+        it( `should throw a TypeError if 'options' is ${ name } (#88)`, function () {
             expect(() => { jsdoc2mdTask.jsdoc2mdOptions( value ); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
               expect( error.message ).to.be( `Invalid options: expected an object, got ${ value }` );
@@ -47,18 +54,18 @@ describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions.spec.js", function () {
         });
   }
 
-  it( "should remove the task options 'index' and 'markdownlint'", function () {
+  it( "should remove the task options 'index' and 'markdownlint' (#88)", function () {
       const result = jsdoc2mdTask.jsdoc2mdOptions({ index: { dest: "docs/api.md" }, markdownlint: true, files: [ "a.js" ]});
       expect( result ).not.to.have.property( "index" );
       expect( result ).not.to.have.property( "markdownlint" );
   });
 
-  it( "should remove 'index' and 'markdownlint' whatever their value", function () {
+  it( "should remove 'index' and 'markdownlint' whatever their value (#88)", function () {
       const result = jsdoc2mdTask.jsdoc2mdOptions({ index: false, markdownlint: false });
       expect( result ).to.eql({ });
   });
 
-  it( "should keep every other option, 'plugin' included", function () {
+  it( "should keep every other option, 'plugin' included (#88)", function () {
       const data    = [{ id: "a" }];
       const options = {
         index:           { dest: "docs/api.md" },
@@ -88,14 +95,14 @@ describe( "02.15.tasks.jsdoc2md.jsdoc2mdOptions.spec.js", function () {
       expect( result.plugin ).to.eql([ "dmd-foo", "dmd-readable", "dmd-grunt-jsdoc2md" ]);
   });
 
-  it( "should return a new object and leave 'options' unchanged", function () {
+  it( "should return a new object and leave 'options' unchanged (#88)", function () {
       const options = { index: { dest: "docs/api.md" }, markdownlint: true, files: [ "a.js" ]};
       const result  = jsdoc2mdTask.jsdoc2mdOptions( options );
       expect( result ).not.to.be( options );
       expect( options ).to.eql({ index: { dest: "docs/api.md" }, markdownlint: true, files: [ "a.js" ]});
   });
 
-  it( "should return an empty object for empty options", function () {
+  it( "should return an empty object for empty options (#88)", function () {
       expect( jsdoc2mdTask.jsdoc2mdOptions({ })).to.eql({ });
   });
 });

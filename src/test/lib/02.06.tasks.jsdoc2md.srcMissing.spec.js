@@ -12,6 +12,15 @@
  *  - Returns false for non-array truthy values (contract behavior)
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #52 chore: fix outdated test headers, SCRITPSDIR typo and release step name
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -33,36 +42,36 @@ describe( "02.06.tasks.jsdoc2md.srcMissing.spec.js", function () {
     jsdoc2mdTask = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
   });
 
-  it( "should export function", function () {
+  it( "should export function (initial implementation)", function () {
       expect( jsdoc2mdTask.srcMissing ).to.be.a( "function" );
   });
 
-  it( "should return true if file.src is null", function () {
+  it( "should return true if file.src is null (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { src: null });
       expect( result ).to.be( true );
   });
 
-  it( "should return true if file.src is undefined", function () {
+  it( "should return true if file.src is undefined (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { });
       expect( result ).to.be( true );
   });
 
-  it( "should return true if file.src is an empty array", function () {
+  it( "should return true if file.src is an empty array (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { src: [ ]});
       expect( result ).to.be( true );
   });
 
-  it( "should return false if file.src is a non-empty array", function () {
+  it( "should return false if file.src is a non-empty array (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { src: [ "a.js" ]});
       expect( result ).to.be( false );
   });
 
-  it( "should return false if file.src is not an array but truthy", function () {
+  it( "should return false if file.src is not an array but truthy (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { src: "a.js" });
       expect( result ).to.be( false );
   });
 
-  it( "should return false if file.src is an object", function () {
+  it( "should return false if file.src is an object (initial implementation)", function () {
       const result = jsdoc2mdTask.srcMissing({ }, { src: { }});
       expect( result ).to.be( false );
   });

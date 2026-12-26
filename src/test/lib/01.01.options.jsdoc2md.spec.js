@@ -4,6 +4,24 @@
  *  Tests for lib/options/jsdoc2md.js
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #26 Generated Markdown is not markdownlint-clean
+ *  - #47 getPlugins spreads a string plugin option into characters
+ *  - #52 chore: fix outdated test headers, SCRITPSDIR typo and release step name
+ *  - #82 test: remove the coverage exclusions
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #107 Clarify default behavior of options.index and output path across docs
+ *  - #118 Invalid values of options.index silently fall back to api.md
+ *  - #127 Invalid values of options.markdownlint silently append the directive
+ *  - #141 refactor: drop the unused grunt parameter of getOptions; explain the JSON copy of the index defaults
+ *  - #143 test: drop the pre-Node-16 error message and the console output in the getOptions test
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #191 fix: the error message for invalid option values names the value
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -23,29 +41,29 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
   before( async function () { env = await constants.env; });
 
   describe( "Testing exports of module 'options/jsdoc2md'", function () {
-    it( "Function 'getOptions' should exist", function () {
+    it( "Function 'getOptions' should exist (initial implementation)", function () {
         expect( jsdoc2md.getOptions ).not.to.be( undefined  );
         expect( jsdoc2md.getOptions ).not.to.be( null       );
         expect( jsdoc2md.getOptions ).to.be.a(   "function" );
     });
-    it( "Function 'getIndexOptions' should exist", function () {
+    it( "Function 'getIndexOptions' should exist (initial implementation)", function () {
         expect( jsdoc2md.getIndexOptions ).not.to.be( undefined  );
         expect( jsdoc2md.getIndexOptions ).not.to.be( null       );
         expect( jsdoc2md.getIndexOptions ).to.be.a(   "function" );
     });
-    it( "Function 'getPlugins' should exist", function () {
+    it( "Function 'getPlugins' should exist (initial implementation)", function () {
         expect( jsdoc2md.getPlugins ).not.to.be( undefined  );
         expect( jsdoc2md.getPlugins ).not.to.be( null       );
         expect( jsdoc2md.getPlugins ).to.be.a(   "function" );
     });
-    it( "Function 'getMarkdownlint' should exist", function () {
+    it( "Function 'getMarkdownlint' should exist (#26)", function () {
         expect( jsdoc2md.getMarkdownlint ).not.to.be( undefined  );
         expect( jsdoc2md.getMarkdownlint ).not.to.be( null       );
         expect( jsdoc2md.getMarkdownlint ).to.be.a(   "function" );
     });
   });
   describe( "Testing function 'getOptions' of module 'options/jsdoc2md'", function () {
-    it( "should not be callable without arguments", function () {
+    it( "should not be callable without arguments (initial implementation)", function () {
         const errmsg = "Cannot read properties of undefined (reading 'options')";
         expect(() => { jsdoc2md.getOptions(); }).to.throwException(( error ) => {
           // console.log( error );
@@ -91,16 +109,16 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
     });
   });
   describe( "Testing function 'getMarkdownlint' of module 'options/jsdoc2md'", function () {
-    it( "should return true with argument 'value' undefined", function () {
+    it( "should return true with argument 'value' undefined (#26)", function () {
         expect( jsdoc2md.getMarkdownlint( undefined )).to.be( true );
     });
-    it( "should return true with argument 'value' null", function () {
+    it( "should return true with argument 'value' null (#26)", function () {
         expect( jsdoc2md.getMarkdownlint( null )).to.be( true );
     });
-    it( "should return true with argument 'value' true", function () {
+    it( "should return true with argument 'value' true (#26)", function () {
         expect( jsdoc2md.getMarkdownlint( true )).to.be( true );
     });
-    it( "should return false with argument 'value' false", function () {
+    it( "should return false with argument 'value' false (#26)", function () {
         expect( jsdoc2md.getMarkdownlint( false )).to.be( false );
     });
     it( "should return true without argument 'value' (#127)", function () {
@@ -138,25 +156,25 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
     });
   });
   describe( "Testing function 'getIndexOptions' of module 'options/jsdoc2md'", function () {
-    it( "should be callable without arguments", function () {
+    it( "should be callable without arguments (initial implementation)", function () {
         expect(() => { jsdoc2md.getIndexOptions(); }).not.to.throwException();
     });
-    it( "should be callable with argument 'options' {false}", function () {
+    it( "should be callable with argument 'options' {false} (initial implementation)", function () {
         expect(() => { jsdoc2md.getIndexOptions( false ); }).not.to.throwException();
         const options = jsdoc2md.getIndexOptions( false );
         expect( options ).not.to.be( null      );
         expect( options ).not.to.be( undefined );
         expect( options === false ).to.be.ok(  );
     });
-    it( "should return the defaults for argument 'options' {undefined} and {null}", function () {
+    it( "should return the defaults for argument 'options' {undefined} and {null} (#107)", function () {
         // the default template is undefined, so the copy has no key 'template'
         expect( jsdoc2md.getIndexOptions( undefined )).to.eql({ dest: "api.md" });
         expect( jsdoc2md.getIndexOptions( null      )).to.eql({ dest: "api.md" });
     });
-    it( "should keep the default 'dest' for argument 'options' { template: 'x.hbs' }", function () {
+    it( "should keep the default 'dest' for argument 'options' { template: 'x.hbs' } (#107)", function () {
         expect( jsdoc2md.getIndexOptions({ template: "x.hbs" })).to.eql({ dest: "api.md", template: "x.hbs" });
     });
-    it( "should override the default 'dest' for argument 'options' { dest: 'docs/api.md' }", function () {
+    it( "should override the default 'dest' for argument 'options' { dest: 'docs/api.md' } (#107)", function () {
         expect( jsdoc2md.getIndexOptions({ dest: "docs/api.md" })).to.eql({ dest: "docs/api.md" });
     });
     // the JSON copy drops the default 'template: undefined'; the result holds
@@ -168,7 +186,7 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
               expect( jsdoc2md.getIndexOptions( value )).not.to.have.property( "template" );
           });
     }
-    it( "should return a copy, so changing the result does not change the defaults", function () {
+    it( "should return a copy, so changing the result does not change the defaults (#107)", function () {
         const options = jsdoc2md.getIndexOptions( undefined );
         options.dest  = "changed.md";
         expect( jsdoc2md.getIndexOptions( undefined ).dest ).to.be( "api.md" );
@@ -249,7 +267,7 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
     });
   });
   describe( "Testing function 'getPlugins' of module 'options/jsdoc2md'", function () {
-    it( "should be callable without arguments", function () {
+    it( "should be callable without arguments (initial implementation)", function () {
         expect(() => { jsdoc2md.getPlugins(); }).not.to.throwException();
         const plugins = jsdoc2md.getPlugins();
         expect( plugins ).not.to.be( null      );
@@ -257,7 +275,7 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
         expect( Array.isArray( plugins )).to.be.ok();
         expect( plugins.length === 2 ).to.be.ok();
     });
-    it( "should be callable with argument 'options' { }", function () {
+    it( "should be callable with argument 'options' { } (initial implementation)", function () {
         const options = { };
         expect(() => { jsdoc2md.getPlugins( options ); }).not.to.throwException();
         const plugins = jsdoc2md.getPlugins( options );
@@ -266,7 +284,7 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
         expect( Array.isArray( plugins )).to.be.ok();
         expect( plugins.length === 2 ).to.be.ok();
     });
-    it( "should be callable with argument 'options' { plugin: [ 'example' ] }", function () {
+    it( "should be callable with argument 'options' { plugin: [ 'example' ] } (initial implementation)", function () {
         const options = { plugin: [ "example" ]};
         expect(() => { jsdoc2md.getPlugins( options ); }).not.to.throwException();
         const plugins = jsdoc2md.getPlugins( options );

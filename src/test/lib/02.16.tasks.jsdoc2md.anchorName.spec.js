@@ -9,6 +9,11 @@
  *  - The anchor matches the one dmd writes into the page
  *
  *//*
+ *  Issues:
+ *  - #94 fix: resolve references to modules of other source files in directory mode
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -24,7 +29,7 @@ const jsdoc2mdTask = require( "../../lib/tasks/jsdoc2md" );
 
 describe( "02.16.tasks.jsdoc2md.anchorName.spec.js", function () {
 
-  it( "should export function", function () {
+  it( "should export function (#94)", function () {
       expect( jsdoc2mdTask.anchorName ).to.be.a( "function" );
   });
 
@@ -35,7 +40,7 @@ describe( "02.16.tasks.jsdoc2md.anchorName.spec.js", function () {
     [ "with a numeric id", { id: 42 }    ]
   ];
   for ( const [ name, value ] of invalid ) {
-        it( `should throw a TypeError if 'element' is ${ name }`, function () {
+        it( `should throw a TypeError if 'element' is ${ name } (#94)`, function () {
             expect(() => { jsdoc2mdTask.anchorName( value ); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
               expect( error.message ).to.contain( "Invalid element" );
@@ -52,7 +57,7 @@ describe( "02.16.tasks.jsdoc2md.anchorName.spec.js", function () {
     [ "an exported identifier",    { id: "module:x",                         kind: "class", isExported: true }, "exp_module_x"         ]
   ];
   for ( const [ name, element, anchor ] of cases ) {
-        it( `should return the anchor of ${ name }`, function () {
+        it( `should return the anchor of ${ name } (#94)`, function () {
             expect( jsdoc2mdTask.anchorName( element )).to.be( anchor );
         });
   }
