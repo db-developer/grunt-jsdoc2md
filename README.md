@@ -158,6 +158,13 @@ grunt.registerTask("default", ["jsdoc2md"]);
 
 The plugin supports two execution modes depending on `dest`.
 
+The following example assumes that the Grunt plugin
+[`load-grunt-config`](https://www.npmjs.com/package/load-grunt-config) is
+used: it is the file with the configuration of the task, for example
+`grunt/jsdoc2md.js`. Without `load-grunt-config`, use the returned object as
+the value of `jsdoc2md` in `grunt.initConfig` (see
+[getting started](#getting-started)).
+
 ``` js
 module.exports = function (grunt) {
   return {
