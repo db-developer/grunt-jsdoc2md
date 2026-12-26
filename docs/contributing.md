@@ -43,7 +43,10 @@ before making a change.
 3. Make sure that `npx grunt test` passes fully (with linting and coverage
    included, see [Grunt tasks](grunt.md#one-test-run-with-lint-and-coverage)).
    Name new test files as described in [Grunt tasks](grunt.md#testing).
-4. If the issue says so (section "Changelog"), add an entry to `CHANGELOG.md` that references the issue.
+4. If the change affects users of the package, add an entry to `CHANGELOG.md`
+   that references the issue. The introduction of the
+   [changelog](../CHANGELOG.md) says which changes are recorded. If the issue
+   has a section "Changelog", that section decides.
 5. Update `README.md` if the change affects the public interface of the
    plugin: the task `jsdoc2md` and its options (see section
    [Versioning](../README.md#versioning)).
