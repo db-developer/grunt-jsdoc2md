@@ -38,6 +38,8 @@ This file records every change that affects users of the package, including chan
   API index lists global symbols, inline links in module descriptions
   lead to the page of their target, and the index is markdownlint-clean
   (#203)
+- The npm keywords of the package include `jsdoc2md` and `documentation`
+  instead of `git`, which did not describe the plugin (#201)
 
 ## [4.0.0] - 2026-12-17
 
