@@ -17,14 +17,9 @@
 <br><a name="module_grunt-jsdoc2md/options/jsdoc2md.getIndexOptions"></a>
 
 ### grunt-jsdoc2md/options/jsdoc2md.getIndexOptions([options]) ⇒ <code>Object</code> \| <code>boolean</code>
-> Compute effective API index options for documentation generation.
+> Compute the effective options of the API index, which links the generated
+>  files in directory mode.
 > 
->  This function produces the configuration used when multiple Markdown files
->  are generated and a central index file is required to link them.
-> 
->  ------------------------------------------------------------------------
->  Behavior
->  ------------------------------------------------------------------------
 >  - If `options` is `false`, index generation is disabled and `false` is returned.
 >  - If `options` is `undefined`, `null` or `true`, the defaults are returned:
 >    the index is written to `api.md` with the built-in template.
@@ -34,8 +29,8 @@
 >  - Any other value of `options`, `dest` or `template` is rejected (#118).
 >  - Returns a new object; `options` and the defaults are not changed.
 
-**Returns**: <code>Object</code> \| <code>boolean</code> - Either `false` if index generation is disabled, or an object containing
-   the effective index options with defaults merged and task-level overrides applied.  
+**Returns**: <code>Object</code> \| <code>boolean</code> - `false` if index generation is disabled, otherwise the effective index
+   options.  
 **Throws**:
 
 - <code>TypeError</code> If `options` is neither `false`, `true`, `null`, `undefined` nor a plain
@@ -45,7 +40,7 @@
 
 | Param | Type | Description |
 | --- | --- | --- |
-| [options] | <code>Object</code>, <code>boolean</code>, <code>null</code> | Task-level index configuration read from Grunt. `false` disables index    generation, an object overrides the default options. |
+| [options] | <code>Object</code>, <code>boolean</code>, <code>null</code> | The task option `index`. |
 | [options.dest] | <code>string</code>, <code>null</code> | Path of the API index file. |
 | [options.template] | <code>string</code>, <code>null</code> | Path of a Handlebars template for the API index. |
 
@@ -55,12 +50,6 @@
 ### grunt-jsdoc2md/options/jsdoc2md.getPlugins(options) ⇒ <code>Array.&lt;string&gt;</code>
 > Determine the list of dmd plugins to be applied during rendering.
 > 
->  This function returns the set of plugins used by the Grunt jsdoc2md task,
->  combining any user-specified plugins with the internal default plugins.
-> 
->  ------------------------------------------------------------------------
->  Behavior
->  ------------------------------------------------------------------------
 >  - If `options.plugin` is a non-empty string, it is prepended to the
 >    internal default plugin list as one plugin.
 >  - If `options.plugin` is an array of non-empty strings, its elements are
@@ -70,7 +59,7 @@
 >  - Any other value of `options.plugin` is rejected (#47).
 >  - Returns a new array to avoid mutating the input or the internal defaults.
 
-**Returns**: <code>Array.&lt;string&gt;</code> - Array of plugin module names to apply, including defaults and user-specified plugins.  
+**Returns**: <code>Array.&lt;string&gt;</code> - Names of the plugin modules to apply.  
 **Throws**:
 
 - <code>TypeError</code> If `options.plugin` is neither `null`, `undefined`, a non-empty string
