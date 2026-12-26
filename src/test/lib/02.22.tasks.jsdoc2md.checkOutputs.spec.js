@@ -8,11 +8,13 @@
  *  - Parameter checks: grunt, files and options with null and undefined
  *  - Throws if two outputs of a target (pages, single files, API index) have
  *    the same path, and names the path and both origins
- *  - Accepts targets whose outputs have different paths
+ *  - Accepts targets whose outputs have different paths, and a source that
+ *    several entries render to the same page (#284)
  *
  *//*
  *  Issues:
  *  - #259 fix: outputs of a target with the same path overwrite each other silently
+ *  - #284 fix: a source in two files entries with the same page fails the task
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -85,9 +87,19 @@ describe( "02.22.tasks.jsdoc2md.checkOutputs.spec.js", function () {
           'Colliding outputs: the page of "one/index.js" and the page of "two/index.js" both write to "out/index.md"' );
     });
 
-    it( "should throw if two entries render the same source to the same page (#259)", function () {
-        expectCollision([{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "src/a.js" ], dest: "out/" }], false,
-          'Colliding outputs: the page of "src/a.js" and the page of "src/a.js" both write to "out/a.md"' );
+    it( "should throw if two entries write the same source to the same single file (#284)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "out/all.md" }, { src: [ "src/a.js" ], dest: "out/all.md" }], false,
+          'Colliding outputs: the file of "src/a.js" and the file of "src/a.js" both write to "out/all.md"' );
+    });
+
+    it( "should throw if a page and a single file of the same source have the same path (#284)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "src/a.js" ], dest: "out/a.md" }], false,
+          'Colliding outputs: the page of "src/a.js" and the file of "src/a.js" both write to "out/a.md"' );
+    });
+
+    it( "should throw if a third entry has another source for a shared page (#284)", function () {
+        expectCollision([{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "src/a.js" ], dest: "out/" }, { src: [ "two/a.js" ], dest: "out/" }], false,
+          'Colliding outputs: the page of "src/a.js" and the page of "two/a.js" both write to "out/a.md"' );
     });
 
     it( "should throw if two entries write the same single file (#259)", function () {
@@ -128,6 +140,20 @@ describe( "02.22.tasks.jsdoc2md.checkOutputs.spec.js", function () {
         expect(() => { jsdoc2mdTask.checkOutputs( createGrunt(), files, { index: false }); }).to.throwException(( error ) => {
           expect( error.message ).to.contain( 'Colliding outputs: the page of "one/index.js" and the page of "two/index.js"' );
         });
+    });
+  });
+
+  describe( "The same source on the same page", function () {
+    it( "should accept two entries that render the same source to the same page (#284)", function () {
+        expectAccepted([{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "src/a.js" ], dest: "out/" }], { dest: "out/api.md" });
+    });
+
+    it( "should accept them if the source is spelled differently (#284)", function () {
+        expectAccepted([{ src: [ "src/a.js" ], dest: "out/" }, { src: [ "./src/lib/../a.js" ], dest: "out/" }], false );
+    });
+
+    it( "should accept them if different values of 'dest' lead to the same page (#284)", function () {
+        expectAccepted([{ src: [ "src/main.js", "src/lib/a.js" ], dest: "out/" }, { src: [ "src/lib/a.js" ], dest: "out/lib/" }], false );
     });
   });
 

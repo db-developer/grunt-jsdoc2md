@@ -40,6 +40,12 @@ This file records every change that affects users of the package, including chan
   its own: members that a class takes over from another source file are
   missing on its page, and many sources take longer (#282)
 
+### Fixed
+
+- A source that two `files` entries render to the same page is rendered once
+  and listed once in the API index, instead of failing the task as in 5.0.2
+  (#284)
+
 ## [5.0.2] - 2026-12-26
 
 ### Changed

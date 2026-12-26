@@ -40,6 +40,7 @@
     * [.filesToFile(grunt, task, file, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.get(grunt, task, file, options, [trees])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.listPages(tree, destination)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.listPages) ⇒ <code>Array.&lt;{src: string, file: string}&gt;</code>
+    * [.dropPages(tree, destination, [trees])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.dropPages)
     * [.checkOutputs(grunt, files, options)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs)
     * [.runTask(grunt, task)](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](api/tasks/jsdoc2md.md#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
