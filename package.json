@@ -35,7 +35,7 @@
   "bugs": {
     "url": "https://github.com/db-developer/grunt-jsdoc2md/issues"
   },
-  "homepage": "https://www.slashlib.org/?page_id=512",
+  "homepage": "https://www.slashlib.org/grunt-jsdoc2md",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.1.2",
