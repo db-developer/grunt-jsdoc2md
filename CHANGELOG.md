@@ -50,6 +50,9 @@ This file records every change that affects users of the package, including chan
   `expand: true` and without `dest` (#286)
 - The error for a missing or invalid `dest` names `dest`, the source and the
   value (#286)
+- With `--stack`, a failed task prints the stack trace of its error. The
+  message of the error is now part of Grunt's warning, instead of a line of
+  its own in front of `Task "..." failed` (#288)
 
 ## [5.0.2] - 2026-12-26
 

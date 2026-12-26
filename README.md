@@ -464,6 +464,10 @@ This ensures reproducible documentation output across environments.
 
 No partial recovery is attempted.
 
+Grunt reports the message of the error. To see where it occurred, for example
+in a helper of your own, run the task with the Grunt option `--stack`: it
+prints the stack trace of the error.
+
 ------------------------------------------------------------------------
 
 ## Versioning
