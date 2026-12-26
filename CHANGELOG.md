@@ -40,6 +40,8 @@ This file records every change that affects users of the package, including chan
   (#203)
 - The npm keywords of the package include `jsdoc2md` and `documentation`
   instead of `git`, which did not describe the plugin (#201)
+- The homepage of the package is <https://www.slashlib.org/grunt-jsdoc2md>
+  (#183)
 
 ## [4.0.0] - 2026-12-17
 
