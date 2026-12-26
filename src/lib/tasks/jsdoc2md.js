@@ -909,7 +909,9 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *  `file.dest`, or with `.` if both are the same directory (#249) or
  *  `options.index` is `false`. The API index is not rendered here: the
  *  rendered tree is added to `trees`, and `runTask` renders one index per
- *  target over the trees of all `files` entries (#45).
+ *  target over the trees of all `files` entries (#45). Pages that an earlier
+ *  entry in `trees` rendered from the same source are left out (`dropPages`,
+ *  #284).
  *
  *  An entry without sources, or without a destination tree, is skipped
  *  with a warning.
@@ -945,6 +947,8 @@ module.exports.filesToDirectory = async function filesToDirectory( grunt, task, 
        log( grunt, "warn", "filesToDirectory", "destination tree", "missing destination tree", `srctree="${ srctree }"` );
        return true;
   }
+  module.exports.dropPages( dsttree, file.dest, trees );
+
   // last parameter is "treepath", which will define what context.meta.href
   // looks like. 'href' must map the relative path from the api index markdown
   // to the subsequent api module markdowns.
@@ -1063,6 +1067,39 @@ module.exports.listPages = function listPages( tree, destination ) {
 }
 
 /**
+ *  Remove the pages from a destination tree that an earlier `files` entry
+ *  of the target already rendered from the same source (#284).
+ *
+ *  A page is removed only if both its source and its path are the same. The
+ *  paths of the pages are compared ignoring case, as in `checkOutputs`. A
+ *  source that is rendered to another page stays.
+ *
+ *  @param {Object} tree
+ *    A destination tree (see `tree`), changed in place; a missing tree has
+ *    no pages.
+ *  @param {string} destination
+ *    The output directory of `tree`, absolute or relative to the current
+ *    working directory.
+ *  @param {Array<Object>} [trees]
+ *    The destination trees that are already rendered. Any value that is not
+ *    an Array is ignored.
+ *
+ *  @throws {TypeError}
+ *    If `tree` has pages and `destination` is not a string.
+ */
+module.exports.dropPages = function dropPages( tree, destination, trees ) {
+  const keyOf    = ( src, file ) => `${ module.exports.relativeSource( src, process.cwd()).join( "/" ) }\n${ file.toLowerCase() }`;
+  const rendered = new Set( renderedPages( Array.isArray( trees ) ? trees : [ ]).map(({ src, file }) => keyOf( src, file )));
+  const drop     = ( node, directory ) => {
+    if ( node[ SYMBOL_FILES ]) {
+         node[ SYMBOL_FILES ] = node[ SYMBOL_FILES ].filter(({ src, dest }) => ! rendered.has( keyOf( src, pathmodule.resolve( directory, dest ))));
+    }
+    for ( const name of Object.keys( node )) { drop( node[ name ], pathmodule.join( directory, name )); }
+  };
+  if ( tree ) { drop( tree, destination ); }
+}
+
+/**
  *  Check that all outputs of a target have different paths (#259).
  *
  *  The outputs are the pages of the directory entries, the files of the
@@ -1071,6 +1108,9 @@ module.exports.listPages = function listPages( tree, destination ) {
  *  same path would overwrite each other. Paths are compared ignoring case,
  *  like the page names in `namePages`. Entries without sources write
  *  nothing and are ignored. Nothing is written.
+ *
+ *  A page that several entries render from the same source is one output;
+ *  `dropPages` makes sure that it is rendered once (#284).
  *
  *  An entry renders to a directory under the conditions of `get`. A `dest`
  *  that does not exist yet also counts as a directory if an earlier entry
@@ -1094,15 +1134,17 @@ module.exports.checkOutputs = function checkOutputs( grunt, files, options ) {
   if ( ! Array.isArray( files )) {
        throw new TypeError( `Invalid files: expected an Array, got ${ files }` );
   }
-  const outputs = new Map();  // origin of every output by its path in lower case
+  const outputs = new Map();  // origin of every output (and source of a page) by its path in lower case
   const keyOf   = ( file ) => pathmodule.resolve( file ).toLowerCase();
-  const add     = ( file, origin ) => {
-    const key = keyOf( file );
-    if ( outputs.has( key )) {
+  const add     = ( file, origin, source ) => {
+    const key   = keyOf( file );
+    const first = outputs.get( key );
+    if ( first ) {
+         if ( source && ( first.source === source )) { return; }  // the same page once more (#284)
          const path = pathmodule.relative( process.cwd(), pathmodule.resolve( file )).replace( /\\/g, "/" );
-         throw new Error( `Colliding outputs: ${ outputs.get( key ) } and ${ origin } both write to "${ path }"` );
+         throw new Error( `Colliding outputs: ${ first.origin } and ${ origin } both write to "${ path }"` );
     }
-    outputs.set( key, origin );
+    outputs.set( key, { origin, source });
   };
   const isDirectory = ( dest ) => {
     if ( grunt.file.isDir( dest ) || /[/\\]$/.test( dest )) { return true; }
@@ -1115,7 +1157,8 @@ module.exports.checkOutputs = function checkOutputs( grunt, files, options ) {
         if ( isDirectory( dest )) {
              const dsttree = module.exports.unwrapLinearRoot( module.exports.tree( src ));
              for ( const page of module.exports.listPages( dsttree, dest )) {
-                   add( page.file, `the page of "${ page.src }"` );
+                   add( page.file, `the page of "${ page.src }"`,
+                        module.exports.relativeSource( page.src, process.cwd()).join( "/" ));
              }
              hasPages = true;
         }
