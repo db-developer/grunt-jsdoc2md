@@ -30,6 +30,33 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [5.0.1] - \<date\>
+
+### Added
+
+- No additions yet
+
+### Changed
+
+- The README no longer advises to clear the system temp directory if a
+  changed template has no effect: the task never renders from a cache (#246)
+
+### Deprecated
+
+- No deprecations yet
+
+### Removed
+
+- No removals yet
+
+### Fixed
+
+- No fixes yet
+
+### Security
+
+- No security fixes yet
+
 ## [5.0.0] - 2026-12-26
 
 ### Changed
