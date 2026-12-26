@@ -30,6 +30,35 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [5.0.2] - \<date\>
+
+### Added
+
+- No additions yet
+
+### Changed
+
+- No changes yet
+
+### Deprecated
+
+- No deprecations yet
+
+### Removed
+
+- No removals yet
+
+### Fixed
+
+- The task fails if two outputs of a target (pages, single files or the API
+  index) have the same path, and names both. Before, the later one replaced
+  the earlier one without a warning, e.g. an API index in
+  `docs/api/index.md` the page of `index.js` (#259)
+
+### Security
+
+- No security fixes yet
+
 ## [5.0.1] - 2026-12-26
 
 ### Changed

@@ -15,6 +15,7 @@
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
  *  - #252 test: report the cause in the test environment and complete the export tests
+ *  - #259 fix: outputs of a target with the same path overwrite each other silently
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -134,6 +135,16 @@ describe( "02.01.tasks.jsdoc2md.spec.js", function () {
         expect( jsdoc2md.linkTrees         ).not.to.be( undefined  );
         expect( jsdoc2md.linkTrees         ).not.to.be( null       );
         expect( jsdoc2md.linkTrees         ).to.be.a(   "function" );
+    });
+    it( "Function 'listPages' should exist (#259)", function () {
+        expect( jsdoc2md.listPages         ).not.to.be( undefined  );
+        expect( jsdoc2md.listPages         ).not.to.be( null       );
+        expect( jsdoc2md.listPages         ).to.be.a(   "function" );
+    });
+    it( "Function 'checkOutputs' should exist (#259)", function () {
+        expect( jsdoc2md.checkOutputs      ).not.to.be( undefined  );
+        expect( jsdoc2md.checkOutputs      ).not.to.be( null       );
+        expect( jsdoc2md.checkOutputs      ).to.be.a(   "function" );
     });
     it( "Function 'createTaskFunction' should exist (#6)", function () {
         expect( jsdoc2md.createTaskFunction ).not.to.be( undefined  );
