@@ -1,12 +1,10 @@
 /node_modules/
 /build/
-/database/
 /dist/
 /src/**/*.js.gz
 /src/**/*.xxxx.js
 /src/test/**/*.----.js
 /src/test/tmp/
-/**/planradar.json
 /.nyc_output/
 
 # Obsidian (project root is a vault)

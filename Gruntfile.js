@@ -19,7 +19,6 @@ const env = {
   LIBDIR:       path.posix.join( `${ strings.SRC   }`, `${ strings.LIB }`     ),
   PACKAGEDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TMP }`, `${ strings.PACKAGE }` ),
   PKGTESTDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.PACKAGE }` ),
-  SCRIPTSDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
   TASKSDIR:     path.posix.join( `${ strings.SRC   }`, `${ strings.TASKS }` ),
@@ -49,7 +48,7 @@ module.exports = function( grunt ) {
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
 
-  // run dist: clean dist and move current.tgz from cwd to dist
+  // run dist: clean dist and pack build into dist (npm pack --pack-destination)
   grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.CALL_NPM }:pack` ]);
 
   // run docs (removed self task JSDOC2MD)
