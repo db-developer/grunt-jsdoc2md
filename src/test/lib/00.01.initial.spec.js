@@ -63,6 +63,21 @@ describe( "00.01.initial.spec.js", function () {
         assert.deepStrictEqual( missing, [ ], `Not external in .config/grunt/rollup.js: ${ missing.join( ", " )}` );
     });
   });
+  describe( "Testing the bundle settings of the Rollup configuration (#192).", function () {
+    const rollup  = require( "../../../.config/grunt/rollup.js" );
+    const options = rollup( undefined, { LIBDIR: "src/lib", BUILDDIR: "build", STRINGS: { LIB: "lib" }}).options;
+
+    it( "Rollup bundles with the commonjs plugin only, so the bundle is not minified", function () {
+        const names = options.plugins( ).map(( plugin ) => plugin.name );
+        assert.deepStrictEqual( names, [ "commonjs" ]);
+    });
+    it( "Rollup writes no source map", function () {
+        assert.strictEqual( options.sourcemap, undefined );
+    });
+    it( "Rollup writes CommonJS", function () {
+        assert.strictEqual( options.format, "cjs" );
+    });
+  });
   describe( "Testing the package contents (#78).", function () {
     const path     = require( "node:path" );
     const grunt    = require( "grunt" );
