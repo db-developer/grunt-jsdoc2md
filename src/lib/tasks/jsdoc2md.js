@@ -951,10 +951,103 @@ module.exports.get = async function get( grunt, task, file, options, trees ) {
 }
 
 /**
+ *  List the pages of a destination tree without rendering them.
+ *
+ *  The order is the one of `renderTree`: the pages of a node, then those
+ *  of its subtrees. The tree is not changed (#259).
+ *
+ *  @param {Object} tree
+ *    A destination tree (see `tree`); a missing tree has no pages.
+ *  @param {string} destination
+ *    The output directory of `tree`, absolute or relative to the current
+ *    working directory.
+ *
+ *  @returns {Array<{src: string, file: string}>}
+ *    The source and the absolute path of every page.
+ *
+ *  @throws {TypeError}
+ *    If `tree` has pages and `destination` is not a string.
+ */
+module.exports.listPages = function listPages( tree, destination ) {
+  if ( ! tree ) { return [ ]; }
+
+  const filesets = tree[ SYMBOL_FILES ] || [ ];
+  const pages    = filesets.map(({ src, dest }) => ({ src, file: pathmodule.resolve( destination, dest )}));
+  for ( const node of Object.keys( tree )) {
+        pages.push( ...module.exports.listPages( tree[ node ], pathmodule.join( destination, node )));
+  }
+  return pages;
+}
+
+/**
+ *  Check that all outputs of a target have different paths (#259).
+ *
+ *  The outputs are the pages of the directory entries, the files of the
+ *  file entries and, if an entry renders to a directory and
+ *  `options.index` is not `false`, the API index. Two outputs with the
+ *  same path would overwrite each other. Paths are compared ignoring case,
+ *  like the page names in `namePages`. Entries without sources write
+ *  nothing and are ignored. Nothing is written.
+ *
+ *  An entry renders to a directory under the conditions of `get`. A `dest`
+ *  that does not exist yet also counts as a directory if an earlier entry
+ *  writes below it, because `get` finds that directory later.
+ *
+ *  @param {grunt} grunt
+ *    The Grunt instance used to look for existing directories.
+ *  @param {Array<Object>} files
+ *    The `files` entries of the target: `src` and `dest`.
+ *  @param {Object} options
+ *    The effective task options.
+ *
+ *  @throws {TypeError}
+ *    If `files` is not an Array.
+ *
+ *  @throws {Error}
+ *    If two outputs have the same path; the message names the path and
+ *    both origins. Also the errors of `tree`.
+ */
+module.exports.checkOutputs = function checkOutputs( grunt, files, options ) {
+  if ( ! Array.isArray( files )) {
+       throw new TypeError( `Invalid files: expected an Array, got ${ files }` );
+  }
+  const outputs = new Map();  // origin of every output by its path in lower case
+  const keyOf   = ( file ) => pathmodule.resolve( file ).toLowerCase();
+  const add     = ( file, origin ) => {
+    const key = keyOf( file );
+    if ( outputs.has( key )) {
+         const path = pathmodule.relative( process.cwd(), pathmodule.resolve( file )).replace( /\\/g, "/" );
+         throw new Error( `Colliding outputs: ${ outputs.get( key ) } and ${ origin } both write to "${ path }"` );
+    }
+    outputs.set( key, origin );
+  };
+  const isDirectory = ( dest ) => {
+    if ( grunt.file.isDir( dest ) || /[/\\]$/.test( dest )) { return true; }
+    const prefix = `${ keyOf( dest ) }${ pathmodule.sep }`;
+    return [ ...outputs.keys()].some(( key ) => key.startsWith( prefix ));
+  };
+
+  let hasPages = false;
+  for ( const { src, dest } of files.filter(( file ) => ! module.exports.srcMissing( grunt, file ))) {
+        if ( isDirectory( dest )) {
+             const dsttree = module.exports.unwrapLinearRoot( module.exports.tree( src ));
+             for ( const page of module.exports.listPages( dsttree, dest )) {
+                   add( page.file, `the page of "${ page.src }"` );
+             }
+             hasPages = true;
+        }
+        else add( dest, `the file of "${ src[ 0 ] }"${ ( src.length > 1 ) ? ` (and ${ src.length - 1 } more)` : "" }` );
+  }
+  if ( hasPages && ( options.index !== false )) { add( options.index.dest, "the API index" ); }
+}
+
+/**
  *  Run the task for all `files` entries of a target.
  *
- *  Reads the effective options (`optsmodule.get`) and renders the `files`
- *  entries (Grunt files array format,
+ *  Reads the effective options (`optsmodule.get`) and checks with
+ *  `checkOutputs` that no output overwrites another one (#259); if one
+ *  does, nothing is rendered. Then it renders the `files` entries (Grunt
+ *  files array format,
  *  https://gruntjs.com/configuring-tasks#files-array-format) one after
  *  another, in their order, with `get`. Then it resolves the references
  *  between the pages of all directory entries with `linkTrees` (#94) and
@@ -986,6 +1079,8 @@ module.exports.runTask = async function runTask( grunt, task ) {
   const options = optsmodule.get( task );
   const trees   = [ ];
   const results = [ ];
+
+  module.exports.checkOutputs( grunt, task.files, options );
 
   for ( const file of task.files ) {
         results.push( await module.exports.get( grunt, task, file, options, trees ));

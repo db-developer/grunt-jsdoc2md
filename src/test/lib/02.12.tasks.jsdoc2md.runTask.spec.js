@@ -14,6 +14,7 @@
  *  - #94 fix: resolve references to modules of other source files in directory mode
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
+ *  - #259 fix: outputs of a target with the same path overwrite each other silently
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -279,6 +280,26 @@ describe( "02.12.tasks.jsdoc2md.runTask.spec.js", function () {
                 ( error ) => {
                   expect( error ).to.be.an( Error );
                   expect( error.message ).to.be( "index fail" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+
+    it( "should reject before it renders anything if outputs collide (#259)", function ( done ) {
+        const module = createModule();
+        const calls  = [ ];
+        module.get = async ( grunt, task, file ) => { calls.push( file.dest ); };
+        const task = createTask({ dest: "src/test/tmp/02.12/c/log.md" }, [
+          { src: [ "src/lib/constants.js" ], dest: "src/test/tmp/02.12/c/" },
+          { src: [ "src/lib/log.js"       ], dest: "src/test/tmp/02.12/c/" }
+        ]);
+
+        module.runTask( env.grunt, task )
+          .then(() => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error ).to.be.an( Error );
+                  expect( error.message ).to.be( 'Colliding outputs: the page of "src/lib/log.js" and the API index both write to "src/test/tmp/02.12/c/log.md"' );
+                  expect( calls ).to.eql([ ]);
                   done();
            })
           .catch(( error ) => { done( error ); });

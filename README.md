@@ -242,6 +242,11 @@ Source paths and page names:
   same page name, ignoring case (`a.js` and `a.cjs`), each of them is
   named after its full file name instead (`a.js.md`, `a.cjs.md`). If
   the names still collide, the task fails.
+- All outputs of a target (pages, files of the [File Mode](#file-mode)
+  and the API index) need different paths, ignoring case. If two of them
+  have the same path, the task fails before it writes anything, for
+  example if `index.dest` is the page of an `index.js`, or if two `files`
+  entries with the same `dest` both contain an `index.js`.
 
 References to modules of other source files:
 
@@ -301,7 +306,9 @@ the object are ignored. The error names the option (`index`,
 `index.dest` is a file path relative to the working directory of Grunt
 (the directory of the `Gruntfile.js`), not to the `dest` of the target.
 Missing directories of `index.dest` are created. The links in the
-index are relative to the directory of `index.dest`.
+index are relative to the directory of `index.dest`. If a page or
+another output of the target has the same path, the task fails (see
+[Directory Mode](#directory-mode)).
 
 Behavior:
 

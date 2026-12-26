@@ -28,6 +28,8 @@
     * [.filesToDirectory(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToDirectory) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.filesToFile(grunt, task, file, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.filesToFile) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
     * [.get(grunt, task, file, options, [trees])](#module_grunt-jsdoc2md/tasks/jsdoc2md.get) ⇒ <code>Promise.&lt;(boolean\|void)&gt;</code>
+    * [.listPages(tree, destination)](#module_grunt-jsdoc2md/tasks/jsdoc2md.listPages) ⇒ <code>Array.&lt;{src: string, file: string}&gt;</code>
+    * [.checkOutputs(grunt, files, options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs)
     * [.runTask(grunt, task)](#module_grunt-jsdoc2md/tasks/jsdoc2md.runTask) ⇒ <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-jsdoc2md/tasks/jsdoc2md.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-jsdoc2md/tasks/jsdoc2md.registerMultiTask)
@@ -538,13 +540,65 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 | [trees] | <code>Array.&lt;Object&gt;</code> | Passed on to `filesToDirectory`, which adds the rendered destination    tree to it. |
 
 
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.listPages"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.listPages(tree, destination) ⇒ <code>Array.&lt;{src: string, file: string}&gt;</code>
+> List the pages of a destination tree without rendering them.
+> 
+>  The order is the one of `renderTree`: the pages of a node, then those
+>  of its subtrees. The tree is not changed (#259).
+
+**Returns**: <code>Array.&lt;{src: string, file: string}&gt;</code> - The source and the absolute path of every page.  
+**Throws**:
+
+- <code>TypeError</code> If `tree` has pages and `destination` is not a string.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| tree | <code>Object</code> | A destination tree (see `tree`); a missing tree has no pages. |
+| destination | <code>string</code> | The output directory of `tree`, absolute or relative to the current    working directory. |
+
+
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs(grunt, files, options)
+> Check that all outputs of a target have different paths (#259).
+> 
+>  The outputs are the pages of the directory entries, the files of the
+>  file entries and, if an entry renders to a directory and
+>  `options.index` is not `false`, the API index. Two outputs with the
+>  same path would overwrite each other. Paths are compared ignoring case,
+>  like the page names in `namePages`. Entries without sources write
+>  nothing and are ignored. Nothing is written.
+> 
+>  An entry renders to a directory under the conditions of `get`. A `dest`
+>  that does not exist yet also counts as a directory if an earlier entry
+>  writes below it, because `get` finds that directory later.
+
+**Throws**:
+
+- <code>TypeError</code> If `files` is not an Array.
+- <code>Error</code> If two outputs have the same path; the message names the path and
+   both origins. Also the errors of `tree`.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | The Grunt instance used to look for existing directories. |
+| files | <code>Array.&lt;Object&gt;</code> | The `files` entries of the target: `src` and `dest`. |
+| options | <code>Object</code> | The effective task options. |
+
+
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.runTask"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.runTask(grunt, task) ⇒ <code>Promise.&lt;Array.&lt;(boolean\|undefined)&gt;&gt;</code>
 > Run the task for all `files` entries of a target.
 > 
->  Reads the effective options (`optsmodule.get`) and renders the `files`
->  entries (Grunt files array format,
+>  Reads the effective options (`optsmodule.get`) and checks with
+>  `checkOutputs` that no output overwrites another one (#259); if one
+>  does, nothing is rendered. Then it renders the `files` entries (Grunt
+>  files array format,
 >  https://gruntjs.com/configuring-tasks#files-array-format) one after
 >  another, in their order, with `get`. Then it resolves the references
 >  between the pages of all directory entries with `linkTrees` (#94) and
