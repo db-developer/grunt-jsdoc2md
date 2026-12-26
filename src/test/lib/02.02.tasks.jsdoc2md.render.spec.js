@@ -31,6 +31,7 @@
  *  - #194 test: use explicit Promise chains instead of async tests
  *  - #248 fix: the API index links to "undefined/undefined" in file mode
  *  - #252 test: report the cause in the test environment and complete the export tests
+ *  - #263 fix: links to pages with a space or # in their path are broken
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -254,6 +255,21 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
           .then(() => {
                   expect( calls.render[ 0 ].data ).to.be( fs46.data );
                   expect( calls.render[ 0 ].data[ 0 ].meta.href ).to.be( "rel/path/02.02.46.data.md" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+
+    it( "should encode the path in 'href', but not in 'relativepath' and 'destfilename' (#263)", function ( done ) {
+        const { module, calls } = load([{ meta: { }}]);
+        const page = { ...fileset( "encoded" ), dest: "a b.md", path: "my dir/c#" };
+
+        module.render( grunt, { }, { files: [ "src/file.js" ]}, page )
+          .then(() => {
+                  const meta = calls.render[ 0 ].data[ 0 ].meta;
+                  expect( meta.href         ).to.be( "my%20dir/c%23/a%20b.md" );
+                  expect( meta.relativepath ).to.be( "my dir/c#" );
+                  expect( meta.destfilename ).to.be( "a b.md" );
                   done();
            })
           .catch(( error ) => { done( error ); });

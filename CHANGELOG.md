@@ -58,6 +58,9 @@ This file records every change that affects users of the package, including chan
   files without `@module` (`{@link Foo}`, `@param {Foo}`) link to their page
   and anchor, as references that start with `module:` already did. In the
   overview at the top of a page, both kinds are linked now (#261)
+- Links to pages work if the path contains a space or another special
+  character (`#`, `?`, `%`, parentheses): the path is encoded, on the pages
+  and in the API index (#263)
 
 ### Security
 

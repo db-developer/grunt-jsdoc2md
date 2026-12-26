@@ -151,13 +151,38 @@ module.exports.jsdoc2mdOptions = function jsdoc2mdOptions( options ) {
 }
 
 /**
+ *  Encode a path for the target of a link in Markdown or HTML.
+ *
+ *  Encodes only the characters that end or break such a link: whitespace,
+ *  `%`, `#`, `?`, parentheses, `<`, `>`, `"` and `|`. All other characters
+ *  stay, so other links do not change (#263).
+ *
+ *  @param {string} path
+ *    The path, with `/` as separator and without an anchor.
+ *
+ *  @returns {string}
+ *    The encoded path.
+ *
+ *  @throws {TypeError}
+ *    If `path` is not a string.
+ */
+module.exports.encodePath = function encodePath( path ) {
+  if ( typeof path !== "string" ) {
+       throw new TypeError( `Invalid path: expected a string, got ${ path }` );
+  }
+  // encodeURIComponent leaves parentheses as they are
+  return path.replace( /[\s%#?<>"|]/g, encodeURIComponent ).replace( /\(/g, "%28" ).replace( /\)/g, "%29" );
+}
+
+/**
  *  Render one fileset to a Markdown file with jsdoc-to-markdown.
  *
  *  Reads the template data of the sources in `options.files`, adds the
  *  link context of the page to the `meta` object of every element that has
  *  one (`destfilename`, `destpath`, `relativepath`, and `href`, which the
- *  API index links to), and renders the Markdown from these data, so the
- *  sources are parsed only once (#46). Without `fileset.dest` or
+ *  API index links to and which is encoded with `encodePath`, #263), and
+ *  renders the Markdown from these data, so the sources are parsed only
+ *  once (#46). Without `fileset.dest` or
  *  `fileset.path` (file mode) only `destpath` is added: an API index in the
  *  template then links to the anchors of the page (#248). jsdoc-to-markdown
  *  receives the options of `jsdoc2mdOptions` (#88). The output gets LF line
@@ -199,7 +224,7 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
             if ( isLinked ) {
                  element.meta.destfilename = fileset.dest;
                  element.meta.relativepath = fileset.path;
-                 element.meta.href         = `${fileset.path}/${fileset.dest}`;
+                 element.meta.href         = module.exports.encodePath( `${fileset.path}/${fileset.dest}` );
             }
         }
   }
@@ -528,9 +553,9 @@ function lookupType( expression, targets ) {
  *  an identifier of a file without a module, the reference is only its name
  *  (#261). Each such link whose reference is in `targets` is replaced by a
  *  link to the page and anchor of the target, relative to the directory of
- *  `file`, with `/` as separator. A caption that equals the reference
- *  becomes the name of the target, as dmd does for resolved links; the
- *  backticks of `{@linkcode}` stay (#94).
+ *  `file`, with `/` as separator and encoded with `encodePath` (#263). A
+ *  caption that equals the reference becomes the name of the target, as dmd
+ *  does for resolved links; the backticks of `{@linkcode}` stay (#94).
  *
  *  dmd writes a type of another page as `<code>reference</code>`. Such a
  *  type becomes the link dmd writes in file mode: the name of the target
@@ -569,7 +594,7 @@ module.exports.resolveLinks = function resolveLinks( output, file, targets ) {
   const href = ( target ) => {
     if ( target.file === file ) { return `#${ target.anchor }`; }
     const page = pathmodule.relative( pathmodule.dirname( file ), target.file ).replace( /\\/g, "/" );
-    return `${ page }#${ target.anchor }`;
+    return `${ module.exports.encodePath( page ) }#${ target.anchor }`;
   };
 
   const resolveHtml = ( block ) => block.replace( HTML_PARTS, ( part, ...args ) => {

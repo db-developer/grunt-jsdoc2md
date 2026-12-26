@@ -247,6 +247,9 @@ Source paths and page names:
   have the same path, the task fails before it writes anything, for
   example if `index.dest` is the page of an `index.js`, or if two `files`
   entries with the same `dest` both contain an `index.js`.
+- In links to pages, spaces and other special characters of the path are
+  encoded (`my dir/a.md` → `my%20dir/a.md`). The names of the directories
+  and files do not change.
 
 References to identifiers of other source files:
 

@@ -20,6 +20,7 @@
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
  *  - #261 fix: references to global identifiers of other source files are not linked in directory mode
+ *  - #263 fix: links to pages with a space or # in their path are broken
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -99,6 +100,13 @@ describe( "02.18.tasks.jsdoc2md.resolveLinks.spec.js", function () {
   it( "should replace every link of the output (#94)", function () {
       const output = "[module:x/b.fn](module:x/b.fn)\n[module:x/b.fn](module:x/b.fn)";
       expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( "[fn](b.md#module_x/b.fn)\n[fn](b.md#module_x/b.fn)" );
+  });
+
+  it( "should encode the path of the page in links and types (#263)", function () {
+      const targets = new Map([[ "module:x/m", { file: pathmodule.join( ROOT, "my dir", "c#.md" ), anchor: "module_x/m", name: "m" }]]);
+      const output  = "[module:x/m](module:x/m) <code>module:x/m</code>\n<dl>\n<a href=\"module:x/m\">m</a>\n</dl>";
+      expect( jsdoc2mdTask.resolveLinks( output, PAGE, targets )).to.be(
+        "[m](my%20dir/c%23.md#module_x/m) [<code>m</code>](my%20dir/c%23.md#module_x/m)\n<dl>\n<a href=\"my%20dir/c%23.md#module_x/m\">m</a>\n</dl>" );
   });
 
   it( "should leave a reference to an unknown module as it is (#94)", function () {
