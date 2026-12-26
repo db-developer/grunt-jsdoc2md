@@ -19,6 +19,7 @@
  *  - #137 fix: "$$" in linked type names; comments, tests and debug leftovers in jsdoc2md.js
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #261 fix: references to global identifiers of other source files are not linked in directory mode
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -156,6 +157,83 @@ describe( "02.18.tasks.jsdoc2md.resolveLinks.spec.js", function () {
     it( "should leave the type of an unknown module, resolved types and other code unchanged (#100)", function () {
         const output = "<code>module:x/nope~Gone</code> [<code>Shape</code>](#module_x/s..Shape) <code>string</code> <code>Array.&lt;module:x/nope&gt;</code>";
         expect( jsdoc2mdTask.resolveLinks( output, PAGE, TARGETS )).to.be( output );
+    });
+  });
+
+  describe( "Testing global identifiers, which have no 'module:' (#261)", function () {
+    const GLOBALS = new Map([
+      ...TARGETS,
+      [ "Foo",     { file: pathmodule.join( ROOT, "b.md" ), anchor: "Foo",     name: "Foo"     }],
+      [ "Foo#run", { file: pathmodule.join( ROOT, "b.md" ), anchor: "Foo+run", name: "run"     }],
+      [ "event",   { file: pathmodule.join( ROOT, "b.md" ), anchor: "event",   name: "event"   }],
+      [ "MY_TYPE", { file: pathmodule.join( ROOT, "b.md" ), anchor: "MY_TYPE", name: "MY_TYPE" }]
+    ]);
+
+    // [ what, output, expected ]
+    const resolved = [
+      [ "a link",                         "[Foo](Foo) [Foo#run](Foo#run)",      "[Foo](b.md#Foo) [run](b.md#Foo+run)" ],
+      [ "a link with a caption",          "[the class](Foo) [`Foo`](Foo)",      "[the class](b.md#Foo) [`Foo`](b.md#Foo)" ],
+      [ "a type",                         "| foo | <code>Foo</code> |",         "| foo | [<code>Foo</code>](b.md#Foo) |" ],
+      [ "a type expression",              "<code>Promise.&lt;Foo&gt;</code>",   "[<code>Promise.&lt;Foo&gt;</code>](b.md#Foo)" ],
+      [ "a type with escaped characters", "<code>MY\\_TYPE</code>",             "[<code>MY\\_TYPE</code>](b.md#MY_TYPE)" ],
+      [ "a link after inline code",       "`code` [Foo](Foo)",                  "`code` [Foo](b.md#Foo)" ],
+      [ "a link after a code block",      "```js\n[Foo](Foo)\n```\n[Foo](Foo)", "```js\n[Foo](Foo)\n```\n[Foo](b.md#Foo)" ]
+    ];
+    for ( const [ what, output, expected ] of resolved ) {
+          it( `should resolve ${ what } (#261)`, function () {
+              expect( jsdoc2mdTask.resolveLinks( output, PAGE, GLOBALS )).to.be( expected );
+          });
+    }
+
+    const unchanged = [
+      [ "a code block",                      "```js\nhandlers[i](event);\n<code>Foo</code>\n```" ],
+      [ "a code block with tildes",          "~~~\nhandlers[i](event);\n~~~" ],
+      [ "a quoted code block",               "> ```js\n> handlers[i](event);\n> ```" ],
+      [ "a code block with inner backticks", "````\n```\nhandlers[i](event);\n```\n[Foo](Foo)\n````" ],
+      [ "a code block without an end",       "```js\nhandlers[i](event);\n" ],
+      [ "inline code",                       "`handlers[i](event)` ``a ` [Foo](Foo)`` `<code>Foo</code>`" ],
+      [ "unknown names",                     "[Nope](Nope) <code>Nope</code> [x](https://example.org) <code>string</code>" ],
+      [ "a type in the caption of a link",   "[see <code>Foo</code>](https://example.org)" ],
+      [ "resolved references",               "[Foo](#Foo) [<code>Foo</code>](#Foo)" ]
+    ];
+    for ( const [ what, output ] of unchanged ) {
+          it( `should leave ${ what } unchanged (#261)`, function () {
+              expect( jsdoc2mdTask.resolveLinks( output, PAGE, GLOBALS )).to.be( output );
+          });
+    }
+
+    describe( "References in the HTML of an overview (#261)", function () {
+      const html = ( line ) => `<dl>\n${ line }\n</dl>`;
+
+      // [ what, line, expected ]
+      const lines = [
+        [ "a link",               "<a href=\"Foo\">Foo</a> <a href=\"Foo#run\">Foo#run</a>",
+                                  "<a href=\"b.md#Foo\">Foo</a> <a href=\"b.md#Foo+run\">run</a>" ],
+        [ "a link with caption",  "<a href=\"Foo\">the class</a> <a href=\"Foo\"><code>Foo</code></a>",
+                                  "<a href=\"b.md#Foo\">the class</a> <a href=\"b.md#Foo\"><code>Foo</code></a>" ],
+        [ "a link to a module",   "<a href=\"module:x/b.fn\">module:x/b.fn</a>",
+                                  "<a href=\"b.md#module_x/b.fn\">fn</a>" ],
+        [ "a type",               "<dt>x : <code>MY_TYPE</code></dt>",
+                                  "<dt>x : <code><a href=\"b.md#MY_TYPE\">MY_TYPE</a></code></dt>" ],
+        [ "a type of a module",   "<dt>x ⇒ <code>Array.&lt;module:x/s~Shape&gt;</code></dt>",
+                                  "<dt>x ⇒ <code><a href=\"shapes/s.md#module_x/s..Shape\">Array.&lt;Shape&gt;</a></code></dt>" ]
+      ];
+      for ( const [ what, line, expected ] of lines ) {
+            it( `should resolve ${ what } as HTML (#261)`, function () {
+                expect( jsdoc2mdTask.resolveLinks( html( line ), PAGE, GLOBALS )).to.be( html( expected ));
+            });
+      }
+
+      it( "should resolve a type in a table (#261)", function () {
+          const output = "<table>\n<td><code>Foo</code></td>\n</table>\n<code>Foo</code>";
+          expect( jsdoc2mdTask.resolveLinks( output, PAGE, GLOBALS )).to.be(
+            "<table>\n<td><code><a href=\"b.md#Foo\">Foo</a></code></td>\n</table>\n[<code>Foo</code>](b.md#Foo)" );
+      });
+
+      it( "should leave code, unknown names and resolved references unchanged (#261)", function () {
+          const output = html( "<code>handlers[i](event)</code> <a href=\"Nope\">Nope</a> <code>string</code> <a href=\"#Foo\">Foo</a> <code><a href=\"#Foo\">Foo</a></code>" );
+          expect( jsdoc2mdTask.resolveLinks( output, PAGE, GLOBALS )).to.be( output );
+      });
     });
   });
 

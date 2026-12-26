@@ -305,15 +305,20 @@ text of a type follows dmd's `_link`. Repeating the internals of a
 dependency looks fragile.
 
 **Decision:** The task resolves the links with code of its own and
-follows dmd's file mode, with one deliberate deviation: it inserts the
-name of the target with a function, not as a replacement string.
+follows dmd's file mode, with two deliberate deviations: it inserts the
+name of the target with a function, not as a replacement string, and it
+links a default value or a `<code>` element written by hand if it equals
+the name of an identifier (#261).
 
 **Reason:** dmd's helpers cannot do the job. `_link` looks up
 identifiers only in the template data of the page being rendered, which
 in directory mode holds that page only. `_link` also inserts the name
 with `input.replace( namepath, linked.name )`, which reads `$$`, `$&`
 and `$'` in the name as replacement patterns, so an identifier `$$` is
-written as `$` (#137). Besides, dmd is no direct dependency of this
+written as `$` (#137). In the rendered Markdown, a default value and a
+type look the same; telling them apart would take changes to the template
+data before rendering, and the link leads to the identifier of that name
+anyway. Besides, dmd is no direct dependency of this
 package; it comes with `jsdoc-to-markdown`.
 
 **Consequences:** If an update of dmd changes the anchors or the link

@@ -252,7 +252,9 @@
 >  id wins over a longname of the same value, and ignored identifiers,
 >  private ones (unless `options.private` is set) and inherited ones are
 >  left out; for an inherited identifier dmd links to another identifier.
->  If two pages define the same id, the first page wins (#94).
+>  An external without a description is left out as well: dmd does not link
+>  to its anchor (#261). If two pages define the same id, the first page
+>  wins (#94).
 
 **Returns**: <code>Map.&lt;string, {file: string, anchor: string, name: string}&gt;</code> - The link targets by id and longname.  
 **Throws**:
@@ -269,21 +271,29 @@
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.resolveLinks(output, file, targets) ⇒ <code>string</code>
-> Resolve the references to modules of other pages in rendered Markdown.
+> Resolve the references to identifiers of other pages in rendered
+>  Markdown.
 > 
 >  In directory mode every page is rendered on its own, so dmd cannot
 >  resolve an inline `@link` tag to an identifier of another page and
->  writes it as `[caption](module:...)`. Each such link whose reference is
->  in `targets` is replaced by a link to the page and anchor of the target,
->  relative to the directory of `file`, with `/` as separator. A caption
->  that equals the reference becomes the name of the target, as dmd does
->  for resolved links; the backticks of `{@linkcode}` stay (#94).
+>  writes a link to the reference itself, e.g. `[caption](module:...)`; for
+>  an identifier of a file without a module, the reference is only its name
+>  (#261). Each such link whose reference is in `targets` is replaced by a
+>  link to the page and anchor of the target, relative to the directory of
+>  `file`, with `/` as separator. A caption that equals the reference
+>  becomes the name of the target, as dmd does for resolved links; the
+>  backticks of `{@linkcode}` stay (#94).
 > 
->  dmd writes a type of another page as `<code>module:...</code>`. Such a
+>  dmd writes a type of another page as `<code>reference</code>`. Such a
 >  type becomes the link dmd writes in file mode: the name of the target
 >  in place of the reference, linked to the target. For a type expression
 >  such as `Array.<module:...>` the type in angle brackets is looked up
->  (#100). Unknown references stay as they are.
+>  (#100). A default value, or `<code>` written by hand, looks the same and
+>  is linked as well if it equals an identifier.
+> 
+>  In the overview dmd writes as HTML, links and types become HTML links.
+>  Code blocks and inline code are not changed (#261). Unknown references
+>  stay as they are.
 
 **Returns**: <code>string</code> - `output` with the resolved links.  
 **Throws**:
@@ -304,7 +314,7 @@
 > Resolve the references between the rendered pages of destination trees.
 > 
 >  Reads every page that `renderTree` wrote, resolves its references to
->  modules of other pages with `resolveLinks` and writes it again if it
+>  identifiers of other pages with `resolveLinks` and writes it again if it
 >  changed. This runs after all pages are rendered, because a page can
 >  only link to a page whose template data are known (#94).
 

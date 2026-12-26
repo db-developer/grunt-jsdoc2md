@@ -17,6 +17,7 @@
  *  - #94 fix: resolve references to modules of other source files in directory mode
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #261 fix: references to global identifiers of other source files are not linked in directory mode
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -112,6 +113,15 @@ describe( "02.17.tasks.jsdoc2md.linkTargets.spec.js", function () {
   it( "should skip inherited identifiers, whose anchor dmd takes from another identifier (#94)", function () {
       const tree    = treeOf([[ "b", "/out/b.md", [{ id: "module:b~Sub#fn", longname: "module:b~Sub#fn", name: "fn", inherited: true, inherits: "module:b~Base#fn" }]]]);
       expect( jsdoc2mdTask.linkTargets([ tree ], { }).size ).to.be( 0 );
+  });
+
+  it( "should skip externals without a description, which have no anchor in dmd (#261)", function () {
+      const tree    = treeOf([[ "b", "/out/b.md", [
+        { id: "external:Bare", longname: "external:Bare", name: "Bare", kind: "external" },
+        { id: "external:Lib",  longname: "external:Lib",  name: "Lib",  kind: "external", description: "A library." }
+      ]]]);
+      const targets = jsdoc2mdTask.linkTargets([ tree ], { });
+      expect( [ ...targets.keys()]).to.eql([ "external:Lib" ]);
   });
 
   it( "should skip elements without a string id (#94)", function () {

@@ -54,6 +54,10 @@ This file records every change that affects users of the package, including chan
   index) have the same path, and names both. Before, the later one replaced
   the earlier one without a warning, e.g. an API index in
   `docs/api/index.md` the page of `index.js` (#259)
+- If a target renders to a directory, references to identifiers of source
+  files without `@module` (`{@link Foo}`, `@param {Foo}`) link to their page
+  and anchor, as references that start with `module:` already did. In the
+  overview at the top of a page, both kinds are linked now (#261)
 
 ### Security
 

@@ -248,13 +248,18 @@ Source paths and page names:
   example if `index.dest` is the page of an `index.js`, or if two `files`
   entries with the same `dest` both contain an `index.js`.
 
-References to modules of other source files:
+References to identifiers of other source files:
 
 - An inline `@link` tag to an identifier of another source file
   (for example in `@see`) links to its page and anchor, relative to
   the referencing page. The pages of all directory entries of a target
   can link to each other.
-- A reference to a module that no page of the target documents stays
+- This also applies to files without `@module`, whose identifiers are
+  global (`{@link Foo}`). Examples and other code are not changed. A
+  default value, or a `<code>` element written by hand, looks like a type
+  in the output: it is linked as well if it equals the name of an
+  identifier.
+- A reference to an identifier that no page of the target documents stays
   as `jsdoc-to-markdown` writes it. A `@see` without `@link` tag stays
   plain text, as in file mode.
 - A type of another source file (such as `{module:a/b~Klass}` in
