@@ -52,6 +52,22 @@ the next release is chosen from its entries.
 **Consequences:** Reviewers always see `[Unreleased]` with placeholders
 only; this is intended.
 
+### No pull request template
+
+**Context:** GitHub offers a pull request template
+(`.github/pull_request_template.md`) that asks every pull request for the
+same checkpoints, e.g. the SemVer level, a CHANGELOG entry and updated
+documentation.
+
+**Decision:** The projects have no pull request template (see
+[One developer, many projects](#one-developer-many-projects)).
+
+**Reason:** One developer opens, reviews and merges every pull request;
+the checks are part of that work and need no form.
+
+**Consequences:** A pull request from someone else gets these checks in
+the review.
+
 ### Grunt packages: the build bundles the entry module
 
 **Context:** A Grunt plugin could be published from its sources as they
@@ -88,15 +104,22 @@ local name.
 
 **Decision:** Every function of a module in `src/lib/` is exported, and
 functions of the same module call each other through `module.exports`.
+The only exception are names that start with `_` (e.g. `_init_STRINGS`
+and `_STRINGS`): such a function or constant is module-private. It is
+never exported, and only its own module uses it, by its local name.
 
 **Reason:** A test can replace a single function and check the caller in
 isolation, without a file system or a child process behind it. A
 replacement that throws reaches the error branches of the caller, so
-100 % coverage needs no `istanbul ignore`.
+100 % coverage needs no `istanbul ignore`. The prefix `_` shows at a
+glance what is never exported; it is meant for parts that no test needs
+to replace, such as the initializer of a string table.
 
 **Consequences:** Functions that only serve their own module are exported
 as well. They are not reachable from outside the package: the bundled
-entry module exports only what the package offers. A test that replaces a
+entry module exports only what the package offers. A helper function that
+other functions or modules use, or that a test checks on its own, gets no
+`_`; it is exported, e.g. from `src/lib/utils.js`. A test that replaces a
 function on the module it got from `require` restores the original
 afterwards, or the replacement leaks into later tests. A project that has
 proxyquire may load its own copy of the module instead. A function that
@@ -135,6 +158,30 @@ with `Should be rejected!` instead of passing by accident.
 **Consequences:** Every chain ends with
 `.catch(( error ) => { done( error ); })`, otherwise a failed assertion
 shows up as a timeout. Hooks may use `async`.
+
+### Grunt packages: no helper where the natural flow decides
+
+**Context:** A Grunt plugin passes its options on to a library, e.g.
+Rollup, npm or check-outdated. A Grunt configuration is data, and none of
+these libraries can take a function.
+
+**Decision:** The plugins have no helpers that check, convert or reject a
+value that the normal flow already decides (see
+[One developer, many projects](#one-developer-many-projects)). Every
+plugin copies its options first with `structuredClone( task.options() )`,
+then checks the options it knows and drops the others. A function
+anywhere in the options, also under a key the task does not know, makes
+`structuredClone` throw a `DataCloneError`, and the task fails before it
+does any work.
+
+**Reason:** Less code means less to test. Every helper needs its own
+tests for every kind of value, and a second check of the same thing can
+disagree with the first.
+
+**Consequences:** The behavior follows Node.js: the message does not name
+the option, and if Node.js changes this behavior, the plugins change with
+it. Values that only the documentation defines (a required option, `true`
+or `false` for a switch) are still checked, because no flow decides them.
 
 ### Grunt packages: a plugin does not run itself in its own build
 
@@ -275,6 +322,16 @@ format, the golden-file test (10.01) fails. On such an update, compare
 fixes the replacement, file mode and directory mode write the same
 names again.
 
+### Unknown options are passed on, not dropped
+
+**Decision:** This project is the exception to the rule that a plugin
+drops the options it does not know (see
+[Grunt packages: no helper where the natural flow decides](#grunt-packages-no-helper-where-the-natural-flow-decides)):
+the task passes them on (see [usage](../README.md#usage) in the README).
+
+**Reason:** They are the options of `jsdoc-to-markdown` and of the dmd
+plugins, and only those packages know which ones exist.
+
 <!-- addendum end -->
 
 ## Feedback
@@ -284,4 +341,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 21:44 -->
+<!-- template version: 2026-12-23 22:20 -->
