@@ -292,6 +292,15 @@ References to identifiers of other source files:
   the name of the target (`Klass`). In a type expression such as
   `Array.<module:a/b~Klass>` the outer type stays (`Array.<Klass>`).
 
+Every source file is parsed on its own:
+
+- If the base class or a mixin of a class is in another source file, the
+  members that the class takes over from it are missing on its page. In
+  [File Mode](#file-mode) all sources are parsed together, and these
+  members are listed.
+- jsdoc starts once per source file, so a target with many sources takes
+  longer than in file mode.
+
 ------------------------------------------------------------------------
 
 ### File Mode

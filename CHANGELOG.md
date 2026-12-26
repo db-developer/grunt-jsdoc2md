@@ -36,6 +36,9 @@ This file records every change that affects users of the package, including chan
 
 - The README describes that targets with the same `index.dest` overwrite each
   other's API index, and how to avoid it (#280)
+- The README describes that in directory mode every source file is parsed on
+  its own: members that a class takes over from another source file are
+  missing on its page, and many sources take longer (#282)
 
 ## [5.0.2] - 2026-12-26
 
