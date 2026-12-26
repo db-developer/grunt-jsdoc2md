@@ -253,7 +253,7 @@ changes of 3.0.0 are so recent.
   `check_outdated`; the published package is unchanged (#71)
 - The package no longer contains `AGENTS.md`, the instructions for coding
   agents that work on this repository (#76)
-- The release workflow publishes to npm with npm trusted publishing (#76)
+- Updated the release workflow (#76)
 - The package no longer contains `docs/`: the guides address contributors,
   and the API pages document internal modules that the package ships only
   as a bundle. The links from `README.md` lead to the repository.
