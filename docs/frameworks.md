@@ -69,6 +69,11 @@ Bundles the entry module `src/lib/index.js` into `build/lib/index.js`
 
 Lets Rollup bundle the CommonJS sources.
 
+### [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
+
+Runs Rollup from Grunt (task `call_rollup`) with the configuration file
+`.config/rollup/rollup.config.cjs`.
+
 ## Feedback
 
 Do you feel this page is missing essential information? Found a typo?

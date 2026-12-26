@@ -47,9 +47,7 @@ describe( "00.01.initial.spec.js", function () {
         const fs       = require( "node:fs"   );
         const path     = require( "node:path" );
         const libdir   = path.resolve( "src", "lib" );
-        const rollup   = require( "../../../.config/grunt/rollup.js" );
-        const config   = rollup( undefined, { LIBDIR: "src/lib", BUILDDIR: "build", STRINGS: { LIB: "lib" }});
-        const external = config.options.external;
+        const external = require( "../../../.config/rollup/rollup.config.cjs" ).external;
         const required = new Set( );
         for ( const file of fs.readdirSync( libdir, { recursive: true })) {
               if ( !file.endsWith( ".js" )) { continue; }
@@ -60,22 +58,42 @@ describe( "00.01.initial.spec.js", function () {
         }
         assert.ok( required.size > 0, "No module required by name in src/lib" );
         const missing = [ ...required ].filter(( name ) => !external.includes( name ));
-        assert.deepStrictEqual( missing, [ ], `Not external in .config/grunt/rollup.js: ${ missing.join( ", " )}` );
+        assert.deepStrictEqual( missing, [ ], `Not external in .config/rollup/rollup.config.cjs: ${ missing.join( ", " )}` );
     });
   });
   describe( "Testing the bundle settings of the Rollup configuration (#192).", function () {
-    const rollup  = require( "../../../.config/grunt/rollup.js" );
-    const options = rollup( undefined, { LIBDIR: "src/lib", BUILDDIR: "build", STRINGS: { LIB: "lib" }}).options;
+    let config = undefined;
+
+    before( function () {
+      config = require( "../../../.config/rollup/rollup.config.cjs" );
+    });
 
     it( "Rollup bundles with the commonjs plugin only, so the bundle is not minified", function () {
-        const names = options.plugins( ).map(( plugin ) => plugin.name );
+        const names = config.plugins.map(( plugin ) => plugin.name );
         assert.deepStrictEqual( names, [ "commonjs" ]);
     });
     it( "Rollup writes no source map", function () {
-        assert.strictEqual( options.sourcemap, undefined );
+        assert.strictEqual( config.output.sourcemap, undefined );
     });
     it( "Rollup writes CommonJS", function () {
-        assert.strictEqual( options.format, "cjs" );
+        assert.strictEqual( config.output.format, "cjs" );
+    });
+  });
+  describe( "Testing the configuration of the task 'call_rollup' (#147).", function () {
+    const strings = require( "../../../.config/strings" );
+    let   task    = undefined;
+
+    before( function () {
+      const callrollup = require( "../../../.config/grunt/call_rollup.js" );
+      task = callrollup( undefined, { LIBDIR: "src/lib", BUILDDIR: "build", CONFDIR: ".config", STRINGS: strings });
+    });
+
+    it( "The task names an existing Rollup configuration file", function () {
+        assert.strictEqual( task.options.config, ".config/rollup/rollup.config.cjs" );
+        assert.ok( require( "node:fs" ).existsSync( task.options.config ), "Missing Rollup configuration file" );
+    });
+    it( "The task takes the input and the output file from LIBDIR and BUILDDIR", function () {
+        assert.deepStrictEqual( task.build.options.override, { input: "src/lib/index.js", file: "build/lib/index.js" });
     });
   });
   describe( "Testing the package contents (#78).", function () {

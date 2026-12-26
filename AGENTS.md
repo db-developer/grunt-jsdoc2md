@@ -29,7 +29,10 @@ source file or one aggregated file, plus an optional API index).
   `src/lib/` to `docs/api/` and `docs/api.index.md`, the other targets
   write to `src/test/tmp/`.
 - Rollup bundles `src/lib/index.js` into `build/lib/index.js` (CommonJS,
-  not minified, no source map; `jsdoc-to-markdown` stays external).
+  not minified, no source map; `jsdoc-to-markdown` stays external). The
+  task `call_rollup` of `grunt-call-rollup` runs it with
+  `.config/rollup/rollup.config.cjs`; the input and output file come from
+  `.config/grunt/call_rollup.js`.
   `src/tasks/` is copied into `build/tasks/`, together with `AI.md`,
   `CHANGELOG.md`, `LICENSE`, `README.md` and a `build/package.json` without
   `devDependencies` and `scripts`. `files` in `package.json` lists what the
