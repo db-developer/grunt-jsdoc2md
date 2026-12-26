@@ -18,6 +18,18 @@
  *    that remain (#48)
  *
  *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #2 Lint the whole code base with separate ESLint config sections
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #48 tree: colliding page names and .. segments in source paths
+ *  - #52 chore: fix outdated test headers, SCRITPSDIR typo and release step name
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
+ *  - #137 fix: "$$" in linked type names; comments, tests and debug leftovers in jsdoc2md.js
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -41,21 +53,21 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
     jsdoc2mdTask = proxyquire( "../../lib/tasks/jsdoc2md.js", { });
   });
 
-  it( "should export function", function () {
+  it( "should export function (initial implementation)", function () {
       expect( jsdoc2mdTask.tree ).to.be.a( "function" );
   });
 
-  it( "should return empty object if sources is undefined", function () {
+  it( "should return empty object if sources is undefined (initial implementation)", function () {
       const result = jsdoc2mdTask.tree( undefined );
       expect( result ).to.eql({ });
   });
 
-  it( "should return empty object for empty sources array", function () {
+  it( "should return empty object for empty sources array (initial implementation)", function () {
       const result = jsdoc2mdTask.tree([ ]);
       expect( result ).to.eql({ });
   });
 
-  it( "should build simple one-level tree", function () {
+  it( "should build simple one-level tree (initial implementation)", function () {
       const sources = [ "src/index.js" ];
       const result  = jsdoc2mdTask.tree( sources );
 
@@ -68,7 +80,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       expect( leaf.dest ).to.be( "index.md" );
   });
 
-  it( "should build nested tree structure", function () {
+  it( "should build nested tree structure (initial implementation)", function () {
       const sources = [ "src/lib/index.js" ];
       const result  = jsdoc2mdTask.tree( sources );
 
@@ -79,7 +91,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       expect( leaf.dest ).to.be( "index.md" );
   });
 
-  it( "should aggregate multiple files in same directory", function () {
+  it( "should aggregate multiple files in same directory (initial implementation)", function () {
       const sources = [
         "src/lib/a.js",
         "src/lib/b.js"
@@ -95,7 +107,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       expect( dests ).to.contain( "b.md" );
   });
 
-  it( "should support deep directory nesting", function () {
+  it( "should support deep directory nesting (initial implementation)", function () {
       const sources = [ "src/lib/fun/some.js" ];
       const result  = jsdoc2mdTask.tree( sources );
 
@@ -105,7 +117,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       expect( leaf.dest ).to.be( "some.md" );
   });
 
-  it( "should support Windows-style path separators", function () {
+  it( "should support Windows-style path separators (initial implementation)", function () {
       const sources = [ "src\\lib\\file.js" ];
       const result  = jsdoc2mdTask.tree( sources );
 
@@ -115,7 +127,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       expect( leaf.dest ).to.be( "file.md" );
   });
 
-  it( "should correctly derive destination name without extension", function () {
+  it( "should correctly derive destination name without extension (initial implementation)", function () {
       const sources = [ "src/lib/component.test.js" ];
       const result  = jsdoc2mdTask.tree( sources );
 
@@ -127,14 +139,14 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
     const base = path.resolve( "base", "dir" );
 
     for ( const value of [ null, undefined ]) {
-      it( `should resolve against the working directory if 'base' is ${ value }`, function () {
+      it( `should resolve against the working directory if 'base' is ${ value } (#48)`, function () {
           const result = jsdoc2mdTask.tree([ path.join( process.cwd(), "src", "a.js" )], value );
           expect( Object.keys( result )).to.eql([ "src" ]);
           expect( result.src[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
       });
     }
 
-    it( "should place an absolute source inside 'base' by its path relative to 'base'", function () {
+    it( "should place an absolute source inside 'base' by its path relative to 'base' (#48)", function () {
         const src    = path.join( base, "src", "a.js" );
         const result = jsdoc2mdTask.tree([ src ], base );
         expect( Object.keys( result )).to.eql([ "src" ]);
@@ -143,7 +155,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
         expect( result.src[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
     });
 
-    it( "should resolve '..' segments that stay inside 'base'", function () {
+    it( "should resolve '..' segments that stay inside 'base' (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/lib/../a.js" ], base );
         expect( Object.keys( result )).to.eql([ "src" ]);
         expect( Object.keys( result.src )).to.eql([ ]);
@@ -152,13 +164,13 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
         expect( result.src[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
     });
 
-    it( "should resolve '..' segments written with backslashes", function () {
+    it( "should resolve '..' segments written with backslashes (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src\\lib\\..\\a.js" ], base );
         expect( Object.keys( result )).to.eql([ "src" ]);
         expect( result.src[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
     });
 
-    it( "should render a source only once if two paths resolve to it", function () {
+    it( "should render a source only once if two paths resolve to it (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/a.js", "./src/a.js", path.join( base, "src", "a.js" )], base );
         expect( result.src[ SYMBOL_FILES ].length ).to.be( 1 );
         expect( result.src[ SYMBOL_FILES ][ 0 ].src ).to.be( "src/a.js" );
@@ -172,7 +184,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
       [ "'base' itself",                        "."                                         ]
     ];
     for ( const [ name, src ] of outside ) {
-      it( `should throw an Error for ${ name }`, function () {
+      it( `should throw an Error for ${ name } (#48)`, function () {
           expect(() => { jsdoc2mdTask.tree([ "src/a.js", src ], base ); }).to.throwException(( error ) => {
             expect( error ).to.be.an( Error );
             expect( error.message ).to.be( `Invalid source "${ src }": it resolves outside of the base directory "${ base }", so its page would be written outside of the destination` );
@@ -184,7 +196,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
   describe( "Function 'relativeSource' (#48)", function () {
     const base = path.resolve( "base", "dir" );
 
-    it( "should return the segments of the path relative to 'base'", function () {
+    it( "should return the segments of the path relative to 'base' (#48)", function () {
         const nodes = jsdoc2mdTask.relativeSource( "src/lib/../a.js", base );
         expect( Array.isArray( nodes )).to.be( true );
         expect( nodes.length ).to.be( 2 );
@@ -192,7 +204,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
     });
 
     for ( const value of [ null, undefined, 42 ]) {
-      it( `should throw a TypeError if 'src' is ${ value }`, function () {
+      it( `should throw a TypeError if 'src' is ${ value } (#48)`, function () {
           expect(() => { jsdoc2mdTask.relativeSource( value, base ); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
             expect( error.message ).to.be( `Invalid source: expected a string, got ${ value }` );
@@ -201,7 +213,7 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
     }
 
     for ( const value of [ null, undefined ]) {
-      it( `should throw a TypeError if 'base' is ${ value }`, function () {
+      it( `should throw a TypeError if 'base' is ${ value } (#48)`, function () {
           expect(() => { jsdoc2mdTask.relativeSource( "src/a.js", value ); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
           });
@@ -211,14 +223,14 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
 
   describe( "Function 'namePages' (#48)", function () {
     for ( const value of [ null, undefined ]) {
-      it( `should throw a TypeError if 'tree' is ${ value }`, function () {
+      it( `should throw a TypeError if 'tree' is ${ value } (#48)`, function () {
           expect(() => { jsdoc2mdTask.namePages( value ); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
           });
       });
     }
 
-    it( "should accept a tree without filesets", function () {
+    it( "should accept a tree without filesets (#48)", function () {
         const tree = { src: { }};
         jsdoc2mdTask.namePages( tree );
         expect( tree ).to.eql({ src: { }});
@@ -228,25 +240,25 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
   describe( "Colliding page names (#48)", function () {
     const base = path.resolve( "base", "dir" );
 
-    it( "should name colliding pages after the full file name", function () {
+    it( "should name colliding pages after the full file name (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/a.js", "src/a.cjs" ], base );
         const dests  = result.src[ SYMBOL_FILES ].map(( f ) => f.dest );
         expect( dests ).to.eql([ "a.js.md", "a.cjs.md" ]);
     });
 
-    it( "should keep the names of pages that do not collide", function () {
+    it( "should keep the names of pages that do not collide (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/a.js", "src/b.js", "src/a.mjs" ], base );
         const dests  = result.src[ SYMBOL_FILES ].map(( f ) => f.dest );
         expect( dests ).to.eql([ "a.js.md", "b.md", "a.mjs.md" ]);
     });
 
-    it( "should not treat equal names in different directories as a collision", function () {
+    it( "should not treat equal names in different directories as a collision (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/a.js", "lib/a.cjs" ], base );
         expect( result.src[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
         expect( result.lib[ SYMBOL_FILES ][ 0 ].dest ).to.be( "a.md" );
     });
 
-    it( "should treat names that differ only in case as a collision", function () {
+    it( "should treat names that differ only in case as a collision (#48)", function () {
         const result = jsdoc2mdTask.tree([ "src/A.js", "src/a.cjs" ], base );
         const dests  = result.src[ SYMBOL_FILES ].map(( f ) => f.dest );
         expect( dests ).to.eql([ "A.js.md", "a.cjs.md" ]);
@@ -258,14 +270,14 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
         expect( dests ).to.eql([ "foo.js.md", "Foo.cjs.md", "foo.mjs.md" ]);
     });
 
-    it( "should throw an Error if the full file names collide as well", function () {
+    it( "should throw an Error if the full file names collide as well (#48)", function () {
         expect(() => { jsdoc2mdTask.tree([ "src/a.js", "src/A.js" ], base ); }).to.throwException(( error ) => {
           expect( error ).to.be.an( Error );
           expect( error.message ).to.be( 'Colliding pages: the sources "src/a.js" and "src/A.js" both map to "src/a.js.md"' );
         });
     });
 
-    it( "should throw an Error if a full file name collides with another page", function () {
+    it( "should throw an Error if a full file name collides with another page (#48)", function () {
         expect(() => { jsdoc2mdTask.tree([ "src/a.js.js", "src/a.js", "src/a.cjs" ], base ); }).to.throwException(( error ) => {
           expect( error ).to.be.an( Error );
           expect( error.message ).to.be( 'Colliding pages: the sources "src/a.js.js" and "src/a.js" both map to "src/a.js.md"' );
