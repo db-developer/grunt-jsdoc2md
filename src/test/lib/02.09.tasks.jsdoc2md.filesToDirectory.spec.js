@@ -13,6 +13,7 @@
  *  - Propagates renderTree errors
  *  - Returns Promise
  *  - Resolves `true` when it skips an entry, `undefined` after rendering (#80)
+ *  - Starts the links with `.` if the index is next to the pages (#249)
  *
  *//*
  *  Issues:
@@ -25,6 +26,7 @@
  *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
+ *  - #249 fix: broken links in an API index next to its pages
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -290,6 +292,22 @@ describe( "02.09.tasks.jsdoc2md.filesToDirectory.spec.js", function () {
          })
         .catch(( error ) => { done( error ); });
   });
+
+  const sameDirectory = [
+    { dest: "docs/api/", index: "docs/api/api.md" },
+    { dest: "docs/api",  index: "docs/api/api.md" },
+    { dest: "./",        index: "api.md"          }
+  ];
+  for ( const { dest, index } of sameDirectory ) {
+    it( `should start the links with '.' for the index '${ index }' next to the pages in '${ dest }' (#249)`, function ( done ) {
+        jsdoc2mdTask.filesToDirectory( grunt, { }, { src: [ "a.js" ], dest }, { index: { dest: index }})
+          .then(() => {
+                  expect( renderTreeSpy.calls[ 0 ][ 5 ]).to.eql([ "." ]);
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+  }
 
   it( "should propagate renderTree errors (#45)", function ( done ) {
 

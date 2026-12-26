@@ -54,6 +54,9 @@ This file records every change that affects users of the package, including chan
 - If a target renders to a single file and its option `template` contains the
   API index (`{{>api}}`), the links of the index lead to the anchors of the
   page instead of `undefined/undefined` (#248)
+- If the API index is written to the directory of the pages (e.g. `dest: "./"`
+  with the default `index.dest`), its links lead to the pages: they start
+  with `./` instead of `/` (#249)
 
 ### Security
 

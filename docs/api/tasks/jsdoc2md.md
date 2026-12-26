@@ -474,10 +474,10 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 >  Builds the destination tree of `file.src` (`tree`, `unwrapLinearRoot`)
 >  and renders it into `file.dest` with `renderTree`. The links of its
 >  pages start with the path from the directory of `options.index.dest` to
->  `file.dest`, or with `.` if `options.index` is `false`. The API index
->  is not rendered here: the rendered tree is added to `trees`, and
->  `runTask` renders one index per target over the trees of all `files`
->  entries (#45).
+>  `file.dest`, or with `.` if both are the same directory (#249) or
+>  `options.index` is `false`. The API index is not rendered here: the
+>  rendered tree is added to `trees`, and `runTask` renders one index per
+>  target over the trees of all `files` entries (#45).
 > 
 >  An entry without sources, or without a destination tree, is skipped
 >  with a warning.

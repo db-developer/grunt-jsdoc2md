@@ -823,10 +823,10 @@ module.exports.unwrapLinearRoot = function unwrapLinearRoot( dsttree ) {
  *  Builds the destination tree of `file.src` (`tree`, `unwrapLinearRoot`)
  *  and renders it into `file.dest` with `renderTree`. The links of its
  *  pages start with the path from the directory of `options.index.dest` to
- *  `file.dest`, or with `.` if `options.index` is `false`. The API index
- *  is not rendered here: the rendered tree is added to `trees`, and
- *  `runTask` renders one index per target over the trees of all `files`
- *  entries (#45).
+ *  `file.dest`, or with `.` if both are the same directory (#249) or
+ *  `options.index` is `false`. The API index is not rendered here: the
+ *  rendered tree is added to `trees`, and `runTask` renders one index per
+ *  target over the trees of all `files` entries (#45).
  *
  *  An entry without sources, or without a destination tree, is skipped
  *  with a warning.
@@ -868,7 +868,7 @@ module.exports.filesToDirectory = async function filesToDirectory( grunt, task, 
   if ( options.index !== false ) {
       const  basepath = pathmodule.dirname( options.index.dest );
       let    relpath  = pathmodule.relative( basepath, file.dest );
-              relpath  = relpath.replace( /[\\]/g, "/" );
+              relpath  = relpath.replace( /[\\]/g, "/" ) || ".";  // empty: same directory (#249)
 
       await module.exports.renderTree( grunt, task, options, file.dest, dsttree, [ relpath ]);
   }
