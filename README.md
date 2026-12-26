@@ -227,6 +227,21 @@ Rendering is:
 
 Optional index generation is supported.
 
+Directory structure of the output:
+
+- The leading directories of the sources that contain no source
+  themselves and only one subdirectory are left out, as `src/lib/` in the
+  example above. The output starts at the first directory that contains a
+  source or several subdirectories. This applies to every `files` entry on
+  its own.
+- A new source file above the others therefore moves their pages: with
+  `src/lib/a.js` alone, the page is `docs/api/a.md`. If `src/main.js` is
+  added, the pages are `docs/api/main.md` and `docs/api/lib/a.md`.
+- The task never deletes a page. Pages of moved, renamed or deleted
+  sources stay in `dest`, in this example `docs/api/a.md`. If `dest`
+  contains only generated files, empty it before the run, for example with
+  [`grunt-contrib-clean`](https://www.npmjs.com/package/grunt-contrib-clean).
+
 Source paths and page names:
 
 - Every source is resolved against the working directory of Grunt
