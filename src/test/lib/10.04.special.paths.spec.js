@@ -9,6 +9,7 @@
  *//*
  *  Issues:
  *  - #263 fix: links to pages with a space or # in their path are broken
+ *  - #265 fix: source files in a directory named "constructor" are not rendered
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -49,7 +50,7 @@ function isResolved( file, link ) {
 }
 
 describe( "10.04.special.paths.spec.js", function () {
-  const directories = [ "my dir", "c#", "v(1)" ];
+  const directories = [ "my dir", "c#", "v(1)", "constructor" ];
   const index       = `${ ROOT }/api.md`;
   const pages       = directories.map(( directory, i ) => `${ ROOT }/the pages/${ directory }/m${ i }.md` );
 
@@ -70,7 +71,7 @@ describe( "10.04.special.paths.spec.js", function () {
       expect( pages.filter(( page ) => ! fs.existsSync( page ))).to.eql([ ]);
   });
 
-  for ( const [ name, file, count ] of [[ "the API index", index, 9 ], ...pages.map(( page, i ) => [ `the page in '${ directories[ i ] }'`, page, 2 ])]) {
+  for ( const [ name, file, count ] of [[ "the API index", index, 3 * directories.length ], ...pages.map(( page, i ) => [ `the page in '${ directories[ i ] }'`, page, 2 ])]) {
         it( `should write working links in ${ name } (#263)`, function () {
             const links = readLinks( file );
             expect( links.length ).to.be( count );

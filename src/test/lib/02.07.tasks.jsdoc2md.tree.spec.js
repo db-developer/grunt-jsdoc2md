@@ -29,6 +29,7 @@
  *  - #137 fix: "$$" in linked type names; comments, tests and debug leftovers in jsdoc2md.js
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #265 fix: source files in a directory named "constructor" are not rendered
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -133,6 +134,20 @@ describe( "02.07.tasks.jsdoc2md.tree.spec.js", function () {
 
       const leaf = result.src.lib[ SYMBOL_FILES ][ 0 ];
       expect( leaf.dest ).to.be( "component.test.md" );
+  });
+
+  for ( const name of [ "constructor", "toString", "__proto__" ]) {
+        it( `should create a node for a directory named '${ name }' (#265)`, function () {
+            const result = jsdoc2mdTask.tree([ "lib/a.js", `lib/${ name }/make.js` ]);
+
+            expect( Object.keys( result.lib )).to.eql([ name ]);
+            expect( result.lib[ name ][ SYMBOL_FILES ]).to.eql([{ src: `lib/${ name }/make.js`, dest: "make.md" }]);
+        });
+  }
+
+  it( "should not change the global Object (#265)", function () {
+      jsdoc2mdTask.tree([ "lib/constructor/make.js" ]);
+      expect( Object.getOwnPropertySymbols( Object )).to.eql([ ]);
   });
 
   describe( "Resolving source paths (#48)", function () {

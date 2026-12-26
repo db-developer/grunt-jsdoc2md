@@ -61,6 +61,8 @@ This file records every change that affects users of the package, including chan
 - Links to pages work if the path contains a space or another special
   character (`#`, `?`, `%`, parentheses): the path is encoded, on the pages
   and in the API index (#263)
+- Source files in directories named like a property of every object (e.g.
+  `constructor`) get their page and their entry in the API index (#265)
 
 ### Security
 
