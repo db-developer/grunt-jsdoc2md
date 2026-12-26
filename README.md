@@ -28,6 +28,7 @@ generation.
   - [Deterministic rendering
     semantics](#deterministic-rendering-semantics)
   - [Versioning](#versioning)
+  - [Deprecated](#deprecated)
   - Maybe look at the [projects config](.config/grunt/jsdoc2md.js)?
 - Developers
   - [Testing grunt-jsdoc2md](docs/grunt.md#testing)
@@ -68,7 +69,7 @@ The plugin adds structural capabilities on top of `jsdoc-to-markdown`:
 ## Requirements
 
 - Node.js \>= 24
-- Grunt \>= 1.x
+- Grunt \>= 1.x (versions before 1.3.0 are [deprecated](#deprecated))
 
 ------------------------------------------------------------------------
 
@@ -289,6 +290,7 @@ Behavior:
 - Entries that render to a single file are not listed in the index
 - A template is applied
 - Default template: `{{>api}}`
+- Three helpers for own templates are [deprecated](#deprecated)
 - Rendering is deterministic
 - Fail-fast on error
 
@@ -425,6 +427,25 @@ Breaking changes are announced: before a major release removes or changes a
 part of the public interface, a minor release marks it as deprecated, in
 this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
 Issues for a breaking change carry the label `breaking`.
+
+### Deprecated
+
+The next major release (5.0.0) makes these breaking changes:
+
+- **`jsdoc-to-markdown` becomes a peer dependency.** Today the plugin
+  brings its own version along; then your project chooses it. npm installs
+  a missing peer dependency by itself. To choose the version yourself, add
+  it to your project: `npm install jsdoc-to-markdown --save-dev`.
+- **Grunt versions before 1.3.0 are no longer supported.** Update Grunt in
+  your project: `npm install grunt@latest --save-dev`.
+
+A later major release removes three Handlebars helpers of
+`dmd-grunt-jsdoc2md`, once that package removes them (in its version 4.0.0
+at the earliest). This only concerns projects that use them in their own
+template (`index.template`) or in their own dmd plugins:
+
+- `equals`: use the dmd helper `equal`, which does the same.
+- `typeHref` and `linkPages`: use the block helper `indexLinks`.
 
 ------------------------------------------------------------------------
 

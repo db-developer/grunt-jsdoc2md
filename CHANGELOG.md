@@ -30,7 +30,7 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [4.0.1] - \<date\>
+## [4.1.0] - \<date\>
 
 ### Changed
 
@@ -48,6 +48,16 @@ This file records every change that affects users of the package, including chan
 - The README, section "Versioning", states that a breaking change is
   announced as deprecated in a minor release before the major release that
   makes it, and that its issue carries the label `breaking` (#200)
+
+### Deprecated
+
+- `jsdoc-to-markdown` as a dependency of this package: it becomes a peer
+  dependency with 5.0.0, so your project chooses its version (#223)
+- Grunt versions before 1.3.0: 5.0.0 requires Grunt 1.3.0 or later (#223)
+- The Handlebars helpers `equals`, `typeHref` and `linkPages` of
+  `dmd-grunt-jsdoc2md` in own templates and dmd plugins: use `equal` and
+  `indexLinks`; a major release after `dmd-grunt-jsdoc2md` 4.0.0 at the
+  earliest removes them (#223)
 
 ## [4.0.0] - 2026-12-17
 
