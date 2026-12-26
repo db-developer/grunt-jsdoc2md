@@ -201,6 +201,14 @@ own dmd plugins to it (see [dmd plugins](#dmd-plugins)).
 
 ## Rendering modes
 
+`dest` is required and selects the rendering mode. If it is missing or not a
+string, the task fails before it writes anything.
+
+No output of a target may have the path of one of its sources: the task fails
+instead of overwriting the source. This happens for example with
+`expand: true` and without `dest`, because Grunt then uses the path of the
+source as `dest`.
+
 ### Directory Mode
 
 If `dest`:
@@ -449,6 +457,8 @@ This ensures reproducible documentation output across environments.
 ## Error handling
 
 - Missing `src` → warning
+- Missing or invalid `dest` → task failure
+- Output with the path of a source → task failure
 - Rendering failure → task failure
 - Index generation failure → task failure
 

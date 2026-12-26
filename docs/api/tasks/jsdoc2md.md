@@ -622,14 +622,20 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.checkOutputs(grunt, files, options)
-> Check that all outputs of a target have different paths (#259).
+> Check that all outputs of a target have different paths (#259) and that
+>  none of them overwrites a source of the target (#286).
 > 
 >  The outputs are the pages of the directory entries, the files of the
 >  file entries and, if an entry renders to a directory and
 >  `options.index` is not `false`, the API index. Two outputs with the
 >  same path would overwrite each other. Paths are compared ignoring case,
 >  like the page names in `namePages`. Entries without sources write
->  nothing and are ignored. Nothing is written.
+>  nothing and are ignored, but their `dest` has to be a string as well.
+>  Nothing is written.
+> 
+>  An output has the path of a source for example if Grunt expands an entry
+>  with `expand: true` and without `dest`: it uses the path of the source
+>  as `dest`.
 > 
 >  A page that several entries render from the same source is one output;
 >  `dropPages` makes sure that it is rendered once (#284).
@@ -640,9 +646,11 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 
 **Throws**:
 
-- <code>TypeError</code> If `files` is not an Array.
+- <code>TypeError</code> If `files` is not an Array, or if the `dest` of an entry is not a
+   string.
 - <code>Error</code> If two outputs have the same path; the message names the path and
-   both origins. Also the errors of `tree`.
+   both origins. If an output has the path of a source; the message names
+   both. Also the errors of `tree`.
 
 
 | Param | Type | Description |
@@ -658,8 +666,8 @@ const desttree = { src: { lib: { [SYMBOL_FILES]: [...], fun:{ ... }}}};
 > Run the task for all `files` entries of a target.
 > 
 >  Reads the effective options (`optsmodule.get`) and checks with
->  `checkOutputs` that no output overwrites another one (#259); if one
->  does, nothing is rendered. Then it renders the `files` entries (Grunt
+>  `checkOutputs` that no output overwrites another one (#259) or a source
+>  (#286); if one does, nothing is rendered. Then it renders the `files` entries (Grunt
 >  files array format,
 >  https://gruntjs.com/configuring-tasks#files-array-format) one after
 >  another, in their order, with `get`. Then it resolves the references

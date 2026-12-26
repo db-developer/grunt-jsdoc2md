@@ -45,6 +45,11 @@ This file records every change that affects users of the package, including chan
 - A source that two `files` entries render to the same page is rendered once
   and listed once in the API index, instead of failing the task as in 5.0.2
   (#284)
+- The task fails if an output of a target has the path of one of its sources.
+  Before, it replaced the source file, e.g. for a `files` entry with
+  `expand: true` and without `dest` (#286)
+- The error for a missing or invalid `dest` names `dest`, the source and the
+  value (#286)
 
 ## [5.0.2] - 2026-12-26
 
