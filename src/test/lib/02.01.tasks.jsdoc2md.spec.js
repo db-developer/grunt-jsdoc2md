@@ -14,6 +14,7 @@
  *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #252 test: report the cause in the test environment and complete the export tests
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -98,6 +99,46 @@ describe( "02.01.tasks.jsdoc2md.spec.js", function () {
         expect( jsdoc2md.tree             ).not.to.be( undefined  );
         expect( jsdoc2md.tree             ).not.to.be( null       );
         expect( jsdoc2md.tree             ).to.be.a(   "function" );
+    });
+    it( "Function 'jsdoc2mdOptions' should exist (#88)", function () {
+        expect( jsdoc2md.jsdoc2mdOptions   ).not.to.be( undefined  );
+        expect( jsdoc2md.jsdoc2mdOptions   ).not.to.be( null       );
+        expect( jsdoc2md.jsdoc2mdOptions   ).to.be.a(   "function" );
+    });
+    it( "Function 'flattenTree' should exist (initial implementation)", function () {
+        expect( jsdoc2md.flattenTree       ).not.to.be( undefined  );
+        expect( jsdoc2md.flattenTree       ).not.to.be( null       );
+        expect( jsdoc2md.flattenTree       ).to.be.a(   "function" );
+    });
+    it( "Function 'renderApiIndex' should exist (initial implementation)", function () {
+        expect( jsdoc2md.renderApiIndex    ).not.to.be( undefined  );
+        expect( jsdoc2md.renderApiIndex    ).not.to.be( null       );
+        expect( jsdoc2md.renderApiIndex    ).to.be.a(   "function" );
+    });
+    it( "Function 'anchorName' should exist (#94)", function () {
+        expect( jsdoc2md.anchorName        ).not.to.be( undefined  );
+        expect( jsdoc2md.anchorName        ).not.to.be( null       );
+        expect( jsdoc2md.anchorName        ).to.be.a(   "function" );
+    });
+    it( "Function 'linkTargets' should exist (#94)", function () {
+        expect( jsdoc2md.linkTargets       ).not.to.be( undefined  );
+        expect( jsdoc2md.linkTargets       ).not.to.be( null       );
+        expect( jsdoc2md.linkTargets       ).to.be.a(   "function" );
+    });
+    it( "Function 'resolveLinks' should exist (#94)", function () {
+        expect( jsdoc2md.resolveLinks      ).not.to.be( undefined  );
+        expect( jsdoc2md.resolveLinks      ).not.to.be( null       );
+        expect( jsdoc2md.resolveLinks      ).to.be.a(   "function" );
+    });
+    it( "Function 'linkTrees' should exist (#94)", function () {
+        expect( jsdoc2md.linkTrees         ).not.to.be( undefined  );
+        expect( jsdoc2md.linkTrees         ).not.to.be( null       );
+        expect( jsdoc2md.linkTrees         ).to.be.a(   "function" );
+    });
+    it( "Function 'createTaskFunction' should exist (#6)", function () {
+        expect( jsdoc2md.createTaskFunction ).not.to.be( undefined  );
+        expect( jsdoc2md.createTaskFunction ).not.to.be( null       );
+        expect( jsdoc2md.createTaskFunction ).to.be.a(   "function" );
     });
   });
 });

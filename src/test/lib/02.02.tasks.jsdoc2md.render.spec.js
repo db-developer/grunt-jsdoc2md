@@ -30,6 +30,7 @@
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
  *  - #248 fix: the API index links to "undefined/undefined" in file mode
+ *  - #252 test: report the cause in the test environment and complete the export tests
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -159,7 +160,7 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
 
   it( "02.02.tasks.jsdoc2md.render.invalidFileset (initial implementation)", function ( done ) {
       const fakeTask  = { };
-      const badValues = [ undefined, null, "Bullshit" ];
+      const badValues = [ undefined, null, "no fileset" ];
 
       Promise.all( badValues.map(( val ) => {
         return jsdoc2mdTask.render( grunt, fakeTask, { files: [ ]}, val )
