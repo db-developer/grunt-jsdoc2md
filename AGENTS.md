@@ -35,11 +35,13 @@ source file or one aggregated file, plus an optional API index).
   `.config/grunt/call_rollup.js`.
   `src/tasks/` is copied into `build/tasks/`, together with `AI.md`,
   `CHANGELOG.md`, `LICENSE`, `README.md` and a `build/package.json` without
-  `devDependencies` and `scripts`. `files` in `package.json` lists what the
-  package contains (a precondition test checks `files` and `copy:build`).
-- Runtime dependencies are `jsdoc-to-markdown` and the dmd plugins
-  `dmd-readable` and `dmd-grunt-jsdoc2md`, which the task always adds to
-  the `plugin` option.
+  `devDependencies` and `scripts`; it keeps `peerDependencies`. `files` in
+  `package.json` lists what the package contains (a precondition test
+  checks `files` and `copy:build`).
+- `grunt` (`>=1.3.0`) and `jsdoc-to-markdown` (`>=9.1.3`) are peer
+  dependencies, open upwards, and also devDependencies. Runtime
+  dependencies are the dmd plugins `dmd-readable` and
+  `dmd-grunt-jsdoc2md`, which the task always adds to the `plugin` option.
 - The root folder of this repository is an Obsidian vault (see
   [docs/obsidian.md](docs/obsidian.md)). Move and rename its notes through
   Obsidian, so that links stay intact.
@@ -87,6 +89,6 @@ base rules are missing.
 - Never run destructive commands (recursive or forced deletes, formatting or
   disk commands), `git push --force`, `git reset --hard` or `git clean`.
 - Never commit to `main` or `master`.
-- Report vulnerabilities in the runtime dependencies `jsdoc-to-markdown`,
-  `dmd-readable`, `dmd-grunt-jsdoc2md` and the packages they load at
-  runtime.
+- Report vulnerabilities in the peer dependency `jsdoc-to-markdown`, in the
+  runtime dependencies `dmd-readable` and `dmd-grunt-jsdoc2md`, and in the
+  packages they load at runtime.

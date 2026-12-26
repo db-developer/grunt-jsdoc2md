@@ -135,8 +135,8 @@ second time.
 
 `npx grunt test` starts with `check_outdated`. It fails as soon as a single
 dependency is behind its latest version, before any test runs. This applies
-to the devDependencies and to the runtime dependencies (`jsdoc-to-markdown`,
-`dmd-readable`, `dmd-grunt-jsdoc2md`). This is intended.
+to the devDependencies (also `jsdoc-to-markdown`) and to the runtime
+dependencies (`dmd-readable`, `dmd-grunt-jsdoc2md`). This is intended.
 
 ### Why
 
