@@ -707,7 +707,9 @@ module.exports.srcMissing = function srcMissing( grunt, file ) {
 /**
  *  Build the destination tree of a directory entry from its sources.
  *
- *  Every directory of a source path becomes a node, a plain object named
+ *  Every directory of a source path becomes a node, an object without a
+ *  prototype, so that a directory named `constructor` or `__proto__` is
+ *  not mistaken for an inherited property (#265). The node is named
  *  after the directory. The node of the directory that holds a source
  *  keeps its fileset `{ src, dest }` in an Array under the symbol key
  *  `SYMBOL_FILES`, which `Object.keys` skips; `dest` is the page name (see
@@ -758,7 +760,7 @@ module.exports.srcMissing = function srcMissing( grunt, file ) {
  */
 module.exports.tree = function tree( sources, base ) {
   const root     = base ?? process.cwd();
-  const dsttree  = { };
+  const dsttree  = Object.create( null );
   const resolved = new Set();
 
   for ( const src of ( sources || [ ])) {
@@ -769,7 +771,7 @@ module.exports.tree = function tree( sources, base ) {
 
         let branch = dsttree;
         for ( const node of nodes.slice( 0, -1 )) {
-              if ( ! branch[ node ]) { branch[ node ] = { }; }
+              if ( ! branch[ node ]) { branch[ node ] = Object.create( null ); }
               branch = branch[ node ];
         }
         if ( ! branch[ SYMBOL_FILES ]) { branch[ SYMBOL_FILES ] = [ ]; }

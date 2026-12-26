@@ -375,7 +375,9 @@
 ### grunt-jsdoc2md/tasks/jsdoc2md.tree(sources, [base]) ⇒ <code>Object</code>
 > Build the destination tree of a directory entry from its sources.
 > 
->  Every directory of a source path becomes a node, a plain object named
+>  Every directory of a source path becomes a node, an object without a
+>  prototype, so that a directory named `constructor` or `__proto__` is
+>  not mistaken for an inherited property (#265). The node is named
 >  after the directory. The node of the directory that holds a source
 >  keeps its fileset `{ src, dest }` in an Array under the symbol key
 >  `SYMBOL_FILES`, which `Object.keys` skips; `dest` is the page name (see
