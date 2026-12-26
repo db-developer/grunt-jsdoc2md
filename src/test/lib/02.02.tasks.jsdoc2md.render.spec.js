@@ -12,6 +12,7 @@
  *  - Renders from the template data, parsing the sources once (#46)
  *  - Resolves `undefined` after writing the file (#80)
  *  - Passes neither `index` nor `markdownlint` to jsdoc-to-markdown (#88)
+ *  - Sets no link to the page for a fileset without `dest` or `path` (#248)
  *
  *//*
  *  Issues:
@@ -28,6 +29,7 @@
  *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #194 test: use explicit Promise chains instead of async tests
+ *  - #248 fix: the API index links to "undefined/undefined" in file mode
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -291,6 +293,27 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
            })
           .catch(( error ) => { done( error ); });
     });
+
+    const incomplete = [
+      { name: "neither 'dest' nor 'path'", values: { }},
+      { name: "'dest' undefined",          values: { dest: undefined, path: "rel/path" }},
+      { name: "'dest' null",               values: { dest: null,      path: "rel/path" }},
+      { name: "'path' undefined",          values: { dest: "page.md", path: undefined  }},
+      { name: "'path' null",               values: { dest: "page.md", path: null       }}
+    ];
+    for ( const { name, values } of incomplete ) {
+      it( `should set no link to the page for a fileset with ${ name } (#248)`, function ( done ) {
+          const { module, calls } = load([{ meta: { }}]);
+
+          module.render( grunt, { }, { files: [ "src/file.js" ]}, { file: "src/test/tmp/02.02.248.md", ...values })
+            .then(() => {
+                    expect( calls.render[ 0 ].data ).to.eql([{ meta: { destpath: "src/test/tmp" }}]);
+                    expect( calls.render[ 0 ].data[ 0 ].meta ).to.only.have.keys( "destpath" );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    }
 
     it( "should render empty template data from the data, without parsing again (#46)", function ( done ) {
         const { module, calls } = load([ ]);

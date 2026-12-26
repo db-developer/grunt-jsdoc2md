@@ -157,9 +157,11 @@ module.exports.jsdoc2mdOptions = function jsdoc2mdOptions( options ) {
  *  link context of the page to the `meta` object of every element that has
  *  one (`destfilename`, `destpath`, `relativepath`, and `href`, which the
  *  API index links to), and renders the Markdown from these data, so the
- *  sources are parsed only once (#46). jsdoc-to-markdown receives the
- *  options of `jsdoc2mdOptions` (#88). The output gets LF line endings and
- *  the markdownlint directive and is written to `fileset.file`.
+ *  sources are parsed only once (#46). Without `fileset.dest` or
+ *  `fileset.path` (file mode) only `destpath` is added: an API index in the
+ *  template then links to the anchors of the page (#248). jsdoc-to-markdown
+ *  receives the options of `jsdoc2mdOptions` (#88). The output gets LF line
+ *  endings and the markdownlint directive and is written to `fileset.file`.
  *
  *  `fileset.data` keeps the template data; `flattenTree` collects them for
  *  the API index.
@@ -172,8 +174,9 @@ module.exports.jsdoc2mdOptions = function jsdoc2mdOptions( options ) {
  *  @param {Object} options
  *    The effective task options, with the sources in `files`.
  *  @param {Object} fileset
- *    The page: `file` (absolute output path), `dest` (page name) and
- *    `path` (link path, see `renderTree`). Gets the property `data`.
+ *    The page: `file` (output path) and, in directory mode, `dest` (page
+ *    name) and `path` (link path, see `renderTree`). Gets the property
+ *    `data`.
  *
  *  @returns {Promise<void>}
  *    Resolves once the file is written; rejects with the error of
@@ -189,12 +192,15 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
   
   fileset.data = await jsdoc2md.getTemplateData( module.exports.jsdoc2mdOptions( options ));
 
+  const isLinked = ( typeof fileset.dest === "string" ) && ( typeof fileset.path === "string" );
   for ( const element of fileset.data ) {
         if (element.meta) {
-            element.meta.destfilename = fileset.dest;
-            element.meta.destpath     = pathmodule.dirname(fileset.file);
-            element.meta.relativepath = fileset.path;
-            element.meta.href         = `${fileset.path}/${fileset.dest}`;
+            element.meta.destpath = pathmodule.dirname(fileset.file);
+            if ( isLinked ) {
+                 element.meta.destfilename = fileset.dest;
+                 element.meta.relativepath = fileset.path;
+                 element.meta.href         = `${fileset.path}/${fileset.dest}`;
+            }
         }
   }
 

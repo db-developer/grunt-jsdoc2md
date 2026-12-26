@@ -115,9 +115,11 @@
 >  link context of the page to the `meta` object of every element that has
 >  one (`destfilename`, `destpath`, `relativepath`, and `href`, which the
 >  API index links to), and renders the Markdown from these data, so the
->  sources are parsed only once (#46). jsdoc-to-markdown receives the
->  options of `jsdoc2mdOptions` (#88). The output gets LF line endings and
->  the markdownlint directive and is written to `fileset.file`.
+>  sources are parsed only once (#46). Without `fileset.dest` or
+>  `fileset.path` (file mode) only `destpath` is added: an API index in the
+>  template then links to the anchors of the page (#248). jsdoc-to-markdown
+>  receives the options of `jsdoc2mdOptions` (#88). The output gets LF line
+>  endings and the markdownlint directive and is written to `fileset.file`.
 > 
 >  `fileset.data` keeps the template data; `flattenTree` collects them for
 >  the API index.
@@ -134,7 +136,7 @@
 | grunt | <code>grunt</code> | The Grunt instance used for logging. |
 | task | <code>grunt.task</code> | The running task; not used, kept for the same signature as the other    functions. |
 | options | <code>Object</code> | The effective task options, with the sources in `files`. |
-| fileset | <code>Object</code> | The page: `file` (absolute output path), `dest` (page name) and    `path` (link path, see `renderTree`). Gets the property `data`. |
+| fileset | <code>Object</code> | The page: `file` (output path) and, in directory mode, `dest` (page    name) and `path` (link path, see `renderTree`). Gets the property    `data`. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree"></a>
