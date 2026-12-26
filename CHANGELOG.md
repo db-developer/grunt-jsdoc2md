@@ -38,7 +38,8 @@ This file records every change that affects users of the package, including chan
 
 ### Changed
 
-- No changes yet
+- The README describes which leading directories of the sources are left out
+  of the output, and that pages of moved or deleted sources stay (#267)
 
 ### Deprecated
 
