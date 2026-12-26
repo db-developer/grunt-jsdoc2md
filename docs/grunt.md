@@ -36,10 +36,52 @@ The code is tested with [mocha](https://mochajs.org/),
 [expect.js](https://github.com/Automattic/expect.js) and
 [proxyquire](https://github.com/thlorenz/proxyquire);
 [nyc](https://istanbul.js.org/) measures the code coverage in the same run.
-The tests are located in `src/test/lib/` and run in the order of their
-file names. Run them with `npx grunt test`. The coverage thresholds are
-100 % for lines, statements, functions and branches. The report is written
-to `dist/coverage/`.
+The tests are located in `src/test/lib/`. Run them with `npx grunt test`.
+The coverage thresholds are 100 % for lines, statements, functions and
+branches. The report is written to `dist/coverage/`.
+
+The tests run in a fixed order, from the most basic checks to the
+behavior: preconditions, loading of the modules, their exports, parameter
+checks, then the functions themselves. A failing test thus shows whether
+a precondition is missing or the code under test is wrong. mocha finds
+the test files with the glob `src/test/lib/**/*.spec.js` and runs them in
+the alphabetical order of their names, so the name sets the place of a
+file:
+
+```text
+<NN>.<MM>.<module>[.<function>].spec.js
+```
+
+| Number | Content |
+| --- | --- |
+| `00.<MM>` | Shared test helpers (files without `.spec`, e.g. `00.00.constants.js`) and preconditions (e.g. `00.01.initial.spec.js`) |
+| `01` to `09` | Modules directly in `src/lib/` |
+| `20` to `29`, `30` to `39`, … | The modules of one folder, e.g. `src/lib/options/` and `src/lib/tasks/`; `<N>9.00` tests the `index.js` of the folder |
+| `<NN>.00` | A module: it loads, and its exports exist |
+| `<NN>.01` and up | One function or constant of the module each |
+| `90.00` | The entry point of the package |
+
+Within a file, every parameter of a function is tested with `null` and
+`undefined` first, then the normal cases, edge cases and errors. A new
+test file gets the number of the module it belongs to; a file that does
+not match the glob never runs.
+
+### Deviations
+
+This project numbers its test files in part differently from the scheme
+above; the files are not renamed:
+
+- `00.10` and `00.11`: `src/lib/constants.js` and `src/lib/log.js`,
+  instead of `01` to `09`;
+- `01.xx`: `src/lib/options/`, with `01.09` for its `index.js`, instead
+  of `20` to `29`;
+- `02.xx`: `src/lib/tasks/`, with `02.01` for the exports of
+  `jsdoc2md.js` and `02.50` for the `index.js` of the folder, instead of
+  `30` to `39`;
+- `10.00`: the entry point of the package with the targets of
+  `.config/grunt/jsdoc2md.js`, instead of `90.00`;
+- `10.01`: the golden-file test, which compares rendered files with
+  `src/test/templates/golden/expected/`.
 
 ## API documentation
 
@@ -265,4 +307,4 @@ Please file an issue on
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-20 18:53" } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-24 17:28" } -->
