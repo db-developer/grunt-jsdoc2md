@@ -45,6 +45,9 @@ This file records every change that affects users of the package, including chan
 - The error message for an invalid value of the options `index`,
   `markdownlint` and `plugin` begins with `Invalid value for option`
   instead of `Invalid option`: the value is invalid, not the option (#191)
+- The README, section "Versioning", states that a breaking change is
+  announced as deprecated in a minor release before the major release that
+  makes it, and that its issue carries the label `breaking` (#200)
 
 ## [4.0.0] - 2026-12-17
 
