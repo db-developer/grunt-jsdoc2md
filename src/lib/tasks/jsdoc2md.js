@@ -437,7 +437,9 @@ function renderedPages( trees ) {
  *  id wins over a longname of the same value, and ignored identifiers,
  *  private ones (unless `options.private` is set) and inherited ones are
  *  left out; for an inherited identifier dmd links to another identifier.
- *  If two pages define the same id, the first page wins (#94).
+ *  An external without a description is left out as well: dmd does not link
+ *  to its anchor (#261). If two pages define the same id, the first page
+ *  wins (#94).
  *
  *  @param {Array<Object>} trees
  *    The rendered destination trees (see `renderTree`). Nodes that are no
@@ -461,6 +463,7 @@ module.exports.linkTargets = function linkTargets( trees, options ) {
         for ( const element of fileset.data ) {
               if ( !element || typeof element.id !== "string" ) { continue; }
               if ( element.ignore || element.inherited )        { continue; }
+              if (( element.kind === "external" ) && ( ! element.description )) { continue; }
               if (( element.access === "private" ) && ( ! showPrivate )) { continue; }
               elements.push({ element, file: fileset.file });
         }
@@ -479,21 +482,66 @@ module.exports.linkTargets = function linkTargets( trees, options ) {
 }
 
 /**
- *  Resolve the references to modules of other pages in rendered Markdown.
+ *  The parts of rendered Markdown that `resolveLinks` looks at (#261). Code
+ *  is matched to be skipped: without it, `handlers[i](event)` in an example
+ *  would be read as a link to a global identifier `event`.
+ *  @ignore
+ */
+const MARKDOWN_PARTS = new RegExp([
+  /^[> \t]*(?<fence>`{3,}|~{3,})[^\n`]*\n(?:[^]*?^[> \t]*\k<fence>[`~]*[ \t]*$|[^]*)/, // code block, maybe without end
+  /(?<html>^[ \t]*<(?<tag>dl|table)>[^]*?<\/\k<tag>>)/,                                // overview or table in HTML
+  /\[(?<code>`?)(?<caption>[^\]\n]*?)\k<code>\]\((?<reference>[^)\s]+)\)/,             // link
+  /(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)/,                                // inline code
+  /(?<!\[)<code>(?<type>[^<\n]+)<\/code>/                                              // type without a link
+].map(( part ) => part.source ).join( "|" ), "gm" );
+
+/**
+ *  The parts of an HTML block that `resolveLinks` looks at: links, and
+ *  types without a link (#261).
+ *  @ignore
+ */
+const HTML_PARTS = /<a href="(?<reference>[^"\s]+)">(?<open>(?:<code>)?)(?<caption>[^<\n]*)(?<close>(?:<\/code>)?)<\/a>|<code>(?<type>[^<\n]+)<\/code>/g;
+
+/**
+ *  Look up the type of a type expression: the type in angle brackets, as in
+ *  dmd's `_link`; like there, a nested expression
+ *  (`Map.<string, Array.<...>>`) stays unlinked. Returns the target and the
+ *  expression with the name of the target in place of the reference, or
+ *  `undefined`.
+ *  @ignore
+ */
+function lookupType( expression, targets ) {
+  const inner     = expression.match( /.*?<(.*?)>/ );
+  const reference = inner ? inner[ 1 ] : expression;
+  const target    = targets.get( reference );
+  // a function, because a string replacement reads "$" patterns in the name
+  return target && { target, name: expression.replace( reference, () => target.name )};
+}
+
+/**
+ *  Resolve the references to identifiers of other pages in rendered
+ *  Markdown.
  *
  *  In directory mode every page is rendered on its own, so dmd cannot
  *  resolve an inline `@link` tag to an identifier of another page and
- *  writes it as `[caption](module:...)`. Each such link whose reference is
- *  in `targets` is replaced by a link to the page and anchor of the target,
- *  relative to the directory of `file`, with `/` as separator. A caption
- *  that equals the reference becomes the name of the target, as dmd does
- *  for resolved links; the backticks of `{@linkcode}` stay (#94).
+ *  writes a link to the reference itself, e.g. `[caption](module:...)`; for
+ *  an identifier of a file without a module, the reference is only its name
+ *  (#261). Each such link whose reference is in `targets` is replaced by a
+ *  link to the page and anchor of the target, relative to the directory of
+ *  `file`, with `/` as separator. A caption that equals the reference
+ *  becomes the name of the target, as dmd does for resolved links; the
+ *  backticks of `{@linkcode}` stay (#94).
  *
- *  dmd writes a type of another page as `<code>module:...</code>`. Such a
+ *  dmd writes a type of another page as `<code>reference</code>`. Such a
  *  type becomes the link dmd writes in file mode: the name of the target
  *  in place of the reference, linked to the target. For a type expression
  *  such as `Array.<module:...>` the type in angle brackets is looked up
- *  (#100). Unknown references stay as they are.
+ *  (#100). A default value, or `<code>` written by hand, looks the same and
+ *  is linked as well if it equals an identifier.
+ *
+ *  In the overview dmd writes as HTML, links and types become HTML links.
+ *  Code blocks and inline code are not changed (#261). Unknown references
+ *  stay as they are.
  *
  *  @param {string} output
  *    The rendered Markdown of a page.
@@ -524,24 +572,32 @@ module.exports.resolveLinks = function resolveLinks( output, file, targets ) {
     return `${ page }#${ target.anchor }`;
   };
 
-  return output.replace( /\[(`?)([^\]\n]*?)\1\]\((module:[^)\s]+)\)/g, ( link, code, caption, reference ) => {
-    const target = targets.get( reference );
-    if ( ! target ) { return link; }
+  const resolveHtml = ( block ) => block.replace( HTML_PARTS, ( part, ...args ) => {
+    const { reference, open, caption, close, type } = args.at( -1 );
+    if ( type !== undefined ) {
+         const found = lookupType( unescapeHtml( type ), targets );
+         return found ? `<code><a href="${ href( found.target ) }">${ escapeHtml( found.name ) }</a></code>` : part;
+    }
+    const target = targets.get( unescapeHtml( reference ));
+    if ( ! target ) { return part; }
+
+    const text = ( caption === reference ) ? escapeHtml( target.name ) : caption;
+    return `<a href="${ href( target ) }">${ open }${ text }${ close }</a>`;
+  });
+
+  return output.replace( MARKDOWN_PARTS, ( part, ...args ) => {
+    const { html, code, caption, reference, type } = args.at( -1 );
+    if ( html !== undefined ) { return resolveHtml( html ); }
+    if ( type !== undefined ) {
+         // dmd escapes "*", "|" and "_" in the names of types
+         const found = lookupType( unescapeHtml( type ).replace( /\\([*|_])/g, "$1" ), targets );
+         return found ? `[<code>${ escapeHtml( found.name.replace( /[*|_]/g, "\\$&" )) }</code>](${ href( found.target ) })` : part;
+    }
+    const target = targets.get( reference );  // code has no reference
+    if ( ! target ) { return part; }
 
     const text = ( caption === reference ) ? target.name : caption;
     return `[${ code }${ text }${ code }](${ href( target ) })`;
-  }).replace( /(?<!\[)<code>([^<\n]*?module:[^<\n]*?)<\/code>/g, ( type, escaped ) => {
-    // a type expression links to the type in angle brackets, as in dmd's _link;
-    // like there, a nested expression (Map.<string, Array.<...>>) stays unlinked
-    const expression = unescapeHtml( escaped );
-    const inner      = expression.match( /.*?<(.*?)>/ );
-    const reference  = inner ? inner[ 1 ] : expression;
-    const target     = targets.get( reference );
-    if ( ! target ) { return type; }
-
-    // a function, because a string replacement reads "$" patterns in the name
-    const name = escapeHtml( expression.replace( reference, () => target.name ));
-    return `[<code>${ name }</code>](${ href( target ) })`;
   });
 }
 
@@ -572,7 +628,7 @@ function unescapeHtml( text ) {
  *  Resolve the references between the rendered pages of destination trees.
  *
  *  Reads every page that `renderTree` wrote, resolves its references to
- *  modules of other pages with `resolveLinks` and writes it again if it
+ *  identifiers of other pages with `resolveLinks` and writes it again if it
  *  changed. This runs after all pages are rendered, because a page can
  *  only link to a page whose template data are known (#94).
  *
