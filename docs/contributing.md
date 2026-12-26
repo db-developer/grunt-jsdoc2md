@@ -60,4 +60,4 @@ typo? Please file an issue on
 
 [\[TOP\]](#contributing-guidelines) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-24 17:33 -->
+<!-- template version: 2026-12-26 18:47 -->
