@@ -30,6 +30,14 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.1.1] - \<date\>
+
+### Changed
+
+- `lib/index.js` is no longer minified and no longer contains an inline
+  source map: the code in `node_modules` is readable, with its doc comments,
+  and the file is smaller (#192)
+
 ## [4.1.0] - 2026-12-26
 
 ### Changed

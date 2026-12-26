@@ -29,7 +29,7 @@ source file or one aggregated file, plus an optional API index).
   `src/lib/` to `docs/api/` and `docs/api.index.md`, the other targets
   write to `src/test/tmp/`.
 - Rollup bundles `src/lib/index.js` into `build/lib/index.js` (CommonJS,
-  minified, inline source map; `jsdoc-to-markdown` stays external).
+  not minified, no source map; `jsdoc-to-markdown` stays external).
   `src/tasks/` is copied into `build/tasks/`, together with `AI.md`,
   `CHANGELOG.md`, `LICENSE`, `README.md` and a `build/package.json` without
   `devDependencies` and `scripts`. `files` in `package.json` lists what the

@@ -3,7 +3,6 @@
  *  Licensed under the MIT license.
  */
 const path      = require( "path" );
-const terser    = require( "@rollup/plugin-terser" );
 const commonjs  = require( "@rollup/plugin-commonjs" );
 
 module.exports  = function ( grunt, options ) {
@@ -20,8 +19,7 @@ module.exports  = function ( grunt, options ) {
                     "jsdoc-to-markdown"
                   ],
       format:     "cjs",
-      plugins:    function() { return [ commonjs(), terser()]; },
-      sourcemap:  "inline"
+      plugins:    function() { return [ commonjs()]; }
     },
     build:  { src, dest }
   }
