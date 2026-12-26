@@ -15,6 +15,7 @@
  *  - #90 test: replace the async IIFEs in the spec files with mocha before hooks
  *  - #162 test: unify the style of the spec files and translate German comments
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #252 test: report the cause in the test environment and complete the export tests
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -44,7 +45,7 @@ describe( "10.00.index.spec.js", function () {
     });
   });
   describe( "Testing function 'registerMultiTask' of module 'index'", function () {
-    it( "should be callable without arguments (initial implementation)", function () {
+    it( "should be callable with grunt (initial implementation)", function () {
         expect(() => { index.registerMultiTask( env.grunt ); }).not.to.throwException();
     });
     it( "should be runnable. (initial implementation)", function( done ) {

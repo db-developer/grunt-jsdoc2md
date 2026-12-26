@@ -15,8 +15,6 @@
  * - Deterministic behavior
  * - Diagnostic-friendly (logs and calls are collected)
  *
- * Node >= 18
- *
  *//*
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
