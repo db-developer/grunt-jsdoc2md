@@ -120,20 +120,20 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
           it( `should throw a TypeError if 'value' is ${ name } (#127)`, function () {
               expect(() => { jsdoc2md.getMarkdownlint( value ); }).to.throwException(( error ) => {
                 expect( error ).to.be.a( TypeError );
-                expect( error.message ).to.match( /^Invalid option 'markdownlint': expected false, true, null or undefined, got / );
+                expect( error.message ).to.match( /^Invalid value for option 'markdownlint': expected false, true, null or undefined, got / );
               });
           });
     }
     it( "should name the invalid value in the error message (#127)", function () {
         expect(() => { jsdoc2md.getMarkdownlint( "false" ); }).to.throwException(( error ) => {
-          expect( error.message ).to.be( "Invalid option 'markdownlint': expected false, true, null or undefined, got 'false'" );
+          expect( error.message ).to.be( "Invalid value for option 'markdownlint': expected false, true, null or undefined, got 'false'" );
         });
     });
     it( "should pass the error on through 'getOptions' (#127)", function () {
         const task = { options: () => ({ markdownlint: "false" }) };
         expect(() => { jsdoc2md.getOptions( task ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
-          expect( error.message ).to.match( /^Invalid option 'markdownlint'/ );
+          expect( error.message ).to.match( /^Invalid value for option 'markdownlint'/ );
         });
     });
   });
@@ -209,7 +209,7 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
           it( `should throw a TypeError if 'options' is ${ name } (#118)`, function () {
               expect(() => { jsdoc2md.getIndexOptions( value ); }).to.throwException(( error ) => {
                 expect( error ).to.be.a( TypeError );
-                expect( error.message ).to.match( /^Invalid option 'index': expected false, true, null, undefined or an object, got / );
+                expect( error.message ).to.match( /^Invalid value for option 'index': expected false, true, null, undefined or an object, got / );
               });
           });
     }
@@ -227,24 +227,24 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
                 it( `should throw a TypeError if 'options.${ key }' is ${ name } (#118)`, function () {
                     expect(() => { jsdoc2md.getIndexOptions({ [ key ]: value }); }).to.throwException(( error ) => {
                       expect( error ).to.be.a( TypeError );
-                      expect( error.message ).to.match( new RegExp( `^Invalid option 'index\\.${ key }': expected a non-empty string, got ` ));
+                      expect( error.message ).to.match( new RegExp( `^Invalid value for option 'index\\.${ key }': expected a non-empty string, got ` ));
                     });
                 });
           }
     }
     it( "should name the invalid value in the error message (#118)", function () {
         expect(() => { jsdoc2md.getIndexOptions( "docs/api.md" ); }).to.throwException(( error ) => {
-          expect( error.message ).to.be( "Invalid option 'index': expected false, true, null, undefined or an object, got 'docs/api.md'" );
+          expect( error.message ).to.be( "Invalid value for option 'index': expected false, true, null, undefined or an object, got 'docs/api.md'" );
         });
         expect(() => { jsdoc2md.getIndexOptions({ dest: 42 }); }).to.throwException(( error ) => {
-          expect( error.message ).to.be( "Invalid option 'index.dest': expected a non-empty string, got 42" );
+          expect( error.message ).to.be( "Invalid value for option 'index.dest': expected a non-empty string, got 42" );
         });
     });
     it( "should pass the error on through 'getOptions' (#118)", function () {
         const task = { options: () => ({ index: "docs/api.md" }) };
         expect(() => { jsdoc2md.getOptions( task ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
-          expect( error.message ).to.match( /^Invalid option 'index'/ );
+          expect( error.message ).to.match( /^Invalid value for option 'index'/ );
         });
     });
   });
@@ -327,13 +327,13 @@ describe( "01.01.options.jsdoc2md.spec.js", function () {
           it( `should throw a TypeError if 'options.plugin' is ${ name } (#47)`, function () {
               expect(() => { jsdoc2md.getPlugins({ plugin: value }); }).to.throwException(( error ) => {
                 expect( error ).to.be.a( TypeError );
-                expect( error.message ).to.match( /^Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got / );
+                expect( error.message ).to.match( /^Invalid value for option 'plugin': expected a non-empty string or an array of non-empty strings, got / );
               });
           });
     }
     it( "should name the invalid value in the error message (#47)", function () {
         expect(() => { jsdoc2md.getPlugins({ plugin: 42 }); }).to.throwException(( error ) => {
-          expect( error.message ).to.be( "Invalid option 'plugin': expected a non-empty string or an array of non-empty strings, got 42" );
+          expect( error.message ).to.be( "Invalid value for option 'plugin': expected a non-empty string or an array of non-empty strings, got 42" );
         });
     });
   });
