@@ -421,6 +421,11 @@ Changes are classified as follows:
   updates of runtime dependencies within the ranges in `package.json`.
 - In doubt, a change is major.
 
+Breaking changes are announced: before a major release removes or changes a
+part of the public interface, a minor release marks it as deprecated, in
+this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
+Issues for a breaking change carry the label `breaking`.
+
 ------------------------------------------------------------------------
 
 ## Notes
