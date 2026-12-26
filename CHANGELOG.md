@@ -30,6 +30,13 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [5.0.3] - \<date\>
+
+### Changed
+
+- The README describes that targets with the same `index.dest` overwrite each
+  other's API index, and how to avoid it (#280)
+
 ## [5.0.2] - 2026-12-26
 
 ### Changed

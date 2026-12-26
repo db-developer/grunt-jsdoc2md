@@ -340,6 +340,12 @@ index are relative to the directory of `index.dest`. If a page or
 another output of the target has the same path, the task fails (see
 [Directory Mode](#directory-mode)).
 
+Every target writes its own index. If several targets render to
+directories, give each of them its own `index.dest`: with the default, all
+of them write `api.md`, and only the index of the last target is left. The
+task compares the outputs of one target only, not those of different
+targets.
+
 Behavior:
 
 - All rendered fileset data is aggregated
