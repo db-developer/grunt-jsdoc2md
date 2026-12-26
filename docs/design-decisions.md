@@ -122,6 +122,20 @@ is changed later.
 **Consequences:** The assertions overlap on purpose. They are not merged
 into the type check.
 
+### Grunt packages: asynchronous tests use explicit Promise chains
+
+**Decision:** Tests of asynchronous functions use Promise chains with
+mocha's `done` callback, not `async`/`await`, in all projects (see
+[One developer, many projects](#one-developer-many-projects)).
+
+**Reason:** The maintainer reads them more easily: each outcome has a
+visible branch, and an expected rejection fails on the success branch
+with `Should be rejected!` instead of passing by accident.
+
+**Consequences:** Every chain ends with
+`.catch(( error ) => { done( error ); })`, otherwise a failed assertion
+shows up as a timeout. Hooks may use `async`.
+
 ### Grunt packages: a plugin does not run itself in its own build
 
 **Context:** The grunt plugins use each other in their builds, e.g.

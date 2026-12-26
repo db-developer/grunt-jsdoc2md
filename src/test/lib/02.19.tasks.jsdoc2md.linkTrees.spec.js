@@ -11,6 +11,11 @@
  *    pages are unresolved, and leaves the other pages untouched
  *
  *//*
+ *  Issues:
+ *  - #94 fix: resolve references to modules of other source files in directory mode
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #194 test: use explicit Promise chains instead of async tests
+ *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -49,69 +54,84 @@ function createTree() {
 
 describe( "02.19.tasks.jsdoc2md.linkTrees.spec.js", function () {
 
-  it( "should export function", function () {
+  it( "should export function (#94)", function () {
       expect( jsdoc2mdTask.linkTrees ).to.be.a( "function" );
   });
 
   for ( const value of [ null, undefined ]) {
-        it( `should reject with a TypeError if 'trees' is ${ value }`, async function () {
-            let error;
-
-            try   { await jsdoc2mdTask.linkTrees( createGrunt(), value, { })}
-            catch ( e ) { error = e }
-
-            expect( error ).to.be.a( TypeError );
-            expect( error.message ).to.be( `Invalid trees: expected an Array, got ${ value }` );
+        it( `should reject with a TypeError if 'trees' is ${ value } (#94)`, function ( done ) {
+            jsdoc2mdTask.linkTrees( createGrunt(), value, { })
+              .then(() => { done( new Error( "Should be rejected!" )); },
+                    ( error ) => {
+                      expect( error ).to.be.a( TypeError );
+                      expect( error.message ).to.be( `Invalid trees: expected an Array, got ${ value }` );
+                      done();
+               })
+              .catch(( error ) => { done( error ); });
         });
-        it( `should rewrite the pages without logging if 'grunt' is ${ value }`, async function () {
+        it( `should rewrite the pages without logging if 'grunt' is ${ value } (#94)`, function ( done ) {
             const tree = createTree();
 
-            await jsdoc2mdTask.linkTrees( value, [ tree ], { });
-
-            expect( fs.readFileSync( pathmodule.join( DIR, "a.md" ), "utf-8" )).to.be( "**See**: [fn](b.md#module_b.fn)\n" );
+            jsdoc2mdTask.linkTrees( value, [ tree ], { })
+              .then(() => {
+                      expect( fs.readFileSync( pathmodule.join( DIR, "a.md" ), "utf-8" )).to.be( "**See**: [fn](b.md#module_b.fn)\n" );
+                      done();
+               })
+              .catch(( error ) => { done( error ); });
         });
   }
 
-  it( "should rewrite a page with a reference to a module of another page", async function () {
+  it( "should rewrite a page with a reference to a module of another page (#94)", function ( done ) {
       const grunt = createGrunt();
       const tree  = createTree();
 
-      await jsdoc2mdTask.linkTrees( grunt, [ tree ], { });
-
-      expect( fs.readFileSync( pathmodule.join( DIR, "a.md" ), "utf-8" )).to.be( "**See**: [fn](b.md#module_b.fn)\n" );
-      expect( grunt.messages.length ).to.be( 1 );
-      expect( grunt.messages[ 0 ]).to.contain( "a.md" );
+      jsdoc2mdTask.linkTrees( grunt, [ tree ], { })
+        .then(() => {
+                expect( fs.readFileSync( pathmodule.join( DIR, "a.md" ), "utf-8" )).to.be( "**See**: [fn](b.md#module_b.fn)\n" );
+                expect( grunt.messages.length ).to.be( 1 );
+                expect( grunt.messages[ 0 ]).to.contain( "a.md" );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "should leave a page without resolvable references untouched", async function () {
+  it( "should leave a page without resolvable references untouched (#94)", function ( done ) {
       const tree  = createTree();
       const file  = pathmodule.join( DIR, "b.md" );
       const mtime = new Date( 2000, 0, 1 );
       fs.utimesSync( file, mtime, mtime );
 
-      await jsdoc2mdTask.linkTrees( createGrunt(), [ tree ], { });
-
-      expect( fs.readFileSync( file, "utf-8" )).to.be( "[module:nope](module:nope)\n" );
-      expect( fs.statSync( file ).mtime.getTime()).to.be( mtime.getTime());
+      jsdoc2mdTask.linkTrees( createGrunt(), [ tree ], { })
+        .then(() => {
+                expect( fs.readFileSync( file, "utf-8" )).to.be( "[module:nope](module:nope)\n" );
+                expect( fs.statSync( file ).mtime.getTime()).to.be( mtime.getTime());
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "should do nothing for trees without pages", async function () {
+  it( "should do nothing for trees without pages (#94)", function ( done ) {
       const grunt = createGrunt();
 
-      await jsdoc2mdTask.linkTrees( grunt, [{ a: 1 }, { }], { });
-
-      expect( grunt.messages.length ).to.be( 0 );
+      jsdoc2mdTask.linkTrees( grunt, [{ a: 1 }, { }], { })
+        .then(() => {
+                expect( grunt.messages.length ).to.be( 0 );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 
-  it( "should reject with the error of reading a page", async function () {
+  it( "should reject with the error of reading a page (#94)", function ( done ) {
       const tree = createTree();
       tree[ SYMBOL_FILES ][ 0 ].file = pathmodule.join( DIR, "missing", "a.md" );
-      let   error;
 
-      try   { await jsdoc2mdTask.linkTrees( createGrunt(), [ tree ], { })}
-      catch ( e ) { error = e }
-
-      expect( error ).to.be.an( Error );
-      expect( error.code ).to.be( "ENOENT" );
+      jsdoc2mdTask.linkTrees( createGrunt(), [ tree ], { })
+        .then(() => { done( new Error( "Should be rejected!" )); },
+              ( error ) => {
+                expect( error ).to.be.an( Error );
+                expect( error.code ).to.be( "ENOENT" );
+                done();
+         })
+        .catch(( error ) => { done( error ); });
   });
 });

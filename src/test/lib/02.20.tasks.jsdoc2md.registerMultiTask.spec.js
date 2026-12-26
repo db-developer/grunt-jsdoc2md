@@ -4,6 +4,13 @@
  *  Tests for module.exports.registerMultiTask in lib/tasks/jsdoc2md.js
  *
  *//*
+ *  Issues:
+ *  - #6 jsdoc2md task finishes before the files are written (async task without this.async())
+ *  - #5 Adapt AGENTS.md to this plugin
+ *  - #84 chore: align file headers, copyright years and semicolons
+ *  - #162 test: unify the style of the spec files and translate German comments
+ *  - #194 test: use explicit Promise chains instead of async tests
+ *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
  *
@@ -51,65 +58,68 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
   }
 
   // replaces 'runTask' of the module while 'fn' runs
-  async function withRunTask( runTask, fn ) {
+  function withRunTask( runTask, fn ) {
     const original = jsdoc2mdTask.runTask;
     jsdoc2mdTask.runTask = runTask;
-    try     { return await fn(); }
-    finally { jsdoc2mdTask.runTask = original; }
+    return Promise.resolve().then( fn ).finally(() => { jsdoc2mdTask.runTask = original; });
   }
 
   // lets pending promise callbacks run
   const tick = () => new Promise(( resolve ) => { setImmediate( resolve ); });
 
   describe( "Testing exports", function () {
-    it( "Function 'createTaskFunction' should exist", function () {
+    it( "Function 'createTaskFunction' should exist (#6)", function () {
         expect( jsdoc2mdTask.createTaskFunction ).not.to.be( undefined  );
         expect( jsdoc2mdTask.createTaskFunction ).not.to.be( null       );
         expect( jsdoc2mdTask.createTaskFunction ).to.be.a(   "function" );
     });
-    it( "Function 'registerMultiTask' should exist", function () {
+    it( "Function 'registerMultiTask' should exist (#6)", function () {
         expect( jsdoc2mdTask.registerMultiTask ).to.be.a( "function" );
     });
   });
 
   describe( "Testing parameters of function 'createTaskFunction' (null/undefined)", function () {
-    it( "should throw TypeError if 'grunt' is undefined", function () {
+    it( "should throw TypeError if 'grunt' is undefined (#6)", function () {
         expect(() => { jsdoc2mdTask.createTaskFunction( undefined ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
         });
     });
-    it( "should throw TypeError if 'grunt' is null", function () {
+    it( "should throw TypeError if 'grunt' is null (#6)", function () {
         expect(() => { jsdoc2mdTask.createTaskFunction( null ); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
         });
     });
     [ undefined, null ].forEach(( value ) => {
-      it( `should use 'runTask' if 'run' is ${ value }`, async function () {
+      it( `should use 'runTask' if 'run' is ${ value } (#6)`, function ( done ) {
           const calls = [ ];
           const grunt = gruntstub();
           const t     = taskstub();
-          await withRunTask(( g, task ) => { calls.push({ grunt: g, task }); return Promise.resolve(); },
-                            () => {
-                              jsdoc2mdTask.createTaskFunction( grunt, value ).call( t.task );
-                              return t.finished;
-                            });
-          expect( calls.length     ).to.be( 1      );
-          expect( calls[ 0 ].grunt ).to.be( grunt  );
-          expect( calls[ 0 ].task  ).to.be( t.task );
+          withRunTask(( g, task ) => { calls.push({ grunt: g, task }); return Promise.resolve(); },
+                      () => {
+                        jsdoc2mdTask.createTaskFunction( grunt, value ).call( t.task );
+                        return t.finished;
+                      })
+            .then(() => {
+                    expect( calls.length     ).to.be( 1      );
+                    expect( calls[ 0 ].grunt ).to.be( grunt  );
+                    expect( calls[ 0 ].task  ).to.be( t.task );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
       });
     });
   });
 
   describe( "Testing function 'createTaskFunction'", function () {
-    it( "should return a function", function () {
+    it( "should return a function (#6)", function () {
         expect( jsdoc2mdTask.createTaskFunction( gruntstub(), deferredrun().run )).to.be.a( "function" );
     });
-    it( "should call 'task.async()' when the task runs", function () {
+    it( "should call 'task.async()' when the task runs (#6)", function () {
         const t = taskstub();
         jsdoc2mdTask.createTaskFunction( gruntstub(), deferredrun().run ).call( t.task );
         expect( t.calls.async ).to.be( 1 );
     });
-    it( "should pass 'grunt' and the task to 'run'", function () {
+    it( "should pass 'grunt' and the task to 'run' (#6)", function () {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -118,41 +128,55 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
         expect( deferred.calls[ 0 ].grunt ).to.be( grunt  );
         expect( deferred.calls[ 0 ].task  ).to.be( t.task );
     });
-    it( "should not finish the task before 'run' has settled", async function () {
+    it( "should not finish the task before 'run' has settled (#6)", function ( done ) {
         const deferred = deferredrun();
         const t        = taskstub();
         jsdoc2mdTask.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
-        await tick();
-        expect( t.calls.done.length ).to.be( 0 );
-        deferred.resolve();
-        await t.finished;
-        expect( t.calls.done.length ).to.be( 1 );
+        tick()
+          .then(() => {
+                  expect( t.calls.done.length ).to.be( 0 );
+                  deferred.resolve();
+                  return t.finished;
+           })
+          .then(() => {
+                  expect( t.calls.done.length ).to.be( 1 );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "should call 'done()' without arguments if 'run' resolves", async function () {
+    it( "should call 'done()' without arguments if 'run' resolves (#6)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
         jsdoc2mdTask.createTaskFunction( grunt, deferred.run ).call( t.task );
         deferred.resolve( "some result" );
-        const args = await t.finished;
-        expect( args         ).to.eql( [ ] );
-        expect( grunt.errors ).to.eql( [ ] );
+        t.finished
+          .then(( args ) => {
+                  expect( args         ).to.eql( [ ] );
+                  expect( grunt.errors ).to.eql( [ ] );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", async function () {
+    it( "should log the error and call 'done( false )' if 'run' rejects (#6)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
-        const error    = new Error( "render failed" );
+        const failure  = new Error( "render failed" );
         jsdoc2mdTask.createTaskFunction( grunt, deferred.run ).call( t.task );
-        deferred.reject( error );
-        const args = await t.finished;
-        expect( args         ).to.eql( [ false ] );
-        expect( grunt.errors ).to.eql( [ error ] );
+        deferred.reject( failure );
+        t.finished
+          .then(( args ) => {
+                  expect( args         ).to.eql( [ false   ] );
+                  expect( grunt.errors ).to.eql( [ failure ] );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 
   describe( "Testing function 'registerMultiTask'", function () {
-    it( "should register a task function created by 'createTaskFunction'", async function () {
+    it( "should register a task function created by 'createTaskFunction' (#6)", function ( done ) {
         let   callArgs;
         const grunt = gruntstub();
         grunt.registerMultiTask = ( ...args ) => { callArgs = args; };
@@ -164,7 +188,12 @@ describe( "02.20.tasks.jsdoc2md.registerMultiTask.spec.js", function () {
         callArgs[ 2 ].call( t.task );
         expect( t.calls.async ).to.be( 1 );
         // the task stub has neither options nor files, so the real 'runTask' rejects
-        expect( await t.finished ).to.eql( [ false ] );
+        t.finished
+          .then(( args ) => {
+                  expect( args ).to.eql( [ false ] );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
 });
