@@ -16,6 +16,7 @@
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
  *  - #252 test: report the cause in the test environment and complete the export tests
  *  - #259 fix: outputs of a target with the same path overwrite each other silently
+ *  - #263 fix: links to pages with a space or # in their path are broken
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -145,6 +146,11 @@ describe( "02.01.tasks.jsdoc2md.spec.js", function () {
         expect( jsdoc2md.checkOutputs      ).not.to.be( undefined  );
         expect( jsdoc2md.checkOutputs      ).not.to.be( null       );
         expect( jsdoc2md.checkOutputs      ).to.be.a(   "function" );
+    });
+    it( "Function 'encodePath' should exist (#263)", function () {
+        expect( jsdoc2md.encodePath        ).not.to.be( undefined  );
+        expect( jsdoc2md.encodePath        ).not.to.be( null       );
+        expect( jsdoc2md.encodePath        ).to.be.a(   "function" );
     });
     it( "Function 'createTaskFunction' should exist (#6)", function () {
         expect( jsdoc2md.createTaskFunction ).not.to.be( undefined  );

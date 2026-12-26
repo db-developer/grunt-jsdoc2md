@@ -12,6 +12,7 @@
     * [.normalizeLineEndings(output)](#module_grunt-jsdoc2md/tasks/jsdoc2md.normalizeLineEndings) ⇒ <code>string</code>
     * [.appendMarkdownlintDirective(options, output)](#module_grunt-jsdoc2md/tasks/jsdoc2md.appendMarkdownlintDirective) ⇒ <code>string</code>
     * [.jsdoc2mdOptions(options)](#module_grunt-jsdoc2md/tasks/jsdoc2md.jsdoc2mdOptions) ⇒ <code>Object</code>
+    * [.encodePath(path)](#module_grunt-jsdoc2md/tasks/jsdoc2md.encodePath) ⇒ <code>string</code>
     * [.render(grunt, task, options, fileset)](#module_grunt-jsdoc2md/tasks/jsdoc2md.render) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.renderTree(grunt, task, options, destination, tree, treepath)](#module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree) ⇒ <code>Promise.&lt;void&gt;</code>
     * [.flattenTree(grunt, task, tree, datapromise)](#module_grunt-jsdoc2md/tasks/jsdoc2md.flattenTree) ⇒ <code>Promise.&lt;Array.&lt;Object&gt;&gt;</code>
@@ -108,6 +109,26 @@
 | options | <code>Object</code> | The effective task options (see `options.getOptions`), possibly    extended by `files`, `data` or `template`. |
 
 
+<br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.encodePath"></a>
+
+### grunt-jsdoc2md/tasks/jsdoc2md.encodePath(path) ⇒ <code>string</code>
+> Encode a path for the target of a link in Markdown or HTML.
+> 
+>  Encodes only the characters that end or break such a link: whitespace,
+>  `%`, `#`, `?`, parentheses, `<`, `>`, `"` and `|`. All other characters
+>  stay, so other links do not change (#263).
+
+**Returns**: <code>string</code> - The encoded path.  
+**Throws**:
+
+- <code>TypeError</code> If `path` is not a string.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| path | <code>string</code> | The path, with `/` as separator and without an anchor. |
+
+
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.render"></a>
 
 ### grunt-jsdoc2md/tasks/jsdoc2md.render(grunt, task, options, fileset) ⇒ <code>Promise.&lt;void&gt;</code>
@@ -116,8 +137,9 @@
 >  Reads the template data of the sources in `options.files`, adds the
 >  link context of the page to the `meta` object of every element that has
 >  one (`destfilename`, `destpath`, `relativepath`, and `href`, which the
->  API index links to), and renders the Markdown from these data, so the
->  sources are parsed only once (#46). Without `fileset.dest` or
+>  API index links to and which is encoded with `encodePath`, #263), and
+>  renders the Markdown from these data, so the sources are parsed only
+>  once (#46). Without `fileset.dest` or
 >  `fileset.path` (file mode) only `destpath` is added: an API index in the
 >  template then links to the anchors of the page (#248). jsdoc-to-markdown
 >  receives the options of `jsdoc2mdOptions` (#88). The output gets LF line
@@ -280,9 +302,9 @@
 >  an identifier of a file without a module, the reference is only its name
 >  (#261). Each such link whose reference is in `targets` is replaced by a
 >  link to the page and anchor of the target, relative to the directory of
->  `file`, with `/` as separator. A caption that equals the reference
->  becomes the name of the target, as dmd does for resolved links; the
->  backticks of `{@linkcode}` stay (#94).
+>  `file`, with `/` as separator and encoded with `encodePath` (#263). A
+>  caption that equals the reference becomes the name of the target, as dmd
+>  does for resolved links; the backticks of `{@linkcode}` stay (#94).
 > 
 >  dmd writes a type of another page as `<code>reference</code>`. Such a
 >  type becomes the link dmd writes in file mode: the name of the target
