@@ -52,7 +52,7 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`, then
-  `nyc_mocha` on `src/test/**/*.spec.js`; the thresholds apply per file. It
+  `nyc_mocha` on `src/test/lib/**/*.spec.js`; the thresholds apply per file. It
   is the one test run, with lint and coverage (see `docs/grunt.md`, "One
   test run with lint and coverage").
 - `npx grunt build`: ESLint, cleans `build/`, copies, writes
@@ -63,13 +63,22 @@ Node.js 24 or later is required.
   comments change.
 - `npx grunt dist`: removes `dist/*.tgz`, then `npm pack ./build` into
   `dist/`.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the
+  current and with the lowest supported `grunt` and `jsdoc-to-markdown` into
+  `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests in
+  `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run `build`
+  first. It needs network access. The CI and the release workflow run it.
 
 ## Testing Guidelines
 
 - Tests also use proxyquire. Use mocks or stubs (proxyquire) only at system
   boundaries.
 - Instead of the base rule: the test input files in `src/test/templates/`
-  (sources and a handlebars template) are read in place, not copied.
+  (sources and a handlebars template) are read in place, not copied. Only
+  `src/test/templates/package/`, the empty project of `test_package`, is
+  copied.
+- The tests in `src/test/package/` run the code examples of the README. When
+  you change an example there, change the test first.
 
 ## Knowledge Expansion & Persistent Memory
 

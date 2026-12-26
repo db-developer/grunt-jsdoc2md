@@ -13,6 +13,10 @@ module.exports = function ( grunt, options ) {
     },
     dist: {
       src: [ `${ options.DISTDIR }/*.tgz` ]
+    },
+    // the empty projects of the task "test_package"
+    [ options.STRINGS.PACKAGE ]: {
+      src: [ `${ options.PACKAGEDIR }/` ]
     }
   };
 };

@@ -17,6 +17,8 @@ const env = {
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
   LIBDIR:       path.posix.join( `${ strings.SRC   }`, `${ strings.LIB }`     ),
+  PACKAGEDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.TMP }`, `${ strings.PACKAGE }` ),
+  PKGTESTDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.TEST  }`, `${ strings.PACKAGE }` ),
   SCRIPTSDIR:   path.posix.join( `${ strings.SRC   }`, `${ strings.SCRIPTS }` ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
@@ -33,9 +35,9 @@ module.exports = function( grunt ) {
   require( "load-grunt-config" )( grunt, { configPath: GRUNTCONFDIR, data: env });
   require( "load-grunt-tasks"  )( grunt );
 
-  // run all: tests, API documentation, build and package
+  // run all: tests, API documentation, build and the test of the packed plugin
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
-                                         strings.DIST ]);
+                                         strings.TESTPACKAGE ]);
 
   // run build: lint, then write the package into build/ (runs no tests)
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
@@ -55,5 +57,15 @@ module.exports = function( grunt ) {
 
   // run test
   grunt.registerTask( strings.TEST,    [ strings.CHKOUTDATED, strings.ESLINT, strings.CLEAN,
-                                         strings.MKDIR,       strings.NYCMOCHA ]);
+                                         strings.MKDIR,
+                                         `${ strings.NYCMOCHA }:${ strings.TESTCOVER }` ]);
+
+  // run test_package: pack build/ into dist/, install the tgz into an empty
+  // project twice (the current and the lowest supported versions of the peer
+  // dependencies) and run the plugin there; run build first
+  grunt.registerTask( strings.TESTPACKAGE, [ strings.DIST,
+                                             `${ strings.CLEAN    }:${ strings.PACKAGE }`,
+                                             `${ strings.CALL_NPM }:${ strings.CURRENT }`,
+                                             `${ strings.CALL_NPM }:${ strings.LOWEST  }`,
+                                             `${ strings.NYCMOCHA }:${ strings.PACKAGE }` ]);
 };
