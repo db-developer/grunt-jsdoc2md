@@ -64,6 +64,9 @@ This file records every change that affects users of the package, including chan
   and in the API index (#263)
 - Source files in directories named like a property of every object (e.g.
   `constructor`) get their page and their entry in the API index (#265)
+- The README says that the example in the section "usage" is a configuration
+  file for `load-grunt-config`, and how to use it without; copied into a
+  `Gruntfile.js`, it configures no task (#268)
 
 ### Security
 
