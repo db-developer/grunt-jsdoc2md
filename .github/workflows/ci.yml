@@ -2,8 +2,10 @@
 # Runs on every push and pull request to main/master, and by hand
 # (workflow_dispatch). It installs the dependencies, checks them for newer
 # versions, runs ESLint, the tests with coverage (100 % thresholds) and the
-# build, and uploads the coverage report to Codecov. It never publishes
-# anything.
+# build. Then it tests the packed plugin in an empty project, with the
+# current and with the lowest supported versions of its peer dependencies
+# (grunt test_package), and uploads the coverage report to Codecov. It
+# never publishes anything.
 
 name: CI
 
@@ -40,6 +42,9 @@ jobs:
 
       - name: Build
         run: npx grunt build
+
+      - name: Test the packed plugin (current and lowest peer dependencies)
+        run: npx grunt test_package
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
