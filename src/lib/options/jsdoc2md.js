@@ -19,27 +19,14 @@
 const utilmodule = require( "node:util" );
 
 /**
- *  Default configuration for API index generation.
+ *  Defaults of the task option `index`.
  *
- *  This object defines the options used when documentation is written
- *  to multiple files and a consolidated index file should be created
- *  to link all generated modules.
- *
- *  ------------------------------------------------------------------------
- *  Properties
- *  ------------------------------------------------------------------------
  *  @property {string} dest
- *    The filename of the generated API index Markdown file (default: "api.md").
+ *    Path of the API index file.
  *
  *  @property {string|undefined} template
- *    Optional path to a custom Handlebars template for the index.
- *    If undefined, a default template is used.
- *
- *  ------------------------------------------------------------------------
- *  Usage Notes
- *  ------------------------------------------------------------------------
- *  - Index creation can be disabled by setting the `index` property to `false`.
- *  - This object is intended for internal use only.
+ *    Path of a Handlebars template for the API index; `undefined` selects the
+ *    built-in template.
  *
  *  @ignore
  */
@@ -79,14 +66,9 @@ const MSG_INVALID_INDEX_VALUE = "expected a non-empty string, got";
 const MSG_INVALID_MARKDOWNLINT = "Invalid value for option 'markdownlint': expected false, true, null or undefined, got";
 
 /**
- *  Compute effective API index options for documentation generation.
+ *  Compute the effective options of the API index, which links the generated
+ *  files in directory mode.
  *
- *  This function produces the configuration used when multiple Markdown files
- *  are generated and a central index file is required to link them.
- *
- *  ------------------------------------------------------------------------
- *  Behavior
- *  ------------------------------------------------------------------------
  *  - If `options` is `false`, index generation is disabled and `false` is returned.
  *  - If `options` is `undefined`, `null` or `true`, the defaults are returned:
  *    the index is written to `api.md` with the built-in template.
@@ -97,16 +79,15 @@ const MSG_INVALID_MARKDOWNLINT = "Invalid value for option 'markdownlint': expec
  *  - Returns a new object; `options` and the defaults are not changed.
  *
  *  @param {Object|boolean|null} [options]
- *    Task-level index configuration read from Grunt. `false` disables index
- *    generation, an object overrides the default options.
+ *    The task option `index`.
  *  @param {string|null} [options.dest]
  *    Path of the API index file.
  *  @param {string|null} [options.template]
  *    Path of a Handlebars template for the API index.
  *
  *  @returns {Object|boolean}
- *    Either `false` if index generation is disabled, or an object containing
- *    the effective index options with defaults merged and task-level overrides applied.
+ *    `false` if index generation is disabled, otherwise the effective index
+ *    options.
  *
  *  @throws {TypeError}
  *    If `options` is neither `false`, `true`, `null`, `undefined` nor a plain
@@ -142,12 +123,6 @@ module.exports.getIndexOptions = function getIndexOptions( options ) {
 /**
  *  Determine the list of dmd plugins to be applied during rendering.
  *
- *  This function returns the set of plugins used by the Grunt jsdoc2md task,
- *  combining any user-specified plugins with the internal default plugins.
- *
- *  ------------------------------------------------------------------------
- *  Behavior
- *  ------------------------------------------------------------------------
  *  - If `options.plugin` is a non-empty string, it is prepended to the
  *    internal default plugin list as one plugin.
  *  - If `options.plugin` is an array of non-empty strings, its elements are
@@ -164,7 +139,7 @@ module.exports.getIndexOptions = function getIndexOptions( options ) {
  *    default plugins.
  *
  *  @returns {Array<string>}
- *    Array of plugin module names to apply, including defaults and user-specified plugins.
+ *    Names of the plugin modules to apply.
  *
  *  @throws {TypeError}
  *    If `options.plugin` is neither `null`, `undefined`, a non-empty string

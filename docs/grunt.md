@@ -135,6 +135,9 @@ is described once, at the function that builds it, and the others refer to
 it. Free text comes before the first tag; text after a tag belongs to that
 tag in the generated documentation. Notes for maintainers, such as
 debugging hints, go into `//` comments next to the code (#96).
+Placeholders in angle brackets are written as inline code, because Markdown
+takes them for HTML tags otherwise; ruler lines are not used, because
+Markdown turns the line above them into a heading (#244).
 
 ## One test run with lint and coverage
 
