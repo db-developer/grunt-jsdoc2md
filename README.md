@@ -32,7 +32,7 @@ generation.
 - Developers
   - [Testing grunt-jsdoc2md](docs/grunt.md#testing)
   - [Code coverage of tests for
-    grunt-jsdoc2md](docs/grunt.md#code-coverage)
+    grunt-jsdoc2md](docs/grunt.md#one-test-run-with-lint-and-coverage)
   - [Build grunt-jsdoc2md from
     scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
   - [Grunt tasks and npm scripts of
