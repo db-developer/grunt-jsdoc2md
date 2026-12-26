@@ -18,6 +18,7 @@
  *  - #192 build: drop minifying and the source map of the bundle
  *  - #147 chore: check replacing grunt-rollup with grunt-call-rollup
  *  - #238 test: name the issue in the test names and file headers of the remaining spec files
+ *  - #173 feat!: declare jsdoc-to-markdown and grunt as peer dependencies, open upwards
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -155,6 +156,23 @@ describe( "00.01.initial.spec.js", function () {
     it( "copy:build copies no contributor material (AGENTS.md, docs/) (#78)", function () {
         const copied = copiedPaths( ).filter( internal );
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
+    });
+  });
+  describe( "Testing the peer dependencies (#173).", function () {
+    const pkg   = require( "../../../package.json" );
+    const merge = require( "../../../.config/grunt/jsonfile.js" )( undefined, { BUILDDIR: "build" }).build.merge;
+
+    it( "grunt and jsdoc-to-markdown are peer dependencies, open upwards (#173)", function () {
+        assert.deepStrictEqual( pkg.peerDependencies, { "grunt": ">=1.3.0", "jsdoc-to-markdown": ">=9.1.3" });
+    });
+    it( "Every peer dependency is a devDependency and no runtime dependency (#173)", function () {
+        for ( const name of [ "grunt", "jsdoc-to-markdown" ]) {
+              assert.ok( Object.hasOwn( pkg.devDependencies, name ), `Missing in devDependencies: ${ name }` );
+              assert.ok( !Object.hasOwn( pkg.dependencies, name ),   `Still in dependencies: ${ name }` );
+        }
+    });
+    it( "jsonfile:build keeps peerDependencies in build/package.json (#173)", function () {
+        assert.ok( !Object.hasOwn( merge, "peerDependencies" ), "jsonfile:build removes peerDependencies" );
     });
   });
 });

@@ -30,6 +30,21 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [5.0.0] - \<date\>
+
+### Changed
+
+- **Breaking:** `jsdoc-to-markdown` is a peer dependency (`>=9.1.3`) and no
+  longer a dependency of this package: your project chooses its version,
+  and npm installs it if it is missing. Newer versions, also new major
+  versions, are allowed but not tested. To choose the version yourself, run
+  `npm install jsdoc-to-markdown --save-dev` (#173)
+- **Breaking:** requires Grunt 1.3.0 or later, declared as a peer
+  dependency (`>=1.3.0`). If your project uses an older version, run
+  `npm install grunt@latest --save-dev`. On Node.js 24, Grunt versions
+  before 1.3.0 report `nodeUtil.isError is not a function` instead of the
+  reason, e.g. for a target that does not exist (#173)
+
 ## [4.1.1] - 2026-12-26
 
 ### Changed

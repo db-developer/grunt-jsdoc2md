@@ -3,10 +3,11 @@
 [\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 This page lists the frameworks and tools that `grunt-jsdoc2md` uses.
-`jsdoc-to-markdown`, `dmd-readable` and `dmd-grunt-jsdoc2md` are runtime
-dependencies. Grunt is provided by the project that loads the plugin with
-`grunt.loadNpmTasks()`; it is not a peer dependency, and this repository
-lists it as a devDependency. All other tools are devDependencies.
+Grunt (`>=1.3.0`) and `jsdoc-to-markdown` (`>=9.1.3`) are peer
+dependencies: the project that loads the plugin with
+`grunt.loadNpmTasks()` provides them, and this repository also lists them
+as devDependencies. `dmd-readable` and `dmd-grunt-jsdoc2md` are runtime
+dependencies. All other tools are devDependencies.
 
 ## Runtime
 
@@ -14,7 +15,7 @@ lists it as a devDependency. All other tools are devDependencies.
 
 Reads the JSDoc comments of the sources with jsdoc and renders them to
 Markdown with dmd. It is not bundled and is loaded from `node_modules` at
-run time.
+run time. The project that uses the plugin chooses its version.
 
 ### [dmd-readable](https://github.com/DarrenPaulWright/dmd-readable)
 

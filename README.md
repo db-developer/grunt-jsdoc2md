@@ -69,7 +69,22 @@ The plugin adds structural capabilities on top of `jsdoc-to-markdown`:
 ## Requirements
 
 - Node.js \>= 24
-- Grunt \>= 1.x (versions before 1.3.0 are [deprecated](#deprecated))
+- Grunt \>= 1.3.0
+- [jsdoc-to-markdown](https://www.npmjs.com/package/jsdoc-to-markdown) \>= 9.1.3
+
+Grunt and `jsdoc-to-markdown` are peer dependencies: your project chooses
+their versions, and npm installs them if they are missing. The lower bounds
+above are the oldest versions this plugin supports. Newer versions, also
+new major versions, are allowed but not tested; you use them at your own
+risk. If a newer `jsdoc-to-markdown` offers an option that this plugin does
+not know, set it in the task options: all options except `index`,
+`markdownlint` and `plugin` reach `jsdoc-to-markdown` unchanged (see
+[usage](#usage)).
+
+If Grunt reports `nodeUtil.isError is not a function`, e.g. for a target
+that does not exist, your lockfile contains an old version of Grunt's
+package `grunt-legacy-util`. Run `npm update grunt-legacy-util` to get at
+least version 2.0.2, which supports the current Node.js.
 
 ------------------------------------------------------------------------
 
@@ -77,6 +92,13 @@ The plugin adds structural capabilities on top of `jsdoc-to-markdown`:
 
 ``` bash
 npm install grunt-jsdoc2md --save-dev
+```
+
+To choose the version of `jsdoc-to-markdown` yourself, add it to your
+project:
+
+``` bash
+npm install jsdoc-to-markdown --save-dev
 ```
 
 Load the plugin in your `Gruntfile.js`:
@@ -395,8 +417,9 @@ The public interface of the plugin is:
 - the rendering modes and how `dest` selects them, the structure and
   the file names of the generated output and the API index
 - the documented error handling (warning or task failure)
-- the supported Node.js version (`engines` in `package.json`) and Grunt
-  version
+- the supported Node.js version (`engines` in `package.json`) and the
+  lowest supported versions of Grunt and `jsdoc-to-markdown`
+  (`peerDependencies` in `package.json`)
 
 Not part of the public interface:
 
@@ -413,7 +436,9 @@ Changes are classified as follows:
   selects the rendering mode, or the structure or file names of the
   output; turning a warning into a task failure or the other way round;
   removing `dmd-readable` or `dmd-grunt-jsdoc2md` from the plugins the
-  task always adds; raising the minimum Node.js or Grunt version.
+  task always adds; raising the minimum Node.js, Grunt or
+  `jsdoc-to-markdown` version (the lower bound of a peer dependency);
+  moving a package from `dependencies` to `peerDependencies`.
 - **Minor:** new options, additional accepted values for an option,
   new opt-in behavior; marking an option as deprecated without removing
   it.
@@ -429,15 +454,6 @@ this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
 Issues for a breaking change carry the label `breaking`.
 
 ### Deprecated
-
-The next major release (5.0.0) makes these breaking changes:
-
-- **`jsdoc-to-markdown` becomes a peer dependency.** Today the plugin
-  brings its own version along; then your project chooses it. npm installs
-  a missing peer dependency by itself. To choose the version yourself, add
-  it to your project: `npm install jsdoc-to-markdown --save-dev`.
-- **Grunt versions before 1.3.0 are no longer supported.** Update Grunt in
-  your project: `npm install grunt@latest --save-dev`.
 
 A later major release removes three Handlebars helpers of
 `dmd-grunt-jsdoc2md`, once that package removes them (in its version 4.0.0
