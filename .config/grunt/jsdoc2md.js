@@ -85,7 +85,7 @@ module.exports = function ( grunt, options ) {
         { src: 'src/test/templates/**/*.js',  dest: 'src/test/tmp/api/tofile/15/' }
       ]
     },
-    target5: {
+    target5: { // test an entry without src: 'dest' next to 'files' makes Grunt ignore 'files' (#254)
       dest: "build",
       files: [
         { src: 'src/lib/constants.js' },
