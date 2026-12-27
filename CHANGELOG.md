@@ -39,6 +39,9 @@ This file records every change that affects users of the package, including chan
 - The README describes that in directory mode every source file is parsed on
   its own: members that a class takes over from another source file are
   missing on its page, and many sources take longer (#282)
+- The README, section "Versioning", classifies bug fixes that restore
+  documented behavior but can make a run fail that succeeded by mistake
+  before as a minor change (#292)
 
 ### Fixed
 
