@@ -502,18 +502,21 @@ Changes are classified as follows:
   documented default (for example the index `dest` `api.md`, or that an
   index is generated unless `index` is `false`); changing how `dest`
   selects the rendering mode, or the structure or file names of the
-  output; turning a warning into a task failure or the other way round;
-  removing `dmd-readable` or `dmd-grunt-jsdoc2md` from the plugins the
-  task always adds; raising the minimum Node.js, Grunt or
-  `jsdoc-to-markdown` version (the lower bound of a peer dependency);
-  moving a package from `dependencies` to `peerDependencies`.
-- **Minor:** new options, additional accepted values for an option,
-  new opt-in behavior; marking an option as deprecated without removing
-  it.
-- **Patch:** bug fixes that restore documented behavior; documentation;
-  internal changes in `src/lib/` and changes to build and tests that
-  leave the public interface unchanged; updates of `devDependencies`;
-  updates of runtime dependencies within the ranges in `package.json`.
+  output; turning a warning into a task failure or the other way round,
+  except for a bug fix (see Minor); removing `dmd-readable` or
+  `dmd-grunt-jsdoc2md` from the plugins the task always adds; raising the
+  minimum Node.js, Grunt or `jsdoc-to-markdown` version (the lower bound
+  of a peer dependency); moving a package from `dependencies` to
+  `peerDependencies`.
+- **Minor:** new options, additional accepted values for an option, new
+  opt-in behavior; marking an option as deprecated without removing it;
+  bug fixes that restore documented behavior but can make a run fail that
+  succeeded by mistake before; the CHANGELOG names them.
+- **Patch:** bug fixes that restore documented behavior, unless they can
+  make a passing run fail (see Minor); documentation; internal changes in
+  `src/lib/` and changes to build and tests that leave the public
+  interface unchanged; updates of `devDependencies`; updates of runtime
+  dependencies within the ranges in `package.json`.
 - In doubt, a change is major.
 
 Breaking changes are announced: before a major release removes or changes a
