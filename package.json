@@ -48,7 +48,7 @@
     "grunt": "^1.6.3",
     "grunt-call-npm": "^4.0.2",
     "grunt-call-rollup": "^3.0.3",
-    "grunt-check-outdated": "^4.0.0",
+    "grunt-check-outdated": "^4.0.1",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-copy": "^1.0.0",
     "grunt-eslint": "^27.0.0",
