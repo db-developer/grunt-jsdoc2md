@@ -43,6 +43,8 @@ generation.
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [Design decisions and why the project deviates from common
     practice](docs/design-decisions.md)
+  - [Roadmap: goal, planned releases, known limits and
+    ideas](docs/roadmap.md)
   - [API of package grunt-jsdoc2md](docs/api.index.md) (self
     generated with grunt-jsdoc2md)
 
