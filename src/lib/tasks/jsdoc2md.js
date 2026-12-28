@@ -199,13 +199,14 @@ module.exports.encodePath = function encodePath( path ) {
  *  @param {Object} options
  *    The effective task options, with the sources in `files`.
  *  @param {Object} fileset
- *    The page: `file` (output path) and, in directory mode, `dest` (page
- *    name) and `path` (link path, see `renderTree`). Gets the property
- *    `data`.
+ *    The page: `file` (output path) and, in directory mode, `src` (source
+ *    file), `dest` (page name) and `path` (link path, see `renderTree`).
+ *    Gets the property `data`.
  *
  *  @returns {Promise<void>}
- *    Resolves once the file is written; rejects with the error of
- *    jsdoc-to-markdown or of writing the file.
+ *    Resolves once the file is written; rejects with the unchanged error of
+ *    jsdoc-to-markdown or of writing the file, after a warning that names
+ *    the page and, in directory mode, its source file (#298).
  *
  *  @throws {TypeError}
  *    If `options` is not an object (as a rejection).
@@ -215,27 +216,34 @@ module.exports.render = async function render( grunt, task, options, fileset ) {
        return Promise.reject( new TypeError("Invalid options"));
   }
   
-  fileset.data = await jsdoc2md.getTemplateData( module.exports.jsdoc2mdOptions( options ));
+  try {
+    fileset.data = await jsdoc2md.getTemplateData( module.exports.jsdoc2mdOptions( options ));
 
-  const isLinked = ( typeof fileset.dest === "string" ) && ( typeof fileset.path === "string" );
-  for ( const element of fileset.data ) {
-        if (element.meta) {
-            element.meta.destpath = pathmodule.dirname(fileset.file);
-            if ( isLinked ) {
-                 element.meta.destfilename = fileset.dest;
-                 element.meta.relativepath = fileset.path;
-                 element.meta.href         = module.exports.encodePath( `${fileset.path}/${fileset.dest}` );
-            }
-        }
+    const isLinked = ( typeof fileset.dest === "string" ) && ( typeof fileset.path === "string" );
+    for ( const element of fileset.data ) {
+          if (element.meta) {
+              element.meta.destpath = pathmodule.dirname(fileset.file);
+              if ( isLinked ) {
+                   element.meta.destfilename = fileset.dest;
+                   element.meta.relativepath = fileset.path;
+                   element.meta.href         = module.exports.encodePath( `${fileset.path}/${fileset.dest}` );
+              }
+          }
+    }
+
+    const output = await jsdoc2md.render( module.exports.jsdoc2mdOptions({ ...options, data: fileset.data }));
+    log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
+
+    await fsmodule.promises.writeFile( fileset.file,
+                                       module.exports.appendMarkdownlintDirective( options,
+                                         module.exports.normalizeLineEndings( output )),
+                                       FILEENCODING );
+  } catch( error ) {
+    const source = fileset?.src ? `fileset.src="${ fileset.src }", ` : "";
+    log( grunt, "warn", "render", "rendering", "Cannot render page due to error", `${ source }fileset.file="${ fileset?.file }"` );
+    // Grunt reports the message of the rethrown error; it does not always name the source
+    throw error;
   }
-
-  const output = await jsdoc2md.render( module.exports.jsdoc2mdOptions({ ...options, data: fileset.data }));
-  log( grunt, "ok", "render", "rendering", "writing", `fileset.file="${ fileset.file }"` );
-
-  return fsmodule.promises.writeFile( fileset.file,
-                                      module.exports.appendMarkdownlintDirective( options,
-                                        module.exports.normalizeLineEndings( output )),
-                                      FILEENCODING );
 }
 
 /**
