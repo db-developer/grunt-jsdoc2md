@@ -42,22 +42,11 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 5.1.0 | minor | Protect source files | implemented, not released |
 | 6.0.0 | major | Remove the deprecated helpers | announced |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
-📦 implemented, waiting for the release
-
 <!-- volatile end -->
-
-### 5.1.0: protect source files
-
-- 📦 **The task fails instead of overwriting a source file.** This happens
-  if an output of a target has the path of one of its sources, e.g. for a
-  `files` entry with `expand: true` and without `dest`. Such a run
-  succeeded by mistake before
-  ([#286](https://github.com/db-developer/grunt-jsdoc2md/issues/286)).
 
 ### 6.0.0: remove the deprecated helpers
 
