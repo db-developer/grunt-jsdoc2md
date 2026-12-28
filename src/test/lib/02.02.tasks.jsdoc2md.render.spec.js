@@ -13,6 +13,7 @@
  *  - Resolves `undefined` after writing the file (#80)
  *  - Passes neither `index` nor `markdownlint` to jsdoc-to-markdown (#88)
  *  - Sets no link to the page for a fileset without `dest` or `path` (#248)
+ *  - Names the page and its source if the page fails, and keeps the error (#298)
  *
  *//*
  *  Issues:
@@ -32,6 +33,7 @@
  *  - #248 fix: the API index links to "undefined/undefined" in file mode
  *  - #252 test: report the cause in the test environment and complete the export tests
  *  - #263 fix: links to pages with a space or # in their path are broken
+ *  - #298 fix: a failed page does not name its source file
  *
  *  © 2019 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -422,6 +424,87 @@ describe( "02.02.tasks.jsdoc2md.render.spec.js", function () {
         module.render( grunt, { }, options( false ), fs88 )
           .then(() => {
                   expect( fs.readFileSync( fs88.file, "utf-8" )).to.be( "rendered" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+  });
+
+  describe( "Warning for a failed page (#298)", function () {
+
+    const boom = new Error( "boom" );
+
+    /**
+     *  Load the module with a jsdoc-to-markdown fake.
+     *
+     *  @param  {Object} fake
+     *          the functions that replace the working ones
+     *  @return {Object} the module
+     */
+    function load( fake ) {
+      return proxyquire( "../../lib/tasks/jsdoc2md.js", {
+        "jsdoc-to-markdown": { getTemplateData: async () => [ ], render: async () => "rendered", ...fake },
+        "node:fs":           fs,
+        "node:path":         path
+      });
+    }
+
+    const failures = {
+      "the sources cannot be parsed":  { getTemplateData: () => Promise.reject( boom ) },
+      "the page cannot be rendered":   { render:          () => Promise.reject( boom ) }
+    };
+
+    for ( const [ name, fake ] of Object.entries( failures )) {
+          it( `should name the source and the page if ${ name } (#298)`, function ( done ) {
+              const fileset = { src: "src/a.js", file: "out/a.md", dest: "a.md", path: "" };
+
+              load( fake ).render( grunt, { }, { files: [ "src/a.js" ]}, fileset )
+                .then(() => { done( new Error( "Should be rejected!" )); },
+                      ( error ) => {
+                        expect( error ).to.be( boom );
+                        expect( gruntMockModule.state.logs.warn ).to.eql([
+                          "[jsdoc2md] render: rendering — Cannot render page due to error (fileset.src=\"src/a.js\", fileset.file=\"out/a.md\")"
+                        ]);
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
+          });
+    }
+
+    it( "should name the source and the page if the page cannot be written (#298)", function ( done ) {
+        // a directory cannot be written as a file
+        const fileset = { src: "src/a.js", file: "src/test/tmp", dest: "tmp", path: "" };
+
+        fs.mkdirSync( fileset.file, { recursive: true });
+        load({ }).render( grunt, { }, { files: [ "src/a.js" ]}, fileset )
+          .then(() => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error.code ).to.be( "EISDIR" );
+                  expect( gruntMockModule.state.logs.warn.length ).to.be( 1 );
+                  expect( gruntMockModule.state.logs.warn[ 0 ]).to.contain( "fileset.src=\"src/a.js\", fileset.file=\"src/test/tmp\"" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+
+    it( "should name only the page in file mode (#298)", function ( done ) {
+        load( failures[ "the page cannot be rendered" ]).render( grunt, { }, { files: [ "src/a.js", "src/b.js" ]}, { file: "out/all.md" })
+          .then(() => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error ).to.be( boom );
+                  expect( gruntMockModule.state.logs.warn ).to.eql([
+                    "[jsdoc2md] render: rendering — Cannot render page due to error (fileset.file=\"out/all.md\")"
+                  ]);
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
+    });
+
+    it( "should not warn if the page is rendered (#298)", function ( done ) {
+        fs.mkdirSync( "src/test/tmp", { recursive: true });
+        load({ }).render( grunt, { }, { files: [ "src/a.js" ]}, { src: "src/a.js", file: "src/test/tmp/02.02.298.md", dest: "02.02.298.md", path: "" })
+          .then(() => {
+                  expect( gruntMockModule.state.logs.warn ).to.eql([ ]);
                   done();
            })
           .catch(( error ) => { done( error ); });

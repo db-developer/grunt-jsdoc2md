@@ -149,8 +149,9 @@
 >  `fileset.data` keeps the template data; `flattenTree` collects them for
 >  the API index.
 
-**Returns**: <code>Promise.&lt;void&gt;</code> - Resolves once the file is written; rejects with the error of
-   jsdoc-to-markdown or of writing the file.  
+**Returns**: <code>Promise.&lt;void&gt;</code> - Resolves once the file is written; rejects with the unchanged error of
+   jsdoc-to-markdown or of writing the file, after a warning that names
+   the page and, in directory mode, its source file (#298).  
 **Throws**:
 
 - <code>TypeError</code> If `options` is not an object (as a rejection).
@@ -161,7 +162,7 @@
 | grunt | <code>grunt</code> | The Grunt instance used for logging. |
 | task | <code>grunt.task</code> | The running task; not used, kept for the same signature as the other    functions. |
 | options | <code>Object</code> | The effective task options, with the sources in `files`. |
-| fileset | <code>Object</code> | The page: `file` (output path) and, in directory mode, `dest` (page    name) and `path` (link path, see `renderTree`). Gets the property    `data`. |
+| fileset | <code>Object</code> | The page: `file` (output path) and, in directory mode, `src` (source    file), `dest` (page name) and `path` (link path, see `renderTree`).    Gets the property `data`. |
 
 
 <br><a name="module_grunt-jsdoc2md/tasks/jsdoc2md.renderTree"></a>

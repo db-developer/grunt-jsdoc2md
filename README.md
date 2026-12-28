@@ -464,9 +464,10 @@ This ensures reproducible documentation output across environments.
 
 No partial recovery is attempted.
 
-Grunt reports the message of the error. To see where it occurred, for example
-in a helper of your own, run the task with the Grunt option `--stack`: it
-prints the stack trace of the error.
+Grunt reports the message of the error. If a page cannot be rendered, a
+warning before it names the page and, in directory mode, its source file. To
+see where the error occurred, for example in a helper of your own, run the
+task with the Grunt option `--stack`: it prints the stack trace of the error.
 
 ------------------------------------------------------------------------
 

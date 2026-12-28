@@ -57,6 +57,9 @@ This file records every change that affects users of the package, including chan
 - With `--stack`, a failed task prints the stack trace of its error. The
   message of the error is now part of Grunt's warning, instead of a line of
   its own in front of `Task "..." failed` (#288)
+- If a page cannot be rendered, a warning names the page and, in directory
+  mode, its source file. Before, an error in an own helper or dmd plugin did
+  not say which page failed (#298)
 
 ## [5.0.2] - 2026-12-26
 
