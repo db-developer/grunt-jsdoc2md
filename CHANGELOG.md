@@ -42,6 +42,7 @@ This file records every change that affects users of the package, including chan
 - The README, section "Versioning", classifies bug fixes that restore
   documented behavior but can make a run fail that succeeded by mistake
   before as a minor change (#292)
+- Updated the dependency `dmd-grunt-jsdoc2md` to ^3.3.1 (#296)
 
 ### Fixed
 

@@ -62,7 +62,7 @@
     "rollup": "^5.2.1"
   },
   "dependencies": {
-    "dmd-grunt-jsdoc2md": "^3.3.0",
+    "dmd-grunt-jsdoc2md": "^3.3.1",
     "dmd-readable": "^1.2.4"
   }
 }
