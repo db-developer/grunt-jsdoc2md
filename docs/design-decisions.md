@@ -167,21 +167,20 @@ these libraries can take a function.
 
 **Decision:** The plugins have no helpers that check, convert or reject a
 value that the normal flow already decides (see
-[One developer, many projects](#one-developer-many-projects)). Every
-plugin copies its options first with `structuredClone( task.options() )`,
-then checks the options it knows and drops the others. A function
-anywhere in the options, also under a key the task does not know, makes
-`structuredClone` throw a `DataCloneError`, and the task fails before it
-does any work.
+[One developer, many projects](#one-developer-many-projects)). How a
+plugin copies its options, and what then happens to a function or to an
+option it does not know, differs between the plugins; each describes it in
+its [addendum](#addendum-decisions-of-this-project).
 
 **Reason:** Less code means less to test. Every helper needs its own
 tests for every kind of value, and a second check of the same thing can
 disagree with the first.
 
-**Consequences:** The behavior follows Node.js: the message does not name
-the option, and if Node.js changes this behavior, the plugins change with
-it. Values that only the documentation defines (a required option, `true`
-or `false` for a switch) are still checked, because no flow decides them.
+**Consequences:** The behavior follows Node.js: a message of Node.js does
+not name the option, and if Node.js changes its behavior, the plugins
+change with it. Values that only the documentation defines (a required
+option, `true` or `false` for a switch) are still checked, because no flow
+decides them.
 
 ### Grunt packages: a plugin does not run itself in its own build
 
@@ -263,6 +262,30 @@ interface that is not public works, but it is not recommended.
 
 <!-- addendum begin -->
 
+### The options are copied with `structuredClone`
+
+**Context:** Tasks can run in parallel, and they share one configuration.
+The Grunt plugins of db-developer protect the options of a task with a copy,
+but not all in the same way.
+
+**Decision:** The task copies its options with `structuredClone` before it
+checks them. A function in these options may and should make the task fail.
+
+**Reason:** The task works on a complete copy that tasks running in parallel
+cannot change. Earlier versions used `JSON.parse( JSON.stringify( ... ))`; a
+code review led to `structuredClone`. Support for functions was never
+intended: a JSON configuration file cannot hold a function, and a function
+cannot be passed on as a command line parameter.
+
+**Consequences:** `structuredClone` throws a `DataCloneError` for a
+function, also under a key the task does not know, and the task fails before
+it does any work. Other values under such a key are passed on (see
+[Unknown options are passed on, not dropped](#unknown-options-are-passed-on-not-dropped)).
+
+Only the defaults of the option `index` are copied with JSON: this drops the
+keys whose default is `undefined`, so the result holds only values that are
+set.
+
 ### The test run writes the API documentation of this package
 
 **Context:** `docs/api/` and `docs/api.index.md` are generated files, but
@@ -329,10 +352,9 @@ names again.
 
 ### Unknown options are passed on, not dropped
 
-**Decision:** This project is the exception to the rule that a plugin
-drops the options it does not know (see
-[Grunt packages: no helper where the natural flow decides](#grunt-packages-no-helper-where-the-natural-flow-decides)):
-the task passes them on (see [usage](../README.md#usage) in the README).
+**Decision:** The task does not ignore the options it does not know, as the
+other Grunt plugins of db-developer do; it passes them on (see
+[usage](../README.md#usage) in the README).
 
 **Reason:** They are the options of `jsdoc-to-markdown` and of the dmd
 plugins, and only those packages know which ones exist.
@@ -346,4 +368,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-23 22:20 -->
+<!-- template version: 2026-12-29 05:21 -->
