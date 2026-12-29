@@ -67,7 +67,10 @@ Node.js 24 or later is required.
   current and with the lowest supported `grunt` and `jsdoc-to-markdown` into
   `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests in
   `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run `build`
-  first. It needs network access. The CI and the release workflow run it.
+  first. It needs network access. Run it locally only to find the cause of a
+  failure in the CI, or if a change concerns Windows in particular. The CI
+  runs it before every merge of a change that can affect it, and the release
+  workflow always runs it.
 
 ## Testing Guidelines
 
