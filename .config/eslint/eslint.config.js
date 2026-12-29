@@ -39,8 +39,8 @@ module.exports = [
       "no-unused-vars": [ "error", { args: "none" }]
     }
   },
-  // tool and grunt configuration: run in Node.js; load-grunt-config calls
-  // every task configuration with ( grunt, options ), used or not
+  // tool and grunt configuration: run in Node.js; load-grunt-config-files
+  // calls every task configuration with ( grunt, options ), used or not
   {
     files: [ "Gruntfile.js", ".config/**/*.{js,cjs}" ],
     languageOptions: {
