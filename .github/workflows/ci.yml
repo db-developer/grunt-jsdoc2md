@@ -4,8 +4,9 @@
 # versions, runs ESLint, the tests with coverage (100 % thresholds) and the
 # build. Then it tests the packed plugin in an empty project, with the
 # current and with the lowest supported versions of its peer dependencies
-# (grunt test_package), and uploads the coverage report to Codecov. It
-# never publishes anything.
+# (grunt test_package), and uploads the coverage report to Codecov. If the
+# change cannot affect the tests, it ends without them. It never publishes
+# anything.
 
 name: CI
 
@@ -28,25 +29,65 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the next step compares with the previous state
+
+      # The job always runs, because its check is required on master. The tests
+      # are skipped only if the change cannot affect them: Markdown that no
+      # test depends on, or nothing but the version of the package.
+      - name: Check whether the change can affect the tests
+        id: scope
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          skip=true
+          # only a merge commit has a known previous state: HEAD^1
+          git rev-parse --quiet --verify HEAD^2 > /dev/null || skip=false
+          if [ "$skip" = true ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            [ -n "$files" ] || skip=false
+            # a deleted file could be missing in the package
+            [ -z "$(git diff --name-only --no-renames --diff-filter=D HEAD^1 HEAD)" ] || skip=false
+            while IFS= read -r file; do
+              case "$file" in
+                README.md) skip=false ;; # tests hold copies of its examples
+                api.md) skip=false ;; # a test expects that it does not exist
+                docs/*.md) ;; # the tests write docs/api* before they read it
+                package.json | package-lock.json)
+                  if git diff -U0 HEAD^1 HEAD -- "$file" | grep -E '^[-+]' | grep -vE '^(---|[+]{3}) ' \
+                     | grep -qvE '^[-+] +"version": "[^"]*",$'; then skip=false; fi ;;
+                */*) skip=false ;;
+                *.md) ;;
+                *) skip=false ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "skip the tests: $skip"
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
+        if: steps.scope.outputs.skip != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
+        if: steps.scope.outputs.skip != 'true'
         run: npm ci
 
       - name: Run tests including coverage (check_outdated, ESLint, mocha)
+        if: steps.scope.outputs.skip != 'true'
         run: npx grunt test
 
       - name: Build
+        if: steps.scope.outputs.skip != 'true'
         run: npx grunt build
 
       - name: Test the packed plugin (current and lowest peer dependencies)
+        if: steps.scope.outputs.skip != 'true'
         run: npx grunt test_package
 
       - name: Upload coverage reports to Codecov
+        if: steps.scope.outputs.skip != 'true'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

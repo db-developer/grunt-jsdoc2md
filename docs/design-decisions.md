@@ -359,6 +359,43 @@ other Grunt plugins of db-developer do; it passes them on (see
 **Reason:** They are the options of `jsdoc-to-markdown` and of the dmd
 plugins, and only those packages know which ones exist.
 
+### The CI skips the tests if a change cannot affect them
+
+**Context:** `master` requires the check `test (24.x)` for every pull
+request. A full run installs all dependencies, tests and builds, also for a
+typo in `docs/`, and it runs again after the merge.
+
+**Decision:** The job always runs, and its first step decides whether the
+tests are needed. It skips them only if every changed file is Markdown that
+no test depends on (`docs/**/*.md`, and `*.md` in the root folder except
+`README.md` and `api.md`), or if nothing but the version changed in
+`package.json` and `package-lock.json`. In every other case, and in doubt,
+all tests run.
+
+**Reason:** Such a change cannot make a test fail, so a full run proves
+nothing new. This includes the generated API documentation in `docs/`: the
+tests write it before they read it (see
+[The test run writes the API documentation of this package](#the-test-run-writes-the-api-documentation-of-this-package)).
+A filter by path in the trigger of the workflow is no alternative: the
+workflow would not start, and the pull request would wait for the required
+check forever.
+
+**Consequences:** A successful run can end after a few seconds; its log says
+`skip the tests: true`. Two files in the root folder always lead to a full
+run:
+
+- `README.md`, because `src/test/lib/10.05.output.structure.spec.js` and
+  `src/test/package/90.01.package.spec.js` test its examples. The tests hold
+  copies of them (the second one in `src/test/templates/package/`) and do not
+  read the README, so they do not notice an example that was changed only
+  there.
+- `api.md`, because `src/test/lib/10.00.index.spec.js` expects that this file
+  does not exist: the test run must not write the default API index into the
+  project.
+
+An outdated dependency is noticed only by the next full run. The release
+workflow always runs all tests before it publishes.
+
 <!-- addendum end -->
 
 ## Feedback
