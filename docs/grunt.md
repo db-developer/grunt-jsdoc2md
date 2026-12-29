@@ -272,10 +272,15 @@ npm lists the packages:
 
 ## Tested platforms
 
-The package is developed on Windows, and its tests pass there before
-every commit. The CI runs them again on Linux. It has no Windows job,
-because a change reaches the repository only after its tests passed on
-Windows. Other platforms are not tested.
+The package is developed on Windows, and `npx grunt test` passes there
+before every commit that changes code. The CI runs the tests again on
+Linux. It has no Windows job, because such a change reaches the repository
+only after its tests passed on Windows. Other platforms are not tested.
+
+The CI runs the tests of the packed plugin (`npx grunt test_package`) before
+the merge. They run on Windows only to find the cause of a failure in the CI,
+or if a change concerns Windows in particular. An error that shows only in the
+packed plugin and only on Windows can therefore be found later.
 
 ## System-neutral paths
 
