@@ -36,6 +36,8 @@ This file records every change that affects users of the package, including chan
 
 - The example in the README uses `load-grunt-config-files` instead of
   `load-grunt-config`, which is no longer maintained (#326)
+- The README names `load-grunt-plugin-tasks` as the way to load all Grunt
+  plugins of a project with one call (#328)
 
 ## [5.1.0] - 2026-12-28
 

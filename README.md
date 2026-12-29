@@ -164,8 +164,10 @@ The following example assumes that the package
 [`load-grunt-config-files`](https://www.npmjs.com/package/load-grunt-config-files)
 is used. It loads a folder with one configuration file per task, for example
 `grunt/jsdoc2md.js`. It does not load plugins: load this plugin in your
-`Gruntfile.js`, see [installation](#installation). Without
-`load-grunt-config-files`, use the returned object as the value of
+`Gruntfile.js` with `grunt.loadNpmTasks()`, see [installation](#installation),
+or load all Grunt plugins of your project with one call of
+[`load-grunt-plugin-tasks`](https://www.npmjs.com/package/load-grunt-plugin-tasks).
+Without `load-grunt-config-files`, use the returned object as the value of
 `jsdoc2md` in `grunt.initConfig` (see [getting started](#getting-started)).
 
 ``` js
