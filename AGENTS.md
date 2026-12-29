@@ -82,6 +82,8 @@ Node.js 24 or later is required.
   copied.
 - The tests in `src/test/package/` run the code examples of the README. When
   you change an example there, change the test first.
+  `src/test/lib/10.08.readme.spec.js` compares the README with these copies
+  and fails if only one side was changed.
 
 ## Knowledge Expansion & Persistent Memory
 

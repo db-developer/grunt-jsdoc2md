@@ -384,11 +384,9 @@ check forever.
 `skip the tests: true`. Two files in the root folder always lead to a full
 run:
 
-- `README.md`, because `src/test/lib/10.05.output.structure.spec.js` and
-  `src/test/package/90.01.package.spec.js` test its examples. The tests hold
-  copies of them (the second one in `src/test/templates/package/`) and do not
-  read the README, so they do not notice an example that was changed only
-  there.
+- `README.md`, because `src/test/lib/10.08.readme.spec.js` compares its
+  examples with their tested copies and fails if only one side was changed
+  (#322).
 - `api.md`, because `src/test/lib/10.00.index.spec.js` expects that this file
   does not exist: the test run must not write the default API index into the
   project.
