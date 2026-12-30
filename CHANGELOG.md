@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#100---2021-07-28) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[BOTTOM\]](#100---2021-07-28) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 This file records every change that affects users of the package, including changes to what its documentation says. Changes to files that only concern the repository, updates of devDependencies and pure revisions of the documentation (typos, style, rewording) are not recorded. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with the deviations listed in [docs/design-decisions.md](docs/design-decisions.md); versions follow [Semantic Versioning](https://semver.org/).
 
@@ -38,6 +38,8 @@ This file records every change that affects users of the package, including chan
   `load-grunt-config`, which is no longer maintained (#326)
 - The README names `load-grunt-plugin-tasks` as the way to load all Grunt
   plugins of a project with one call (#328)
+- `README.md`, `AI.md` and `CHANGELOG.md` no longer link to `AGENTS.md`, which
+  is no longer part of the repository (#340)
 
 ## [5.1.0] - 2026-12-28
 
@@ -486,6 +488,6 @@ Switched to a stable major release number. No breaking changes.
 
 - updated various developer dependencies
 
-[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-17 21:44" } -->
