@@ -201,20 +201,19 @@ longer build its fix.
 the others at that point. In grunt-jsdoc2md, `grunt docs` only runs
 ESLint; the API documentation is written by the tests.
 
-### The repository contains `.obsidian/` and `AGENTS.md`
+### The repository contains `.obsidian/`
 
 **Context:** The repository contains the folder `.obsidian/`, with the
-vault configuration and the code of its community plugins, and the file
-`AGENTS.md`. Neither is needed to build or to use the package.
+vault configuration and the code of its community plugins. It is not
+needed to build or to use the package.
 
-**Decision:** Both stay in the repository. Neither is part of the npm
-package.
+**Decision:** The folder stays in the repository. It is not part of the
+npm package.
 
 **Reason:** The repository is an Obsidian vault, the common interface
 for people and coding agents (see
 [docs/obsidian.md](obsidian.md#why-obsidian)). `.obsidian/` makes it
-work the same for all contributors; `AGENTS.md` holds the instructions
-for the agents.
+work the same for all contributors.
 
 ### Complete doc comments come at the cost of long modules
 
@@ -403,4 +402,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-29 05:21 -->
+<!-- template version: 2026-12-30 05:59 -->
