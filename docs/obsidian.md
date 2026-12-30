@@ -1,6 +1,6 @@
 # Obsidian
 
-[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[BOTTOM\]](#feedback) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 The root folder of this repository is an [Obsidian](https://obsidian.md/)
 vault. Obsidian is the tool of our choice for the project documentation.
@@ -21,7 +21,7 @@ are part of the repository.
   renders the files without Obsidian.
 - **Links stay intact.** Obsidian updates links and backlinks when a note
   is moved or renamed. That is why notes are changed through Obsidian and
-  not with plain file operations (see [AGENTS.md](../AGENTS.md)).
+  not with plain file operations.
 - **Local and connected.** The vault needs no server and no account. Its
   notes can link to a knowledge base vault that holds the conventions
   shared by all projects, so the rules live in one place.
@@ -56,6 +56,6 @@ Do you feel this page is missing essential information? Found a typo?
 Please file an issue on
 [GitHub](https://github.com/db-developer/grunt-jsdoc2md/issues).
 
-[\[TOP\]](#obsidian) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[TOP\]](#obsidian) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 <!-- template version: 2026-12-16 09:49 -->
