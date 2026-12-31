@@ -257,6 +257,24 @@ every internal module.
 **Consequences:** A header without a statement is no defect. Using an
 interface that is not public works, but it is not recommended.
 
+### The code formatting is the author's own
+
+**Context:** The code is not formatted like the output of common
+formatters. Among other things, imports, declarations and constants are
+aligned like tables, conditions have more parentheses than the language
+needs, and comments of several lines are always blocks.
+
+**Decision:** This formatting is the personal choice of the author and
+intended.
+
+**Reason:** The author maintains all projects alone and reads code
+faster in this form.
+
+**Consequences:** The formatting is no defect and no subject of reviews.
+Formatters such as Prettier are not used, because they would remove the
+alignment. A changed name can move the lines around it, so diffs may be
+larger than the change itself; this is accepted.
+
 ## Addendum: decisions of this project
 
 <!-- addendum begin -->
@@ -402,4 +420,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-30 05:59 -->
+<!-- template version: 2026-12-30 18:35 -->
